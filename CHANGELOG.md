@@ -10,7 +10,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) with semantic v
 
 ### Added
 
-- Awaiting reply, for a task you can't close until someone gets back to you. Choose ⋮ › Awaiting reply… or drag the task to the new box at the bottom of Active, and add who you're waiting on if you like. Bring back returns it to Active, moving it to today if it sat on an earlier day
+- Awaiting reply, for a task you can't close until someone gets back to you. Choose ⋮ › Awaiting reply… or drag the task to the Awaiting reply section, which shares a column with Active the way Shelved shares one with Completed, and add who you're waiting on if you like. Bring back returns it to Active, moving it to today if it sat on an earlier day
 - Awaiting reply tasks stay on their day instead of carrying forward, and don't count as open: the calendar's Left open badge, Still open, Completion Rate, and Lingering Tasks leave them out. Tasks by Tag lists them as waiting
 - Calendar: a day with an awaiting reply task gets a small tick in its top-left corner, and the legend shows how many are waiting on the whole desk (Awaiting reply · 4). Click it to jump to the new Awaiting a Reply card in Insights, which lists each one and how long it has waited. Phones show the tick on the week strip, with the count under it
 
