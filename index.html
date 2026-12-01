@@ -2782,6 +2782,7 @@
       [data-sidebar-bar] .search-section { flex: 1 1 220px; min-width: 180px; max-width: 300px; }
       [data-sidebar-bar] .date-nav { display: none; }
       [data-sidebar-bar] .week-strip-row { display: flex; }
+      [data-sidebar-bar] .week-awaiting-row:not([hidden]) { display: flex; }
       [data-sidebar-bar] .sidebar-glance-card { margin-top: 0; flex: 0 0 190px; padding: 6px 10px; gap: 5px; }
       [data-sidebar-bar] .glance-stats-text { display: none; }
 
@@ -3491,6 +3492,28 @@
     /* Same color as the numbers on .cal-day-badge, the part of the badge you actually see */
     .cal-legend-badge { width: 5px; height: 5px; border-radius: 50%; background: var(--cal-open, var(--carried-ink)); }
     .cal-legend-band { width: 12px; height: 6px; border-radius: 999px; }
+    .cal-legend-awaiting {
+      padding: 0 2px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--cal-awaiting, var(--sidebar-text));
+      font: inherit;
+      cursor: pointer;
+    }
+    .cal-legend-awaiting:hover { text-decoration: underline; }
+    .cal-legend-awaiting .awaiting-tick { border-top-width: 6px; border-right-width: 6px; }
+    /* Top-left is the one corner no other mark uses */
+    .cal-day-await {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      border-top: 7px solid var(--cal-awaiting, var(--sidebar-text));
+      border-right: 7px solid transparent;
+      border-top-left-radius: 4px;
+      pointer-events: none;
+    }
+    .cal-day.selected .cal-day-await { border-top-color: var(--cal-on-sel); opacity: 0.85; }
 
     /* Vacation band: reaches 1px into the grid gap on each side so neighbors join into one bar */
     .cal-day.vacation { isolation: isolate; }
@@ -4825,6 +4848,7 @@
       color: var(--text);
     }
     .search-result-status.shelved { background: color-mix(in srgb, var(--shelved-label) 18%, transparent); }
+    .search-result-status.awaiting { background: color-mix(in srgb, var(--awaiting-ink, #0ea5e9) 18%, transparent); }
     .search-result.is-done .search-result-text,
     .search-result.is-shelved .search-result-text { color: var(--text-muted); }
 
@@ -5062,6 +5086,31 @@
     }
     .week-day.selected.has-data .week-day-num::after { background: var(--accent); }
     .week-strip.quiet-weekends .week-day.weekend:not(.selected):not(.today) { background: transparent; opacity: 0.55; }
+    .week-day { position: relative; }
+    .week-day.has-awaiting::before {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      border-top: 8px solid var(--awaiting-ink, #0ea5e9);
+      border-right: 8px solid transparent;
+      border-top-left-radius: 5px;
+    }
+    .week-awaiting-row { display: none; justify-content: flex-end; margin: -10px 32px 12px; }
+    .week-awaiting-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border: 1px solid color-mix(in srgb, var(--awaiting-ink, #0ea5e9) 45%, transparent);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--awaiting-ink, #0ea5e9);
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+    .week-awaiting-btn:hover { background: color-mix(in srgb, var(--awaiting-ink, #0ea5e9) 12%, transparent); }
+    .awaiting-tick { width: 0; height: 0; border-top: 7px solid currentColor; border-right: 7px solid transparent; flex-shrink: 0; }
 
     .week-day-dow {
       font-size: 0.62rem;
@@ -5736,6 +5785,8 @@
     }
     .insight-card .carryover-hint { margin: 0 0 12px; }
     .insight-card-foot { margin-top: 12px; font-size: 0.78rem; color: var(--text-muted); }
+    .insight-card.awaiting-card { border-left: 3px solid var(--awaiting-ink, #0ea5e9); scroll-margin-top: 16px; }
+    .insight-card.insight-flash { box-shadow: 0 0 0 2px color-mix(in srgb, var(--awaiting-ink, #0ea5e9) 55%, transparent); transition: box-shadow 0.3s; }
 
     /* One grid for every row so all bars share the same track width */
     .tag-breakdown {
@@ -7106,6 +7157,10 @@
 
     .col-subsection-label.done-sub { color: var(--done); }
     .col-subsection-label.shelved-sub { color: var(--shelved-label); }
+    .col-subsection-label.awaiting-sub { color: var(--awaiting-ink, #0ea5e9); }
+    .board-column.active .awaiting-section { flex: 0 0 auto; margin-top: 12px; border-top: 1px dashed var(--border); }
+    .board-column.active .awaiting-section.is-empty { min-height: 0; }
+    .awaiting-empty-hint { margin: 0 0 4px; font-size: 0.78rem; color: var(--text-muted); }
 
     .col-add-btn {
       display: flex;
@@ -7343,6 +7398,34 @@
     .board-column.active .item-card { border-left-width: 3px; border-left-color: var(--accent-hover); }
     .board-column.done .item-card.task-card { border-left-width: 3px; border-left-color: var(--done); }
     .board-column.done .item-card.shelved-card { border-left-width: 3px; border-left-style: solid; border-left-color: var(--shelved-label); }
+    .board-column .item-card.awaiting-card {
+      border-left-width: 3px;
+      border-left-color: var(--awaiting-ink, #0ea5e9);
+      background: color-mix(in srgb, var(--awaiting-ink, #0ea5e9) 6%, var(--surface));
+    }
+    .item.task .awaiting-from {
+      display: block;
+      margin-top: 2px;
+      font-size: 0.74rem;
+      color: var(--awaiting-ink, #0ea5e9);
+    }
+    .awaiting-entry {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 0 10px 8px;
+    }
+    .awaiting-entry-input {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.84rem;
+      outline: none;
+    }
+    .awaiting-entry-input:focus { border-color: var(--awaiting-ink, var(--accent)); }
     .board-column .item-card.note-card { border-left-width: 3px; border-left-color: var(--text-muted); }
 
     .item-card.task-card {
@@ -8182,6 +8265,7 @@
     @media (max-width: 1024px) {
       .sprint-board { grid-template-columns: minmax(0, 1fr); }
       .week-strip-row { display: flex; }
+      .week-awaiting-row:not([hidden]) { display: flex; }
       .sidebar-calendar { display: none; }
     }
 
@@ -8393,6 +8477,7 @@
       .header-today-icon { display: none; }
 
       .week-strip-row { margin-bottom: 10px; }
+      .week-awaiting-row { margin-top: -6px; margin-bottom: 10px; }
 
       .board-column { margin-bottom: 12px; }
 
@@ -9122,6 +9207,7 @@
             <nav id="week-strip" class="week-strip" aria-label="Week"></nav>
             <button id="week-next-btn" class="week-strip-nav" type="button" aria-label="Next week">›</button>
           </div>
+          <div id="week-awaiting-row" class="week-awaiting-row desk-only" hidden></div>
           <div id="item-lists"></div>
         </div>
       </div>
@@ -9223,11 +9309,12 @@
         <details class="help-section" id="help-cards" data-short="Cards" open>
           <summary>Cards &amp; columns</summary>
           <ul>
-            <li><strong>Columns</strong> — tasks move through New, Active, and Completed / Shelved; notes have their own area. The bar above the board shows today's mix (hover for counts)</li>
+            <li><strong>Columns</strong> — tasks move through New, Active / Awaiting reply, and Completed / Shelved; notes have their own area. The bar above the board shows today's mix (hover for counts)</li>
             <li><strong>Complete button</strong> — click or tap a task's left edge; click again to reopen. Pick another edge style, or a checkbox, in Options → Appearance → Card layout</li>
             <li><strong>Action bar</strong> — <em>edit</em>, <em>move</em> (to another day), <em>comment</em> (<em>add update</em> on notes), and <em>tag</em>. Double-click a card to edit it</li>
             <li><strong>Overflow menu (⋮)</strong> — Start, Shelve / Unshelve, Send to Work or Personal, Send to project…, Convert to note or task, and Delete. <strong>Undo</strong> in the toast brings back what you deleted</li>
             <li><strong>Shelve</strong> — for a task that isn't done but isn't today's focus; it waits under Shelved until you unshelve it</li>
+            <li><strong>Awaiting reply</strong> — for a task stuck until someone replies: ⋮ › <em>Awaiting reply…</em>, or drag it under Active. It stays on its day, doesn't count as open, and <em>Bring back</em> returns it</li>
             <li><strong>Drag</strong> — move tasks between columns or reorder within one (on touch screens, press and drag). On desktop the space below a column also takes the drop, and a dashed strip shows where it lands</li>
             <li><strong>Carry forward</strong> — the button appears when earlier days left tasks open. Turn on <em>Auto carry each day</em> in Options → Behavior to do it automatically</li>
             <li><strong>Formatting</strong> — click <strong>Aa</strong> next to the add box for bold, italic, underline, and bullets</li>
@@ -9283,7 +9370,7 @@
         <details class="help-section" id="help-navigation" data-short="Navigation" open>
           <summary>Navigation &amp; search</summary>
           <ul>
-            <li><strong>Calendar</strong> — dots mark days with data, and yellow badges count tasks left open on past days, holidays show in the accent color, and a shaded band marks <strong>vacations</strong>. The <strong>Today chip</strong> beside the month jumps back</li>
+            <li><strong>Calendar</strong> — dots mark days with data, badges count tasks left open on past days, holidays show in the accent color, and a shaded band marks <strong>vacations</strong>. A corner tick marks awaiting reply days; <em>Awaiting reply · N</em> opens them in Insights. The <strong>Today chip</strong> beside the month jumps back</li>
             <li><strong>Arrows</strong> step a day at a time, and <strong>Back to today</strong> returns. On narrow screens, or with the sidebar at the top or bottom, a week strip replaces the calendar</li>
             <li><strong>On launch</strong> — the app reopens your last desk and day; change it with <em>Open desk</em> and <em>On launch</em> in Options → Behavior → General</li>
             <li><strong>Search</strong> — the sidebar box matches text, comments, and <code>#tags</code> on every day. The scope chip switches between Work, Personal, and All (All includes Projects). Click a result to jump to it</li>
@@ -9297,6 +9384,7 @@
             <li>Pick <strong>Week</strong>, <strong>Month</strong>, or <strong>Year</strong>; the arrows step back, and <em>This week</em> (or month or year) returns</li>
             <li>The <strong>stat tiles</strong> (completed, shelved, still open, and more) sit at the top. On a large monitor the cards below split into two balanced columns; Day-by-day detail stays full width</li>
             <li><strong>Summary</strong> — completion rate, average completions, carry-over rate, most productive day (the weekday with the most completions per day you had tasks), and a comparison with the same days of the period before. Tasks planned for later days show as <em>+ N planned</em> and don't lower these numbers</li>
+            <li><strong>Awaiting a Reply</strong> lists waiting tasks in any period, with how long and on whom</li>
             <li><strong>Tasks by Tag</strong>, <strong>Lingering Tasks</strong> (oldest open, not counting vacation days), and <strong>Shelved Review</strong>, where <em>Bring back</em> moves a task to today's Active column</li>
             <li><strong>Recurring Follow-through</strong> shows how often each recurring task got done on the days it came up (days you didn't open the desk don't count); under 50% after 3 or more chances gets a <em>Rarely done</em> flag</li>
             <li><strong>Carry Chains</strong> lists tasks carried forward 3 or more times, with <em>Shelve</em> to park one that keeps slipping. Carries are counted from 1.23.0 on, except onto a vacation day</li>
@@ -9536,12 +9624,26 @@
     ];
     const LAST_SEEN_VERSION_KEY = 'work-desk-last-seen-version';
 
-    const APP_VERSION = '1.26.3';
+    const APP_VERSION = '1.27.0';
     const CHANGELOG = [
+      {
+        version: '1.27.0',
+        date: 'Dec 1, 2026',
+        tag: 'latest',
+        sections: [
+          { label: 'Added', items: [
+            'Awaiting reply, for a task you can\'t close until someone gets back to you. Choose ⋮ › Awaiting reply… or drag the task to the new box at the bottom of Active, and add who you\'re waiting on if you like. Bring back returns it to Active, moving it to today if it sat on an earlier day',
+            'Awaiting reply tasks stay on their day instead of carrying forward, and don\'t count as open: the calendar\'s Left open badge, Still open, Completion Rate, and Lingering Tasks leave them out. Tasks by Tag lists them as waiting',
+            'Calendar: a day with an awaiting reply task gets a small tick in its top-left corner, and the legend shows how many are waiting on the whole desk (Awaiting reply · 4). Click it to jump to the new Awaiting a Reply card in Insights, which lists each one and how long it has waited. Phones show the tick on the week strip, with the count under it',
+          ] },
+          { label: 'Improved', items: [
+            'Hovering a calendar day now says how many tasks were left open or are awaiting a reply, along with any holiday or vacation',
+          ] },
+        ],
+      },
       {
         version: '1.26.3',
         date: 'Nov 19, 2026',
-        tag: 'latest',
         sections: [
           { label: 'Fixed', items: [
             'Insights: a task placed on a later date no longer resets your current streak (or adds a day before it arrives). Streaks count only today and earlier, and since they\'re worked out from your desk each time, yours is corrected as soon as you update',
@@ -10677,6 +10779,7 @@
       editingComment: null,
       addingInColumn: null,
       taggingId: null,
+      awaitingEntryId: null,
       projectTaggingId: null,
       projectsListArchiveOpen: undefined,
       expandedTaskIds: loadExpandedComments(getListContext()),
@@ -10739,6 +10842,9 @@
     if (!state.strikeCompleted) {
       document.documentElement.dataset.strikeCompleted = 'false';
     }
+
+    // Must be declared before the first loadData(): normalizeItem reads it, and loadData swallows errors
+    const AWAITING_FROM_MAX = 40;
 
     state.data = loadData();
     state.projectsData = loadProjectsData();
@@ -12372,6 +12478,9 @@
         delete item.boardColumn;
         delete item.comments;
         delete item.recurringTemplateId;
+        delete item.awaiting;
+        delete item.awaitingFrom;
+        delete item.awaitingSince;
         item.completed = false;
       } else {
         item.type = 'task';
@@ -14124,6 +14233,7 @@
           if (key === state.selectedDate) btn.classList.add('selected');
           if (key === today) btn.classList.add('today');
           if (day && day.items.length > 0) btn.classList.add('has-data');
+          if (day && day.items.some(isAwaitingTask)) btn.classList.add('has-awaiting');
           if (cur.getDay() % 6 === 0) btn.classList.add('weekend');
 
           const dow = document.createElement('div');
@@ -14158,11 +14268,22 @@
           btn.classList.toggle('selected', key === state.selectedDate);
           btn.classList.toggle('today', key === today);
           btn.classList.toggle('has-data', !!(day && day.items.length > 0));
+          btn.classList.toggle('has-awaiting', !!(day && day.items.some(isAwaitingTask)));
           const d = new Date(key + 'T12:00:00');
           const label = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
           btn.setAttribute('aria-label', label + (key === state.selectedDate ? ' (selected)' : ''));
         });
       }
+      renderWeekAwaitingRow();
+    }
+
+    function renderWeekAwaitingRow() {
+      const row = document.getElementById('week-awaiting-row');
+      if (!row) return;
+      const count = countAwaitingTasks();
+      row.innerHTML = '';
+      row.hidden = count === 0;
+      if (count) row.appendChild(buildAwaitingCountButton(count, 'week-awaiting-btn'));
     }
 
     // Scroll the strip to the Monday of the prev/next week (Mon-anchored)
@@ -14205,6 +14326,7 @@
       state.editingComment = null;
       state.addingInColumn = null;
       state.taggingId = null;
+      state.awaitingEntryId = null;
     }
 
     function clearMoveModal() {
@@ -14830,6 +14952,33 @@
       return c >= 0.08 && (h <= 110 || h >= 330);
     }
 
+    // Awaiting reply is a cool color, so it never reads as a warm Left open
+    const AWAITING_FALLBACKS = ['#2dd4bf', '#22d3ee', '#38bdf8', '#60a5fa', '#818cf8', '#34d399', '#a78bfa'];
+
+    function isCoolCalendarColor(hex) {
+      const { c, h } = hexToOklch(hex);
+      return c >= 0.06 && h >= 140 && h <= 300;
+    }
+
+    // The theme's own cool colors first, then stock ones, lifted to minContrast on every background and kept
+    // CAL_MARK_MIN_GAP from the colors it sits beside; the farthest one when none clears the gap
+    function pickAwaitingColor({ bg, text, avoid, backgrounds = null, palette = null, minContrast = 3 }) {
+      const towardLight = relativeLuminance(text) > relativeLuminance(bg);
+      const bgs = backgrounds || (() => [bg]);
+      const reads = (hex) => bgs(hex).every(b => contrastRatio(hex, b) >= minContrast);
+      // A mid-tone background may only reach the contrast in the other direction
+      const lift = (hex) => {
+        const out = liftCalendarColor(hex, minContrast, bgs, towardLight);
+        if (reads(out)) return out;
+        const other = liftCalendarColor(hex, minContrast, bgs, !towardLight);
+        return reads(other) ? other : out;
+      };
+      const gap = (hex) => Math.min(...avoid.filter(Boolean).map(c => tagShadeDistance(hex, c)));
+      const options = [...(palette || []).filter(isCoolCalendarColor), ...AWAITING_FALLBACKS].map(lift);
+      return options.find(hex => gap(hex) >= CAL_MARK_MIN_GAP)
+        || options.reduce((best, hex) => (gap(hex) > gap(best) ? hex : best));
+    }
+
     function buildCalendarMarks({ sidebar, text, muted, accent, carried, carriedFill = null, shelved = null, palette = null }) {
       const towardLight = relativeLuminance(text) > relativeLuminance(sidebar);
       const lift = (hex, min, bgs = () => [sidebar]) => liftCalendarColor(hex, min, bgs, towardLight);
@@ -14873,7 +15022,10 @@
             : shades.reduce((best, hex) => (chartGap(hex) > chartGap(best) ? hex : best), insightCarried);
         }
       }
-      return { items, open, holiday, vacation, vacationDate: lift(text, 3, () => [vacation]), insightCarried };
+      const awaiting = pickAwaitingColor({
+        bg: sidebar, text, avoid: [items, holiday, open], backgrounds: () => [sidebar, vacation], palette,
+      });
+      return { items, open, holiday, vacation, vacationDate: lift(text, 3, () => [vacation]), insightCarried, awaiting };
     }
 
     let calendarMarksKey = '';
@@ -14883,7 +15035,8 @@
       const probe = document.createElement('span');
       probe.style.cssText = 'position:absolute;visibility:hidden;background-color:var(--sidebar);color:var(--sidebar-text);'
         + 'border-top:1px solid var(--sidebar-muted);border-right:1px solid var(--accent);border-bottom:1px solid var(--carried-ink);'
-        + 'border-left:1px solid var(--carried);outline:1px solid var(--shelved-label)';
+        + 'border-left:1px solid var(--carried);outline:1px solid var(--shelved-label);'
+        + 'caret-color:var(--surface);column-rule:1px solid var(--text)';
       document.body.appendChild(probe);
       const cs = getComputedStyle(probe);
       const colors = {
@@ -14891,13 +15044,24 @@
         accent: cssColorToHex(cs.borderRightColor), carried: cssColorToHex(cs.borderBottomColor), carriedFill: cssColorToHex(cs.borderLeftColor),
         shelved: cssColorToHex(cs.outlineColor),
       };
+      const surface = cssColorToHex(cs.caretColor);
+      const mainText = cssColorToHex(cs.columnRuleColor);
       probe.remove();
       if (Object.values(colors).some(v => !v)) return;
       const themeId = getCurrentThemeId();
-      const key = [themeId, ...Object.values(colors)].join('|');
+      const key = [themeId, ...Object.values(colors), surface, mainText].join('|');
       if (key === calendarMarksKey) return;
       calendarMarksKey = key;
-      const marks = buildCalendarMarks({ ...colors, palette: THEME_TAG_PALETTES[themeId] || null });
+      const palette = THEME_TAG_PALETTES[themeId] || null;
+      const marks = buildCalendarMarks({ ...colors, palette });
+      // Text on cards aims for 4.5:1; a mid-tone theme whose own text sits near that gets a little less, never under 3:1
+      const awaitingInk = surface && mainText
+        ? pickAwaitingColor({
+          bg: surface, text: mainText, avoid: [colors.shelved, colors.accent], palette,
+          minContrast: Math.min(4.5, Math.max(3, contrastRatio(mainText, surface) * 0.8)),
+          backgrounds: (x) => [surface, mixHex(x, surface, 94)],
+        })
+        : marks.awaiting;
       let style = document.getElementById('cal-mark-vars');
       if (!style) {
         style = document.createElement('style');
@@ -14905,8 +15069,8 @@
         document.head.appendChild(style);
       }
       style.textContent = `#sidebar-calendar { --cal-items: ${marks.items}; --cal-open: ${marks.open}; --cal-holiday: ${marks.holiday}; `
-        + `--cal-vacation: ${marks.vacation}; --cal-vacation-date: ${marks.vacationDate}; }`
-        + (marks.insightCarried ? ` :root { --insight-carried: ${marks.insightCarried}; }` : '');
+        + `--cal-vacation: ${marks.vacation}; --cal-vacation-date: ${marks.vacationDate}; --cal-awaiting: ${marks.awaiting}; }`
+        + ` :root { --awaiting-ink: ${awaitingInk};${marks.insightCarried ? ` --insight-carried: ${marks.insightCarried};` : ''} }`;
     }
 
     function insightCarriedColor() {
@@ -15345,6 +15509,11 @@
       return { content: cleaned, tags };
     }
 
+    function normalizeAwaitingFrom(value) {
+      if (typeof value !== 'string') return '';
+      return value.replace(/\s+/g, ' ').trim().slice(0, AWAITING_FROM_MAX).trim();
+    }
+
     function normalizeItem(item) {
       const normalized = {
         id: item.id,
@@ -15356,6 +15525,15 @@
       if (item.type === 'task') {
         normalized.shelved = !!item.shelved;
         normalized.boardColumn = item.boardColumn === 'new' ? 'new' : 'active';
+        // Awaiting reply only applies to a task that is still open
+        if (item.awaiting && !item.completed && !item.shelved) {
+          normalized.awaiting = true;
+          const who = normalizeAwaitingFrom(item.awaitingFrom);
+          if (who) normalized.awaitingFrom = who;
+          if (typeof item.awaitingSince === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.awaitingSince)) {
+            normalized.awaitingSince = item.awaitingSince;
+          }
+        }
         // Keep template link through sync/repair — without this, injectDueTemplates
         // cannot see today's instance and recreates the recurring task.
         if (item.recurringTemplateId) {
@@ -15397,7 +15575,7 @@
     // (duplicate templates / cross-device inject with different template ids).
     function deduplicateRecurringSameDay(items, templates = []) {
       if (!Array.isArray(items) || items.length < 2) return { items: items || [], removed: 0 };
-      const stateRank = item => (item.completed ? 2 : item.shelved ? 1 : 0);
+      const stateRank = item => (item.completed ? 2 : (item.shelved || item.awaiting) ? 1 : 0);
       const working = items.map(i => ({ ...i }));
       let removed = 0;
 
@@ -15530,7 +15708,7 @@
     // them into one, preserving the most advanced state AND the most comments.
     function deduplicateDayItems(items) {
       const seen = new Map();
-      const stateRank = item => item.completed ? 2 : item.shelved ? 1 : 0;
+      const stateRank = item => item.completed ? 2 : (item.shelved || item.awaiting) ? 1 : 0;
       for (const item of items) {
         if (!item.id) { seen.set(Symbol(), item); continue; }
         const existing = seen.get(item.id);
@@ -15567,7 +15745,7 @@
     // Same task ID should only live on one day. Prefer more advanced state, then later dates.
     function deduplicateAcrossDays(days) {
       const idBest = new Map(); // id -> { date, item, rank }
-      const stateRank = item => (item.completed ? 2 : item.shelved ? 1 : 0);
+      const stateRank = item => (item.completed ? 2 : (item.shelved || item.awaiting) ? 1 : 0);
 
       for (const [date, day] of Object.entries(days || {})) {
         for (const item of day.items || []) {
@@ -16915,9 +17093,9 @@
       const scoreItem = item =>
         (item.comments?.length || 0) * 10 +
         (item.completed ? 100 : 0) +
-        (item.shelved ? 50 : 0);
+        (item.shelved || item.awaiting ? 50 : 0);
 
-      const itemStateRank = item => (item.completed ? 2 : item.shelved ? 1 : 0);
+      const itemStateRank = item => (item.completed ? 2 : (item.shelved || item.awaiting) ? 1 : 0);
 
       const mergeItemPair = (a, b) => {
         const edit = newerEdit(a, b);
@@ -17784,7 +17962,7 @@
 
     function searchItemStatus(item) {
       if (item.type !== 'task') return null;
-      return item.completed ? 'done' : item.shelved ? 'shelved' : null;
+      return item.completed ? 'done' : item.shelved ? 'shelved' : item.awaiting ? 'awaiting' : null;
     }
 
     function renderSearchResults() {
@@ -17826,7 +18004,7 @@
           html += `</div>` +
             `<div class="search-result-text">${highlightMatch(r.preview, q)}</div>` +
             `<div class="search-result-type">${typeLabel}` +
-            (r.status ? ` <span class="search-result-status ${r.status}">${r.status === 'done' ? '✓ Done' : 'Shelved'}</span>` : '') +
+            (r.status ? ` <span class="search-result-status ${r.status}">${r.status === 'done' ? '✓ Done' : r.status === 'awaiting' ? 'Awaiting reply' : 'Shelved'}</span>` : '') +
             `</div>`;
           btn.innerHTML = html;
           btn.addEventListener('click', () => (r.projectId
@@ -17895,7 +18073,7 @@
     function countUnfinishedTasks(date) {
       const day = state.data.days[date];
       if (!day) return 0;
-      return day.items.filter(i => i.type === 'task' && !i.completed && !i.shelved).length;
+      return day.items.filter(i => i.type === 'task' && !i.completed && !i.shelved && !i.awaiting).length;
     }
 
     // Carrying moves a task, so these stamps are the only record of how long it has been rolling.
@@ -17992,7 +18170,7 @@
         for (const sourceDateKey of pastDates) {
           const sourceDay = state.data.days[sourceDateKey];
           if (!sourceDay) continue;
-          const unfinished = sourceDay.items.filter(i => i.type === 'task' && !i.completed && !i.shelved);
+          const unfinished = sourceDay.items.filter(i => i.type === 'task' && !i.completed && !i.shelved && !i.awaiting);
           if (!unfinished.length) continue;
           const unfinishedIds = new Set(unfinished.map(i => i.id));
           const remaining = sourceDay.items.filter(i => !unfinishedIds.has(i.id));
@@ -18043,7 +18221,7 @@
         return;
       }
 
-      const unfinished = sourceDay.items.filter(i => i.type === 'task' && !i.completed && !i.shelved);
+      const unfinished = sourceDay.items.filter(i => i.type === 'task' && !i.completed && !i.shelved && !i.awaiting);
       if (unfinished.length === 0) {
         if (!auto) showToast('No unfinished tasks to carry forward');
         return;
@@ -19334,11 +19512,11 @@
         }
       }
 
-      const itemStateRank = item => (item.completed ? 2 : item.shelved ? 1 : 0);
+      const itemStateRank = item => (item.completed ? 2 : (item.shelved || item.awaiting) ? 1 : 0);
       const scoreItem = item =>
         (item.comments?.length || 0) * 10 +
         (item.completed ? 100 : 0) +
-        (item.shelved ? 50 : 0);
+        (item.shelved || item.awaiting ? 50 : 0);
 
       const mergeItemPair = (a, b) => {
         const edit = newerEdit(a, b);
@@ -19838,8 +20016,9 @@
         const dateKey = formatDateKey(new Date(cellYear, cellMonth, dayNum));
         const day = state.data.days[dateKey];
         const openCount = day
-          ? day.items.filter((item) => item.type === 'task' && !item.completed && !item.shelved).length
+          ? day.items.filter((item) => item.type === 'task' && !item.completed && !item.shelved && !item.awaiting).length
           : 0;
+        const awaitingCount = day ? day.items.filter(isAwaitingTask).length : 0;
 
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -19860,6 +20039,13 @@
           badge.textContent = openCount > 9 ? '9+' : String(openCount);
           badge.title = `${openCount} open task${openCount === 1 ? '' : 's'}`;
           btn.appendChild(badge);
+        }
+        if (awaitingCount > 0) {
+          btn.classList.add('has-awaiting');
+          const tick = document.createElement('span');
+          tick.className = 'cal-day-await';
+          tick.setAttribute('aria-hidden', 'true');
+          btn.appendChild(tick);
         }
 
         const hol = checkHoliday(dateKey);
@@ -19882,9 +20068,14 @@
         const monthLabel = new Date(cellYear, cellMonth, dayNum).toLocaleDateString('en-US', {
           month: 'long', day: 'numeric', year: 'numeric',
         });
-        const notes = [hol.isHoliday && hol.label, vac && (vac.label || 'Vacation')].filter(Boolean);
+        const notes = [
+          hol.isHoliday && hol.label,
+          vac && (vac.label || 'Vacation'),
+          openCount > 0 && dateKey < today && `${openCount} left open`,
+          awaitingCount > 0 && `${awaitingCount} awaiting reply`,
+        ].filter(Boolean);
         btn.title = monthLabel + (notes.length ? ` — ${notes.join(' · ')}` : '');
-        btn.setAttribute('aria-label', monthLabel + (dateKey === state.selectedDate ? ' (selected)' : ''));
+        btn.setAttribute('aria-label', monthLabel + (notes.length ? `, ${notes.join(', ')}` : '') + (dateKey === state.selectedDate ? ' (selected)' : ''));
 
         btn.addEventListener('click', () => selectCalendarDate(dateKey));
         grid.appendChild(btn);
@@ -19894,12 +20085,47 @@
 
       const legend = document.createElement('div');
       legend.className = 'cal-legend';
-      legend.setAttribute('aria-hidden', 'true');
-      legend.innerHTML = '<span class="cal-legend-item"><span class="cal-legend-dot"></span>Has items</span>'
-        + '<span class="cal-legend-item" title="Past days with open tasks show how many in this color"><span class="cal-legend-badge" aria-hidden="true"></span>Left open</span>'
-        + '<span class="cal-legend-item"><span class="cal-legend-dot holiday"></span>Holiday</span>'
-        + (monthHasVacation ? '<span class="cal-legend-item"><span class="cal-legend-band"></span>Vacation</span>' : '');
+      legend.innerHTML = '<span class="cal-legend-item" aria-hidden="true"><span class="cal-legend-dot"></span>Has items</span>'
+        + '<span class="cal-legend-item" aria-hidden="true" title="Past days with open tasks show how many in this color"><span class="cal-legend-badge"></span>Left open</span>'
+        + '<span class="cal-legend-item" aria-hidden="true"><span class="cal-legend-dot holiday"></span>Holiday</span>'
+        + (monthHasVacation ? '<span class="cal-legend-item" aria-hidden="true"><span class="cal-legend-band"></span>Vacation</span>' : '');
+      const awaitingTotal = countAwaitingTasks();
+      if (awaitingTotal > 0) legend.appendChild(buildAwaitingCountButton(awaitingTotal, 'cal-legend-item cal-legend-awaiting'));
       host.appendChild(legend);
+    }
+
+    // Every awaiting task on this desk, wherever it sits, so one from an earlier month still shows
+    function countAwaitingTasks() {
+      const seen = new Set();
+      for (const day of Object.values(state.data?.days || {})) {
+        for (const item of day.items || []) if (isAwaitingTask(item)) seen.add(item.id);
+      }
+      return seen.size;
+    }
+
+    function buildAwaitingCountButton(count, className) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = className;
+      btn.dataset.awaitingCount = String(count);
+      const label = `${count} task${count === 1 ? '' : 's'} awaiting a reply`;
+      btn.title = `${label}. Open them in Insights`;
+      btn.setAttribute('aria-label', `${label}. Open them in Insights`);
+      btn.innerHTML = '<span class="awaiting-tick" aria-hidden="true"></span>Awaiting reply · <strong></strong>';
+      btn.querySelector('strong').textContent = String(count);
+      btn.addEventListener('click', openAwaitingInInsights);
+      return btn;
+    }
+
+    function openAwaitingInInsights() {
+      setActiveTab('insights');
+      requestAnimationFrame(() => {
+        const card = document.getElementById('insights-awaiting');
+        if (!card) return;
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        card.classList.add('insight-flash');
+        setTimeout(() => card.classList.remove('insight-flash'), 1600);
+      });
     }
 
     function calendarNeedsTodayChip(view, todayDateKey) {
@@ -19952,14 +20178,26 @@
       return [...recurring, ...regular];
     }
 
+    // Awaiting reply tasks are still open but not yours to act on, so they sit apart from New and Active
     function getTaskBuckets(tasks) {
-      const newTasks = tasks.filter(t => !t.completed && !t.shelved && t.boardColumn === 'new');
+      const open = tasks.filter(t => !t.completed && !t.shelved && !t.awaiting);
       return {
-        new: sortNewColumnTasks(newTasks),
-        active: tasks.filter(t => !t.completed && !t.shelved && t.boardColumn !== 'new'),
+        new: sortNewColumnTasks(open.filter(t => t.boardColumn === 'new')),
+        active: open.filter(t => t.boardColumn !== 'new'),
+        awaiting: tasks.filter(t => !t.completed && !t.shelved && t.awaiting),
         completed: tasks.filter(t => t.completed),
         shelved: tasks.filter(t => !t.completed && t.shelved),
       };
+    }
+
+    function isAwaitingTask(item) {
+      return item?.type === 'task' && !!item.awaiting && !item.completed && !item.shelved;
+    }
+
+    function withoutAwaiting(item) {
+      if (!('awaiting' in item) && !('awaitingFrom' in item) && !('awaitingSince' in item)) return item;
+      const { awaiting, awaitingFrom, awaitingSince, ...rest } = item;
+      return rest;
     }
 
     function getStats() {
@@ -19972,6 +20210,7 @@
         totalTasks: buckets.new.length + buckets.active.length + buckets.completed.length,
         completedTasks: buckets.completed.length,
         shelvedTasks: buckets.shelved.length,
+        awaitingTasks: buckets.awaiting.length,
         notes: items.filter(i => i.type === 'note').length,
       };
     }
@@ -20001,7 +20240,7 @@
       const totalTasks = doneCount + activeCount + newCount + shelvedCount;
       const standardTotal = doneCount + activeCount + newCount;
 
-      if (totalTasks === 0) {
+      if (totalTasks === 0 && buckets.awaiting.length === 0) {
         pctEl.textContent = '0%';
         if (progDone) progDone.style.width = '0%';
         if (progActive) progActive.style.width = '0%';
@@ -20014,7 +20253,7 @@
       const pct = standardTotal > 0 ? Math.round((doneCount / standardTotal) * 100) : (doneCount > 0 ? 100 : 0);
       pctEl.textContent = `${pct}%`;
 
-      const calcSeg = (count) => `${(count / totalTasks) * 100}%`;
+      const calcSeg = (count) => `${totalTasks ? (count / totalTasks) * 100 : 0}%`;
       if (progDone) progDone.style.width = calcSeg(doneCount);
       if (progActive) progActive.style.width = calcSeg(activeCount);
       if (progNew) progNew.style.width = calcSeg(newCount);
@@ -20025,6 +20264,7 @@
       if (activeCount > 0) parts.push(`<strong>${activeCount}</strong> active`);
       if (newCount > 0) parts.push(`<strong>${newCount}</strong> new`);
       if (shelvedCount > 0) parts.push(`<strong>${shelvedCount}</strong> shelved`);
+      if (buckets.awaiting.length > 0) parts.push(`<strong>${buckets.awaiting.length}</strong> awaiting`);
       statsTextEl.innerHTML = parts.join(' · ');
     }
 
@@ -20068,7 +20308,7 @@
           // Preserve New vs Active so uncomplete returns to the prior column
           const boardColumn = items[idx].boardColumn === 'new' ? 'new' : 'active';
           items[idx] = {
-            ...items[idx],
+            ...withoutAwaiting(items[idx]),
             completed: !wasCompleted,
             shelved: wasCompleted ? items[idx].shelved : false,
             boardColumn,
@@ -20088,21 +20328,26 @@
     function taskDropTarget(item) {
       if (item.completed) return 'completed';
       if (item.shelved) return 'shelved';
+      if (item.awaiting) return 'awaiting';
       return item.boardColumn === 'new' ? 'new' : 'active';
     }
 
-    function applyTaskDropState(item, target) {
+    function applyTaskDropState(item, target, today = todayKey()) {
       const boardColumn = item.boardColumn === 'new' ? 'new' : 'active';
+      const base = withoutAwaiting(item);
       switch (target) {
         case 'new':
-          return { ...item, boardColumn: 'new', completed: false, shelved: false };
+          return { ...base, boardColumn: 'new', completed: false, shelved: false };
         case 'active':
-          return { ...item, boardColumn: 'active', completed: false, shelved: false };
+          return { ...base, boardColumn: 'active', completed: false, shelved: false };
+        case 'awaiting':
+          if (item.awaiting && !item.completed && !item.shelved) return item;
+          return { ...base, boardColumn: 'active', completed: false, shelved: false, awaiting: true, awaitingSince: today };
         case 'completed':
           // Keep prior New/Active so uncomplete/drag-back can restore it
-          return { ...item, boardColumn, completed: true, shelved: false };
+          return { ...base, boardColumn, completed: true, shelved: false };
         case 'shelved':
-          return { ...item, completed: false, shelved: true };
+          return { ...base, completed: false, shelved: true };
         default:
           return item;
       }
@@ -20116,7 +20361,8 @@
       if (taskDropTarget(found.item) === target &&
           found.item.boardColumn === next.boardColumn &&
           found.item.completed === next.completed &&
-          found.item.shelved === next.shelved) {
+          found.item.shelved === next.shelved &&
+          !!found.item.awaiting === !!next.awaiting) {
         return;
       }
 
@@ -20127,11 +20373,12 @@
       if (justCompleted && next.recurringTemplateId) {
         markTemplateInjectedForDate(next.recurringTemplateId, found.date);
       }
-      saveData({ flush: target === 'completed' || target === 'shelved' });
+      saveData({ flush: target === 'completed' || target === 'shelved' || target === 'awaiting' });
 
       const messages = {
         new: 'Moved to New',
         active: 'Moved to Active',
+        awaiting: 'Awaiting reply',
         completed: 'Task completed',
         shelved: 'Task shelved',
       };
@@ -20144,10 +20391,14 @@
       el.classList.add('drop-zone');
       el.dataset.dropTarget = target;
 
+      // Awaiting reply sits inside the Active column, so a zone only lights up and takes the drop
+      // when the pointer isn't over a different zone nested inside it
+      const ownsEvent = (e) => e.target?.closest?.('[data-drop-target]')?.dataset.dropTarget === target;
+
       el.addEventListener('dragover', (e) => {
         e.preventDefault();
         e.dataTransfer.dropEffect = 'move';
-        el.classList.add('drag-over');
+        el.classList.toggle('drag-over', ownsEvent(e));
       });
 
       el.addEventListener('dragleave', (e) => {
@@ -20157,6 +20408,7 @@
       el.addEventListener('drop', (e) => {
         e.preventDefault();
         el.classList.remove('drag-over');
+        if (!ownsEvent(e)) return;
         const taskId = e.dataTransfer.getData('text/task-id');
         if (taskId) moveTaskToColumn(taskId, target);
       });
@@ -20469,7 +20721,7 @@
           const items = [...day.items];
           const willShelve = !items[idx].shelved;
           items[idx] = {
-            ...items[idx],
+            ...withoutAwaiting(items[idx]),
             shelved: willShelve,
             boardColumn: willShelve ? items[idx].boardColumn : 'active',
           };
@@ -20480,6 +20732,48 @@
           return;
         }
       }
+    }
+
+    // Marks an open task as awaiting a reply, or updates who it's waiting on; an empty name is fine
+    function setTaskAwaiting(id, who) {
+      const found = findItem(id);
+      if (!found || found.item.type !== 'task') return;
+      const wasAwaiting = isAwaitingTask(found.item);
+      const name = normalizeAwaitingFrom(who);
+      const item = { ...applyTaskDropState(found.item, 'awaiting') };
+      if (name) item.awaitingFrom = name;
+      else delete item.awaitingFrom;
+      const items = [...found.day.items];
+      items[found.idx] = item;
+      state.data.days[found.date] = { ...found.day, items };
+      state.awaitingEntryId = null;
+      saveData({ flush: true });
+      if (!wasAwaiting) showToast(name ? `Awaiting reply from ${name}` : 'Awaiting reply');
+      render();
+    }
+
+    // The reply came in: back to Active. A task on an earlier day comes to today, ready to finish.
+    function bringBackAwaitingTask(id) {
+      const found = findItem(id);
+      if (!found || !isAwaitingTask(found.item)) return;
+      const today = todayKey();
+      const item = { ...withoutAwaiting(found.item), boardColumn: 'active' };
+      if (found.date >= today) {
+        const items = [...found.day.items];
+        items[found.idx] = item;
+        state.data.days[found.date] = { ...found.day, items };
+      } else {
+        const remaining = found.day.items.filter(i => i.id !== id);
+        if (remaining.length === 0) delete state.data.days[found.date];
+        else state.data.days[found.date] = { ...found.day, items: remaining };
+        const targetDay = state.data.days[today] || { date: today, items: [] };
+        state.data.days[today] = { ...targetDay, date: today, items: [...targetDay.items, item] };
+        clearItemDeleted(id);
+      }
+      if (state.awaitingEntryId === id) state.awaitingEntryId = null;
+      saveData({ flush: true });
+      showToast(found.date >= today ? 'Moved to Active' : 'Task brought back to today');
+      render();
     }
 
     async function deleteItem(id) {
@@ -21040,6 +21334,41 @@
       return edge;
     }
 
+    function buildAwaitingEntry(item) {
+      const already = isAwaitingTask(item);
+      const wrap = document.createElement('div');
+      wrap.className = 'awaiting-entry';
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'awaiting-entry-input';
+      input.maxLength = AWAITING_FROM_MAX;
+      input.placeholder = 'Who are you waiting on? (optional)';
+      input.setAttribute('aria-label', 'Who are you waiting on? Optional');
+      input.value = item.awaitingFrom || '';
+      const actions = document.createElement('div');
+      actions.className = 'col-inline-actions';
+      const save = document.createElement('button');
+      save.type = 'button';
+      save.className = 'col-inline-btn primary';
+      save.textContent = already ? 'Save' : 'Mark awaiting';
+      const cancel = document.createElement('button');
+      cancel.type = 'button';
+      cancel.className = 'col-inline-btn cancel';
+      cancel.textContent = 'Cancel';
+      const submit = () => setTaskAwaiting(item.id, input.value);
+      const close = () => { state.awaitingEntryId = null; render(); };
+      save.addEventListener('click', (e) => { e.stopPropagation(); submit(); });
+      cancel.addEventListener('click', (e) => { e.stopPropagation(); close(); });
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); submit(); }
+        else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+      });
+      actions.append(save, cancel);
+      wrap.append(input, actions);
+      setTimeout(() => input.focus({ preventScroll: true }), 0);
+      return wrap;
+    }
+
     function renderItem(item) {
       const isEditing = state.editingId === item.id;
       const isExpanded = isCommentsExpanded(item.id);
@@ -21047,11 +21376,12 @@
       const tags = normalizeTagList(item.tags);
 
       const isShelved = item.type === 'task' && item.shelved && !item.completed;
+      const isAwaiting = isAwaitingTask(item);
       const tagsInBar = state.tagPosition === 'actions' && tags.length > 0 && !isEditing;
 
       const card = document.createElement('li');
       card.id = `item-${item.id}`;
-      card.className = `item-card${item.type === 'note' ? ' note-card' : ''}${isShelved ? ' shelved-card' : ''}`;
+      card.className = `item-card${item.type === 'note' ? ' note-card' : ''}${isShelved ? ' shelved-card' : ''}${isAwaiting ? ' awaiting-card' : ''}`;
       if (state.highlightItemId === item.id) card.classList.add('search-highlight');
 
       if (item.type === 'task' && !isEditing) {
@@ -21118,6 +21448,12 @@
           badge.innerHTML = REPEAT_ICON_SVG;
           content.appendChild(badge);
         }
+        if (isAwaiting && item.awaitingFrom) {
+          const who = document.createElement('span');
+          who.className = 'awaiting-from';
+          who.textContent = `Waiting on ${item.awaitingFrom}`;
+          content.appendChild(who);
+        }
         row.appendChild(content);
       }
 
@@ -21126,6 +21462,7 @@
       main.className = 'card-main';
       if (item.type === 'task') main.appendChild(buildCompleteEdge(item));
       main.appendChild(row);
+      if (item.type === 'task' && !isEditing && state.awaitingEntryId === item.id) main.appendChild(buildAwaitingEntry(item));
       card.appendChild(main);
 
       // ── Inline action bar at bottom of card ───────────────────────────────
@@ -21224,8 +21561,19 @@
         };
 
         // "Start" for new tasks
-        if (item.type === 'task' && !item.completed && !item.shelved && item.boardColumn === 'new') {
+        if (item.type === 'task' && !item.completed && !item.shelved && !isAwaiting && item.boardColumn === 'new') {
           addMenuItem('Start', () => moveTaskToColumn(item.id, 'active'));
+        }
+        const openAwaitingEntry = () => {
+          state.taggingId = null;
+          state.awaitingEntryId = item.id;
+          render();
+        };
+        if (isAwaiting) {
+          addMenuItem('Bring back', () => bringBackAwaitingTask(item.id));
+          addMenuItem(item.awaitingFrom ? 'Change who…' : 'Add who…', openAwaitingEntry);
+        } else if (item.type === 'task' && !item.completed && !item.shelved) {
+          addMenuItem('Awaiting reply…', openAwaitingEntry);
         }
         // Edit recurring template (only for recurring-linked tasks)
         if (item.recurringTemplateId) {
@@ -21315,6 +21663,7 @@
       active:    { primary: 'Nothing in progress',  sub: 'Drag a task here to start' },
       completed: { primary: 'No completed tasks',   sub: 'Check off a task to see it here' },
       shelved:   { primary: 'Nothing shelved',      sub: 'Shelve tasks to revisit later' },
+      awaiting:  { primary: 'Nothing awaiting a reply', sub: 'Drop a task here while you wait on someone' },
     };
 
     function columnEmptyHint(columnClass) {
@@ -21322,16 +21671,40 @@
       if (!isTouchLikePointer()) return base;
       if (columnClass === 'new')    return { primary: base.primary, sub: 'Add a task above, or tap Start' };
       if (columnClass === 'active') return { primary: base.primary, sub: 'Tap Start on a New task' };
+      if (columnClass === 'awaiting') return { primary: base.primary, sub: 'Use ⋮ › Awaiting reply on a task' };
       return base;
     }
 
-    function renderBoardColumn(label, items, columnClass) {
+    // Sits at the bottom of the Active column; its count stays out of the column header
+    function renderAwaitingSection(awaiting) {
+      const section = document.createElement('div');
+      section.className = 'col-subsection awaiting-section';
+      const label = document.createElement('p');
+      label.className = 'col-subsection-label awaiting-sub';
+      label.textContent = `Awaiting reply (${awaiting.length})`;
+      section.appendChild(label);
+      let items;
+      if (awaiting.length) {
+        items = renderColumnItems(awaiting);
+      } else {
+        section.classList.add('is-empty');
+        items = document.createElement('p');
+        items.className = 'awaiting-empty-hint';
+        items.textContent = columnEmptyHint('awaiting').sub;
+      }
+      section.appendChild(items);
+      setupDropZone(section, 'awaiting');
+      setupDropZone(items, 'awaiting');
+      return section;
+    }
+
+    function renderBoardColumn(label, items, columnClass, headerLabel = label) {
       const col = document.createElement('div');
       col.className = `board-column ${columnClass}`;
 
       const header = document.createElement('div');
       header.className = 'board-column-header';
-      header.innerHTML = `${label}<span class="col-count">${items.length}</span>`;
+      header.innerHTML = `${headerLabel}<span class="col-count">${items.length}</span>`;
       col.appendChild(header);
       const itemsEl = renderColumnItems(items, columnEmptyHint(columnClass));
       col.appendChild(itemsEl);
@@ -21602,6 +21975,7 @@
         tasks: tasks.length,
         completed: buckets.completed.length,
         shelved: buckets.shelved.length,
+        awaiting: buckets.awaiting.length,
         new: buckets.new.length,
         active: buckets.active.length,
         unfinished: buckets.new.length + buckets.active.length,
@@ -21873,10 +22247,10 @@
     }
 
     // Tasks on days in the range, grouped by tag. A task with two tags counts under both.
-    // Open tasks on days after today are planned, kept out of the total and the bar.
+    // Open tasks on days after today are planned and awaiting reply tasks are waiting; both stay out of the total and the bar.
     function computeTagBreakdown(range, today = todayKey()) {
       const byTag = new Map();
-      const blank = (tag) => ({ tag, total: 0, done: 0, open: 0, shelved: 0, carried: 0, planned: 0 });
+      const blank = (tag) => ({ tag, total: 0, done: 0, open: 0, shelved: 0, carried: 0, planned: 0, waiting: 0 });
       const untagged = blank(null);
       eachDateInRange(range.startKey, range.endKey, (dayKey) => {
         for (const item of state.data.days[dayKey]?.items || []) {
@@ -21885,8 +22259,10 @@
           const rows = tags.length
             ? tags.map((t) => { if (!byTag.has(t)) byTag.set(t, blank(t)); return byTag.get(t); })
             : [untagged];
-          const planned = dayKey > today && !item.completed && !item.shelved;
+          const waiting = !!item.awaiting && !item.completed && !item.shelved;
+          const planned = !waiting && dayKey > today && !item.completed && !item.shelved;
           for (const row of rows) {
+            if (waiting) { row.waiting++; continue; }
             if (planned) { row.planned++; continue; }
             row.total++;
             if (item.completed) row.done++;
@@ -21896,8 +22272,8 @@
           }
         }
       });
-      const rows = [...byTag.values()].sort((a, b) => b.total - a.total || b.planned - a.planned || a.tag.localeCompare(b.tag));
-      return { rows, untagged: untagged.total || untagged.planned ? untagged : null };
+      const rows = [...byTag.values()].sort((a, b) => b.total - a.total || b.planned - a.planned || b.waiting - a.waiting || a.tag.localeCompare(b.tag));
+      return { rows, untagged: untagged.total || untagged.planned || untagged.waiting ? untagged : null };
     }
 
     // How often each recurring task got done on the days it came up, lowest rate first.
@@ -21971,7 +22347,7 @@
           if (count < CARRY_CHAIN_MIN || !start) continue;
           const last = item.carriedFrom || start;
           if (start > range.endKey || last < range.startKey) continue;
-          const status = item.completed ? 'done' : item.shelved ? 'shelved' : 'open';
+          const status = item.completed ? 'done' : item.shelved ? 'shelved' : item.awaiting ? 'awaiting' : 'open';
           chains.push({ item, dayKey, count, start, status });
         }
       }
@@ -22042,7 +22418,7 @@
       for (const [dayKey, day] of Object.entries(state.data.days || {})) {
         if (dayKey > today) continue;
         for (const item of day.items || []) {
-          if (item.type !== 'task' || item.completed || item.shelved || seen.has(item.id)) continue;
+          if (item.type !== 'task' || item.completed || item.shelved || item.awaiting || seen.has(item.id)) continue;
           seen.add(item.id);
           const created = createdDateKey(item) || dayKey;
           const from = created < dayKey ? created : dayKey;
@@ -22091,6 +22467,21 @@
       saveData();
       showToast('Task brought back to today');
       render();
+    }
+
+    // Every awaiting task on the desk, longest wait first; `since` is the day it was marked
+    function findAwaitingTasks() {
+      const seen = new Set();
+      const list = [];
+      for (const [dayKey, day] of Object.entries(state.data.days || {})) {
+        for (const item of day.items || []) {
+          if (item.type !== 'task' || !item.awaiting || item.completed || item.shelved || seen.has(item.id)) continue;
+          seen.add(item.id);
+          list.push({ item, dayKey, since: item.awaitingSince || dayKey });
+        }
+      }
+      list.sort((a, b) => a.since.localeCompare(b.since) || a.dayKey.localeCompare(b.dayKey) || String(a.item.id).localeCompare(String(b.item.id)));
+      return list;
     }
 
     function openDayFromInsights(dateKey, itemId = null) {
@@ -22913,6 +23304,7 @@
         if (r.shelved) parts.push(`${r.shelved} shelved`);
         if (r.carried) parts.push(`${r.carried} carried`);
         if (r.planned) parts.push(`${r.planned} planned`);
+        if (r.waiting) parts.push(`${r.waiting} waiting`);
         counts.textContent = parts.join(' · ');
         track.title = `${r.total} task${r.total === 1 ? '' : 's'}: ${parts.join(', ')}`;
         row.append(name, track, counts);
@@ -22993,6 +23385,28 @@
       const oldest = dateFromKey(oldestKey).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
       foot.textContent = `All time: ${allTime} shelved, oldest from ${oldest}`;
       card.appendChild(foot);
+      return card;
+    }
+
+    // Not tied to the period: these are waiting now, wherever they sit
+    function renderAwaitingCard(today) {
+      const items = findAwaitingTasks();
+      if (!items.length) return null;
+      const card = insightCard('awaiting-card', 'Awaiting a Reply', "You can't close these until they get back to you");
+      card.id = 'insights-awaiting';
+      const expanded = !!state.insightsExpanded?.awaiting;
+      for (const { item, dayKey, since } of expanded ? items : items.slice(0, INSIGHTS_LIST_CAP)) {
+        const ago = daysBetweenKeys(since, today);
+        const when = ago > 0 ? `${insightAgo(ago)} ago` : ago === 0 ? 'today' : `in ${insightAgo(-ago)}`;
+        let meta = `Since ${insightShortDate(since)} · ${when}`;
+        if (item.awaitingFrom) meta += ` · ${item.awaitingFrom}`;
+        if (dayKey !== since) meta += ` · on ${insightShortDate(dayKey)}`;
+        card.appendChild(insightTaskRow(item, meta, [
+          insightActionButton('Bring back', 'bring-back', { bringBackAwaiting: item.id }),
+          insightActionButton('Open', 'open', { openItem: item.id, day: dayKey }),
+        ]));
+      }
+      if (items.length > INSIGHTS_LIST_CAP) card.appendChild(insightShowAllButton('awaiting', items.length));
       return card;
     }
 
@@ -23097,6 +23511,7 @@
         let meta = `Carried ${count} times · `;
         if (status === 'open') meta += `rolling since ${insightShortDate(start)} · still open`;
         else if (status === 'done') meta += `done ${insightShortDate(dayKey)} after ${insightAgo(daysBetweenKeys(start, dayKey))}`;
+        else if (status === 'awaiting') meta += `rolling since ${insightShortDate(start)} · awaiting reply`;
         else meta += `shelved ${insightShortDate(dayKey)}`;
         const actions = [insightActionButton('Open', 'open', { openItem: item.id, day: dayKey })];
         if (status === 'open') actions.unshift(insightActionButton('Shelve', 'shelve', { shelveItem: item.id }));
@@ -23276,6 +23691,8 @@
           render();
         } else if (el.dataset.bringBack) {
           bringBackShelvedTask(el.dataset.bringBack);
+        } else if (el.dataset.bringBackAwaiting) {
+          bringBackAwaitingTask(el.dataset.bringBackAwaiting);
         } else if (el.dataset.shelveItem) {
           moveTaskToColumn(el.dataset.shelveItem, 'shelved');
         } else if (el.dataset.openRecurring !== undefined) {
@@ -23296,7 +23713,7 @@
           render();
         }
       };
-      const ACTION_SELECTOR = '[data-insights-current], [data-bring-back], [data-shelve-item], [data-open-recurring], [data-open-item], [data-open-month], [data-open-day], [data-toggle-list]';
+      const ACTION_SELECTOR = '[data-insights-current], [data-bring-back], [data-bring-back-awaiting], [data-shelve-item], [data-open-recurring], [data-open-item], [data-open-month], [data-open-day], [data-toggle-list]';
       panel.addEventListener('click', (e) => {
         const el = e.target.closest(ACTION_SELECTOR);
         if (el && panel.contains(el)) activate(el);
@@ -23308,6 +23725,9 @@
         e.preventDefault();
         activate(el);
       });
+
+      const awaitingCard = renderAwaitingCard(todayKey());
+      if (awaitingCard) panel.appendChild(awaitingCard);
 
       if (!hasData) {
         const empty = document.createElement('div');
@@ -24743,9 +25163,12 @@
 
       els.statsDone.innerHTML = stats.totalTasks > 0
         ? `<strong>${stats.completedTasks}</strong> of <strong>${stats.totalTasks}</strong> done`
-        : 'No tasks yet';
+        : stats.awaitingTasks > 0 ? 'No open tasks' : 'No tasks yet';
 
       let summaryParts = [];
+      if (stats.awaitingTasks > 0) {
+        summaryParts.push(`<strong>${stats.awaitingTasks}</strong> awaiting reply`);
+      }
       if (stats.notes > 0) {
         summaryParts.push(`<strong>${stats.notes}</strong> ${stats.notes === 1 ? 'note' : 'notes'}`);
       }
@@ -24777,7 +25200,9 @@
           const board = document.createElement('div');
           board.className = 'sprint-board';
           board.appendChild(renderBoardColumn('New', buckets.new, 'new'));
-          board.appendChild(renderBoardColumn('Active', buckets.active, 'active'));
+          const activeCol = renderBoardColumn('Active', buckets.active, 'active', 'Active / Awaiting reply');
+          activeCol.appendChild(renderAwaitingSection(buckets.awaiting));
+          board.appendChild(activeCol);
           board.appendChild(renderDoneColumn(buckets.completed, buckets.shelved));
           els.itemLists.appendChild(board);
         }
@@ -25159,6 +25584,14 @@
       state.projectTaggingId = null;
       setTimeout(() => {
         if (!state.taggingId && !state.projectTaggingId && document.querySelector('.tag-input-wrap')) render();
+      }, 0);
+    }, true);
+
+    document.addEventListener('click', (e) => {
+      if (!state.awaitingEntryId || e.target.closest?.('.awaiting-entry')) return;
+      state.awaitingEntryId = null;
+      setTimeout(() => {
+        if (!state.awaitingEntryId && document.querySelector('.awaiting-entry')) render();
       }, 0);
     }, true);
 
