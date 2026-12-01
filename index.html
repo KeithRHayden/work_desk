@@ -7158,9 +7158,7 @@
     .col-subsection-label.done-sub { color: var(--done); }
     .col-subsection-label.shelved-sub { color: var(--shelved-label); }
     .col-subsection-label.awaiting-sub { color: var(--awaiting-ink, #0ea5e9); }
-    .board-column.active .awaiting-section { flex: 0 0 auto; margin-top: 12px; border-top: 1px dashed var(--border); }
-    .board-column.active .awaiting-section.is-empty { min-height: 0; }
-    .awaiting-empty-hint { margin: 0 0 4px; font-size: 0.78rem; color: var(--text-muted); }
+    .col-subsection-label.active-sub { color: var(--accent-hover); }
 
     .col-add-btn {
       display: flex;
@@ -9314,7 +9312,7 @@
             <li><strong>Action bar</strong> — <em>edit</em>, <em>move</em> (to another day), <em>comment</em> (<em>add update</em> on notes), and <em>tag</em>. Double-click a card to edit it</li>
             <li><strong>Overflow menu (⋮)</strong> — Start, Shelve / Unshelve, Send to Work or Personal, Send to project…, Convert to note or task, and Delete. <strong>Undo</strong> in the toast brings back what you deleted</li>
             <li><strong>Shelve</strong> — for a task that isn't done but isn't today's focus; it waits under Shelved until you unshelve it</li>
-            <li><strong>Awaiting reply</strong> — for a task stuck until someone replies: ⋮ › <em>Awaiting reply…</em>, or drag it under Active. It stays on its day, doesn't count as open, and <em>Bring back</em> returns it</li>
+            <li><strong>Awaiting reply</strong> — for a task stuck until someone replies: ⋮ › <em>Awaiting reply…</em>, or drag it to the Awaiting reply section. It stays on its day, doesn't count as open, and <em>Bring back</em> returns it</li>
             <li><strong>Drag</strong> — move tasks between columns or reorder within one (on touch screens, press and drag). On desktop the space below a column also takes the drop, and a dashed strip shows where it lands</li>
             <li><strong>Carry forward</strong> — the button appears when earlier days left tasks open. Turn on <em>Auto carry each day</em> in Options → Behavior to do it automatically</li>
             <li><strong>Formatting</strong> — click <strong>Aa</strong> next to the add box for bold, italic, underline, and bullets</li>
@@ -9632,7 +9630,7 @@
         tag: 'latest',
         sections: [
           { label: 'Added', items: [
-            'Awaiting reply, for a task you can\'t close until someone gets back to you. Choose ⋮ › Awaiting reply… or drag the task to the new box at the bottom of Active, and add who you\'re waiting on if you like. Bring back returns it to Active, moving it to today if it sat on an earlier day',
+            'Awaiting reply, for a task you can\'t close until someone gets back to you. Choose ⋮ › Awaiting reply… or drag the task to the Awaiting reply section, which shares a column with Active the way Shelved shares one with Completed, and add who you\'re waiting on if you like. Bring back returns it to Active, moving it to today if it sat on an earlier day',
             'Awaiting reply tasks stay on their day instead of carrying forward, and don\'t count as open: the calendar\'s Left open badge, Still open, Completion Rate, and Lingering Tasks leave them out. Tasks by Tag lists them as waiting',
             'Calendar: a day with an awaiting reply task gets a small tick in its top-left corner, and the legend shows how many are waiting on the whole desk (Awaiting reply · 4). Click it to jump to the new Awaiting a Reply card in Insights, which lists each one and how long it has waited. Phones show the tick on the week strip, with the count under it',
           ] },
@@ -20391,8 +20389,7 @@
       el.classList.add('drop-zone');
       el.dataset.dropTarget = target;
 
-      // Awaiting reply sits inside the Active column, so a zone only lights up and takes the drop
-      // when the pointer isn't over a different zone nested inside it
+      // A zone only lights up and takes the drop when no other zone inside it is under the pointer
       const ownsEvent = (e) => e.target?.closest?.('[data-drop-target]')?.dataset.dropTarget === target;
 
       el.addEventListener('dragover', (e) => {
@@ -20472,9 +20469,7 @@
     }
 
     function showBoardLane(lane, y) {
-      const el = lane.target === 'completed'
-        ? lane.col.querySelector('.col-subsection[data-drop-target="completed"]')
-        : lane.col;
+      const el = lane.col.querySelector(`.col-subsection[data-drop-target="${lane.target}"]`) || lane.col;
       if (laneHighlightEl && laneHighlightEl !== el) laneHighlightEl.classList.remove('drag-over');
       laneHighlightEl = el;
       if (el) el.classList.add('drag-over');
@@ -21675,115 +21670,129 @@
       return base;
     }
 
-    // Sits at the bottom of the Active column; its count stays out of the column header
-    function renderAwaitingSection(awaiting) {
-      const section = document.createElement('div');
-      section.className = 'col-subsection awaiting-section';
-      const label = document.createElement('p');
-      label.className = 'col-subsection-label awaiting-sub';
-      label.textContent = `Awaiting reply (${awaiting.length})`;
-      section.appendChild(label);
-      let items;
-      if (awaiting.length) {
-        items = renderColumnItems(awaiting);
-      } else {
-        section.classList.add('is-empty');
-        items = document.createElement('p');
-        items.className = 'awaiting-empty-hint';
-        items.textContent = columnEmptyHint('awaiting').sub;
-      }
-      section.appendChild(items);
-      setupDropZone(section, 'awaiting');
-      setupDropZone(items, 'awaiting');
-      return section;
+    // Two drop zones like Completed / Shelved; the column itself takes no drops
+    function renderActiveColumn(active, awaiting) {
+      const col = document.createElement('div');
+      col.className = 'board-column active';
+
+      const header = document.createElement('div');
+      header.className = 'board-column-header';
+      header.innerHTML = `Active / Awaiting reply<span class="col-count">${active.length}&thinsp;/&thinsp;${awaiting.length}</span>`;
+      col.appendChild(header);
+
+      const activeSection = document.createElement('div');
+      activeSection.className = 'col-subsection active-section';
+      const activeLabel = document.createElement('p');
+      activeLabel.className = 'col-subsection-label active-sub';
+      activeLabel.textContent = `Active (${active.length})`;
+      activeSection.appendChild(activeLabel);
+      const activeItems = renderColumnItems(active, columnEmptyHint('active'));
+      activeSection.appendChild(activeItems);
+      activeSection.appendChild(renderColumnAdd('Active', 'active'));
+      setupDropZone(activeSection, 'active');
+      setupDropZone(activeItems, 'active');
+      col.appendChild(activeSection);
+
+      const awaitingSection = document.createElement('div');
+      awaitingSection.className = 'col-subsection awaiting-section';
+      const awaitingLabel = document.createElement('p');
+      awaitingLabel.className = 'col-subsection-label awaiting-sub';
+      awaitingLabel.textContent = `Awaiting reply (${awaiting.length})`;
+      awaitingSection.appendChild(awaitingLabel);
+      const awaitingItems = renderColumnItems(awaiting, columnEmptyHint('awaiting'));
+      awaitingSection.appendChild(awaitingItems);
+      setupDropZone(awaitingSection, 'awaiting');
+      setupDropZone(awaitingItems, 'awaiting');
+      col.appendChild(awaitingSection);
+
+      return col;
     }
 
-    function renderBoardColumn(label, items, columnClass, headerLabel = label) {
+    function renderBoardColumn(label, items, columnClass) {
       const col = document.createElement('div');
       col.className = `board-column ${columnClass}`;
 
       const header = document.createElement('div');
       header.className = 'board-column-header';
-      header.innerHTML = `${headerLabel}<span class="col-count">${items.length}</span>`;
+      header.innerHTML = `${label}<span class="col-count">${items.length}</span>`;
       col.appendChild(header);
       const itemsEl = renderColumnItems(items, columnEmptyHint(columnClass));
       col.appendChild(itemsEl);
       setupDropZone(col, columnClass);
       setupDropZone(itemsEl, columnClass);
+      col.appendChild(renderColumnAdd(label, columnClass));
+      return col;
+    }
 
-      if (columnClass === 'new' || columnClass === 'active') {
-        const isAdding = state.addingInColumn === columnClass;
-        if (isAdding) {
-          const addBox = document.createElement('div');
-          addBox.className = 'col-inline-add';
-          const input = document.createElement('input');
-          input.type = 'text';
-          input.className = 'col-inline-input';
-          input.placeholder = `Add task to ${label}...`;
+    function renderColumnAdd(label, columnClass) {
+      const isAdding = state.addingInColumn === columnClass;
+      if (isAdding) {
+        const addBox = document.createElement('div');
+        addBox.className = 'col-inline-add';
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'col-inline-input';
+        input.placeholder = `Add task to ${label}...`;
 
-          const actionRow = document.createElement('div');
-          actionRow.className = 'col-inline-actions';
+        const actionRow = document.createElement('div');
+        actionRow.className = 'col-inline-actions';
 
-          const addBtn = document.createElement('button');
-          addBtn.type = 'button';
-          addBtn.className = 'col-inline-btn primary';
-          addBtn.textContent = 'Add';
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'col-inline-btn primary';
+        addBtn.textContent = 'Add';
 
-          const cancelBtn = document.createElement('button');
-          cancelBtn.type = 'button';
-          cancelBtn.className = 'col-inline-btn cancel';
-          cancelBtn.textContent = 'Cancel';
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'col-inline-btn cancel';
+        cancelBtn.textContent = 'Cancel';
 
-          const submitTask = () => {
-            const val = input.value.trim();
-            if (val) {
-              // Cleared before render so the redraw doesn't restore the saved text as a draft
-              input.value = '';
-              addItem(val, { boardColumn: columnClass, itemType: 'task' });
-              state.addingInColumn = columnClass;
-              render();
-            } else {
-              state.addingInColumn = null;
-              render();
-            }
-          };
-
-          addBtn.addEventListener('click', submitTask);
-          cancelBtn.addEventListener('click', () => {
-            state.addingInColumn = null;
-            render();
-          });
-
-          input.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              submitTask();
-            } else if (e.key === 'Escape') {
-              e.preventDefault();
-              state.addingInColumn = null;
-              render();
-            }
-          });
-
-          actionRow.append(addBtn, cancelBtn);
-          addBox.append(input, actionRow);
-          col.appendChild(addBox);
-
-          setTimeout(() => input.focus(), 0);
-        } else {
-          const addBtn = document.createElement('button');
-          addBtn.type = 'button';
-          addBtn.className = 'col-add-btn';
-          addBtn.innerHTML = '<span class="col-add-icon">+</span> Add task';
-          addBtn.addEventListener('click', () => {
+        const submitTask = () => {
+          const val = input.value.trim();
+          if (val) {
+            // Cleared before render so the redraw doesn't restore the saved text as a draft
+            input.value = '';
+            addItem(val, { boardColumn: columnClass, itemType: 'task' });
             state.addingInColumn = columnClass;
             render();
-          });
-          col.appendChild(addBtn);
-        }
-      }
+          } else {
+            state.addingInColumn = null;
+            render();
+          }
+        };
 
-      return col;
+        addBtn.addEventListener('click', submitTask);
+        cancelBtn.addEventListener('click', () => {
+          state.addingInColumn = null;
+          render();
+        });
+
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            submitTask();
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            state.addingInColumn = null;
+            render();
+          }
+        });
+
+        actionRow.append(addBtn, cancelBtn);
+        addBox.append(input, actionRow);
+        setTimeout(() => input.focus(), 0);
+        return addBox;
+      } else {
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'col-add-btn';
+        addBtn.innerHTML = '<span class="col-add-icon">+</span> Add task';
+        addBtn.addEventListener('click', () => {
+          state.addingInColumn = columnClass;
+          render();
+        });
+        return addBtn;
+      }
     }
 
     function renderDoneColumn(completed, shelved) {
@@ -25200,9 +25209,7 @@
           const board = document.createElement('div');
           board.className = 'sprint-board';
           board.appendChild(renderBoardColumn('New', buckets.new, 'new'));
-          const activeCol = renderBoardColumn('Active', buckets.active, 'active', 'Active / Awaiting reply');
-          activeCol.appendChild(renderAwaitingSection(buckets.awaiting));
-          board.appendChild(activeCol);
+          board.appendChild(renderActiveColumn(buckets.active, buckets.awaiting));
           board.appendChild(renderDoneColumn(buckets.completed, buckets.shelved));
           els.itemLists.appendChild(board);
         }
