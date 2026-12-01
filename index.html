@@ -7132,7 +7132,7 @@
     }
 
     .board-column.new .board-column-header { border-bottom-color: var(--accent); color: var(--accent); }
-    .board-column.active .board-column-header { border-bottom-color: var(--accent-hover); color: var(--accent-hover); }
+    .board-column.active .board-column-header { border-bottom-color: var(--active-ink, var(--accent-hover)); color: var(--active-ink, var(--accent-hover)); }
     .board-column.done .board-column-header { border-bottom-color: var(--done); color: var(--done); }
 
     .col-count {
@@ -7158,7 +7158,7 @@
     .col-subsection-label.done-sub { color: var(--done); }
     .col-subsection-label.shelved-sub { color: var(--shelved-label); }
     .col-subsection-label.awaiting-sub { color: var(--awaiting-ink, #0ea5e9); }
-    .col-subsection-label.active-sub { color: var(--accent-hover); }
+    .col-subsection-label.active-sub { color: var(--active-ink, var(--accent-hover)); }
 
     .col-add-btn {
       display: flex;
@@ -7393,7 +7393,7 @@
 
     /* Left accent bar — column identity at a glance */
     .board-column.new .item-card { border-left-width: 3px; border-left-color: var(--accent); }
-    .board-column.active .item-card { border-left-width: 3px; border-left-color: var(--accent-hover); }
+    .board-column.active .item-card { border-left-width: 3px; border-left-color: var(--active-ink, var(--accent-hover)); }
     .board-column.done .item-card.task-card { border-left-width: 3px; border-left-color: var(--done); }
     .board-column.done .item-card.shelved-card { border-left-width: 3px; border-left-style: solid; border-left-color: var(--shelved-label); }
     .board-column .item-card.awaiting-card {
@@ -9325,7 +9325,7 @@
           <ul>
             <li><strong>Add</strong> — type <code>#word</code> anywhere while writing, or click <em>tag</em>; your two most-used tags show up as one-click picks. <code>#ACE</code> and <code>#ace</code> are the same tag</li>
             <li><strong>Remove</strong> — click the <strong>×</strong> on a chip</li>
-            <li><strong>Tag colors</strong> — Options → Appearance → Tags: <strong>Single color (accent)</strong> (default), <strong>Shades of accent</strong> (colors that match the screen), or <strong>Multi-color</strong> (a wider set that suits the theme). Your most-used tags get the most distinct colors and keep them on every device. Click a chip to pin your own color; <em>Reset to auto</em> removes it</li>
+            <li><strong>Tag colors</strong> — Options → Appearance → Tags: <strong>Single color (accent)</strong> (default), <strong>Shades of accent</strong>, or <strong>Multi-color</strong> (more hues). Your most-used tags get the most distinct colors on every device. Click a chip to pin your own; <em>Reset to auto</em> removes it</li>
             <li><strong>Tag position</strong> — Options → Appearance → Card layout: Own row (default), Slim headroom, or Action bar</li>
             <li><strong>Find</strong> — search <code>#tagname</code> to see every tagged task and note</li>
           </ul>
@@ -9346,7 +9346,7 @@
             <li>Open the <strong>Recurring</strong> tab next to Task and Note in the add form. Type the task, pick a schedule from <strong>Repeats</strong>, and press <strong>Add</strong></li>
             <li>Each row shows the schedule and when it's <strong>next due</strong>; <strong>*</strong> marks one that skips holidays</li>
             <li>Schedules: <strong>Daily</strong>, <strong>Weekdays</strong>, <strong>Weekly</strong>, <strong>Custom</strong> days, <strong>Every 2 weeks</strong> (from a start date), <strong>Monthly</strong>, and <strong>Quarterly</strong></li>
-            <li><strong>Monthly and Quarterly</strong> — <em>Day of month</em> picks dates (the 1st and 15th, or <em>Last</em>; a 29th–31st falls on the last day of shorter months). <em>Day of week</em> picks weeks and a weekday (the 3rd Thursday, or the 1st and 3rd Tuesday). Quarterly also asks which months</li>
+            <li><strong>Monthly and Quarterly</strong> — <em>Day of month</em> picks dates (1st and 15th, or <em>Last</em>; 29th–31st use the last day in shorter months). <em>Day of week</em> picks a weekday (3rd Thursday, or 1st and 3rd Tuesday). Quarterly also asks which months</li>
             <li><strong>When they appear</strong> — a due task is added to today when the app opens, syncs, or you switch desks, once per day, so deleting or completing it won't bring it back. Days the app wasn't opened aren't filled in afterward</li>
             <li>Recurring tasks show a <strong><svg class="icon-repeat" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></strong> badge. Tags on a template carry to every task, and <em>Skip holidays</em> skips federal and custom holidays and your vacation days</li>
             <li><strong>Edit, tag, or delete</strong> — use a row's <strong>⋮</strong> menu in the Recurring panel, or <em>Edit recurring</em> in a recurring task's ⋮ menu. The panel flags templates with the same text</li>
@@ -9368,7 +9368,7 @@
         <details class="help-section" id="help-navigation" data-short="Navigation" open>
           <summary>Navigation &amp; search</summary>
           <ul>
-            <li><strong>Calendar</strong> — dots mark days with data, badges count tasks left open on past days, holidays show in the accent color, and a shaded band marks <strong>vacations</strong>. A corner tick marks awaiting reply days; <em>Awaiting reply · N</em> opens them in Insights. The <strong>Today chip</strong> beside the month jumps back</li>
+            <li><strong>Calendar</strong> — dots mark days with items, badges count tasks left open on past days, holidays are accent-colored, and a band marks <strong>vacations</strong>. Corner ticks mark awaiting reply days; <em>Awaiting reply · N</em> opens them in Insights. The <strong>Today chip</strong> jumps back</li>
             <li><strong>Arrows</strong> step a day at a time, and <strong>Back to today</strong> returns. On narrow screens, or with the sidebar at the top or bottom, a week strip replaces the calendar</li>
             <li><strong>On launch</strong> — the app reopens your last desk and day; change it with <em>Open desk</em> and <em>On launch</em> in Options → Behavior → General</li>
             <li><strong>Search</strong> — the sidebar box matches text, comments, and <code>#tags</code> on every day. The scope chip switches between Work, Personal, and All (All includes Projects). Click a result to jump to it</li>
@@ -9381,7 +9381,7 @@
           <ul>
             <li>Pick <strong>Week</strong>, <strong>Month</strong>, or <strong>Year</strong>; the arrows step back, and <em>This week</em> (or month or year) returns</li>
             <li>The <strong>stat tiles</strong> (completed, shelved, still open, and more) sit at the top. On a large monitor the cards below split into two balanced columns; Day-by-day detail stays full width</li>
-            <li><strong>Summary</strong> — completion rate, average completions, carry-over rate, most productive day (the weekday with the most completions per day you had tasks), and a comparison with the same days of the period before. Tasks planned for later days show as <em>+ N planned</em> and don't lower these numbers</li>
+            <li><strong>Summary</strong> — completion rate, average completions, carry-over rate, most productive day (the weekday with the best completion average), and a comparison with the same days last period. Tasks planned for later days show as <em>+ N planned</em> and don't lower these numbers</li>
             <li><strong>Awaiting a Reply</strong> lists waiting tasks in any period, with how long and on whom</li>
             <li><strong>Tasks by Tag</strong>, <strong>Lingering Tasks</strong> (oldest open, not counting vacation days), and <strong>Shelved Review</strong>, where <em>Bring back</em> moves a task to today's Active column</li>
             <li><strong>Recurring Follow-through</strong> shows how often each recurring task got done on the days it came up (days you didn't open the desk don't count); under 50% after 3 or more chances gets a <em>Rarely done</em> flag</li>
@@ -9397,11 +9397,11 @@
         <details class="help-section" id="help-options" open>
           <summary>Options</summary>
           <ul>
-            <li>Open with ⚙ near the date or <strong>Options</strong> in the account menu. On a wide screen, Appearance and Behavior show their list beside the open section; narrower, click a row and use <strong>‹ Back</strong>. <strong>Esc</strong> steps back, then closes. On phones the tabs sit at the bottom and Back steps back too</li>
-            <li><strong>Themes</strong> — 108 presets (36 light, 36 medium, 36 dark) under <strong>Light</strong>, <strong>Dim</strong>, and <strong>Dark</strong>, plus 12 <strong>Season</strong> themes. Search by name, color (warm, green), or tier. With a mouse, hover a tile to try it on the desk and click to keep it; on a touch screen, tap to try</li>
+            <li>Open from ⚙ beside the date or the account menu. Wide screens list sections beside the open one; narrower, click a row and use <strong>‹ Back</strong>. <strong>Esc</strong>, or Back on a phone, steps back, then closes. Phone tabs sit at the bottom</li>
+            <li><strong>Themes</strong> — 108 presets (36 light, 36 medium, 36 dark) under <strong>Light</strong>, <strong>Dim</strong>, and <strong>Dark</strong>, plus 12 <strong>Season</strong> themes. Search by name, color (warm, green), or tier. Hover a tile to preview and click to keep; on touch, tap to try</li>
             <li><strong>Pinned row</strong> — your current theme, ★ starred ones, and your last 3. Arrow keys move between tiles, Enter picks, and <kbd>S</kbd> stars</li>
             <li><strong>Custom</strong> — up to 5 themes from 5 colors. <em>+ New theme</em> starts from the one you're using, and the desk shows your colors as you edit</li>
-            <li><strong>Appearance</strong> — card layout, text size and font, layout (sidebar position left, right, top, or bottom, plus the calendar legend and Today's Progress; tablets and computers only, since phones always use the top bar), effects, a patterned background (including snow crystals, cherry petals, water ripples, and maple leaves), and tag colors</li>
+            <li><strong>Appearance</strong> — card layout, text size and font, layout (sidebar position, calendar legend, Today's Progress; phones always use the top bar), effects, a patterned background (snow crystals, cherry petals, water ripples, maple leaves, and more), and tag colors</li>
             <li><strong>Behavior</strong> — startup, week start, quieter weekends, full screen, comments, auto-collapse and auto carry, confetti, delete confirmation, strikethrough, long notes, and holidays (US federal plus your own dates and vacation ranges)</li>
             <li><strong>Reset to defaults</strong> at the bottom of a tab resets just that tab; your theme, pinned tag colors, custom holidays, and vacations stay. A <em>New</em> tag marks settings from the latest release</li>
           </ul>
@@ -9410,7 +9410,7 @@
         <details class="help-section" id="help-sync" data-short="Sync &amp; data" open>
           <summary>Sync, backup &amp; storage</summary>
           <ul>
-            <li><strong>Signed in</strong>, changes sync a few seconds after you edit, and devices merge rather than overwrite. When the same task was changed on two devices, the most recent change wins. Deleting removes an item everywhere, and Undo brings it back everywhere. Your settings sync too</li>
+            <li><strong>Signed in</strong>, changes sync a few seconds after you edit, and devices merge rather than overwrite; if two devices change the same task, the latest change wins. Deleting removes an item everywhere, and Undo restores it. Settings sync too</li>
             <li><strong>Continue offline</strong> keeps data in this browser only, so clearing site data erases it. Use <strong>Sign in to sync</strong> in the account menu when you're ready</li>
             <li><strong>Account menu</strong> — the button at the bottom of the sidebar shows sync status (☁️ / 🔄 / ✓ / !) and holds Options, Help, What's new, Export, Import, Repair duplicates, Sign in / Sign out, and the version</li>
             <li><strong>Export and Import</strong> — <em>Desk</em> covers the tab you're on; <em>All Desks</em> bundles Work, Personal, and Projects. Importing asks whether to <strong>Merge</strong> with your data or <strong>Replace</strong> it</li>
@@ -9425,8 +9425,8 @@
           <ul>
             <li><strong>Install</strong> — use your browser's install option, or on iPhone <strong>Share → Add to Home Screen</strong>. Installed, it opens in its own window and works offline</li>
             <li><strong>Phone menu</strong> — the top bar keeps your tabs (Desk and Insights, with Work, Personal, and Projects underneath), search, and Help; the <strong>menu button</strong> holds your account, backup, Options, and What's new. The dot beside it shows sync status</li>
-            <li>The add bar stays at the bottom, above the keyboard while you type, and grows to about 4 lines before it scrolls. The week strip picks the day, and a task's left edge is wider for tapping (a bit narrower on a tablet in landscape)</li>
-            <li><strong>Full screen</strong> — Options → Behavior → General hides the status bar and app tray on that device only; swipe from an edge to see them. If the tablet drops out of full screen, your next tap brings it back (typing doesn't). Esc on a tablet keyboard closes what's open, never the app</li>
+            <li>The add bar stays at the bottom, above the keyboard while you type, and grows to about 4 lines before scrolling. The week strip picks the day, and a task's left edge is wider for tapping (narrower on landscape tablets)</li>
+            <li><strong>Full screen</strong> — Options → Behavior → General hides the status bar and app tray on that device; swipe an edge to peek. If a tablet drops out, your next tap brings it back. Tablet Esc closes what's open, never the app</li>
           </ul>
         </details>
 
@@ -9622,12 +9622,23 @@
     ];
     const LAST_SEEN_VERSION_KEY = 'work-desk-last-seen-version';
 
-    const APP_VERSION = '1.27.0';
+    const APP_VERSION = '1.27.1';
     const CHANGELOG = [
+      {
+        version: '1.27.1',
+        date: 'Dec 1, 2026',
+        tag: 'latest',
+        sections: [
+          { label: 'Improved', items: [
+            'Awaiting reply follows your theme: its section label, the edge and "Waiting on" line on waiting cards, and the Insights card use a quieter shade of the Active color, the way Shelved is a quieter Completed. Each theme\'s shade is adjusted to stay readable and different from Active; the calendar tick keeps its own color so it stands out from the other calendar marks',
+            'The Active column header, its section label, and Active card edges are readable on every theme. On mid-tone themes like Fog, Concrete, and Steel, where the Active color was faint against the column, they use a brighter shade of the same color (a slightly deeper one on some light themes). Button hovers keep the theme\'s own color, and the Neon themes are unchanged for now',
+            'Help is easier to scan: the ten longest lines are shorter, and Help is about 90 words lighter without dropping anything it covers',
+          ] },
+        ],
+      },
       {
         version: '1.27.0',
         date: 'Dec 1, 2026',
-        tag: 'latest',
         sections: [
           { label: 'Added', items: [
             'Awaiting reply, for a task you can\'t close until someone gets back to you. Choose ⋮ › Awaiting reply… or drag the task to the Awaiting reply section, which shares a column with Active the way Shelved shares one with Completed, and add who you\'re waiting on if you like. Bring back returns it to Active, moving it to today if it sat on an earlier day',
@@ -14977,6 +14988,57 @@
         || options.reduce((best, hex) => (gap(hex) > gap(best) ? hex : best));
     }
 
+    // Neon themes are meant to glow, so their Active color stays as designed even where it's faint
+    const ACTIVE_INK_KEEPS_FAMILY = ['Neon'];
+
+    // The Active header, label, and card edge sit on the column background. --accent-hover also backs white
+    // button text, so it can't simply be lightened; a theme where it reads too faintly gets the same hue,
+    // brighter (or deeper on a light theme), until it clears 4.5:1, a little less on mid-tone themes, never under 3:1
+    function pickActiveInk({ active, text, panel }) {
+      const target = Math.min(4.5, Math.max(3, contrastRatio(text, panel) * 0.8));
+      if (contrastRatio(active, panel) >= target) return active;
+      const towardLight = relativeLuminance(text) > relativeLuminance(panel);
+      const { l, c, h } = hexToOklch(active);
+      for (let i = 1; i <= 100; i++) {
+        const L = towardLight ? l + i * 0.01 : l - i * 0.01;
+        if (L > 0.99 || L < 0.02) break;
+        const hex = oklchToHex(L, c, h);
+        if (contrastRatio(hex, panel) >= target) return hex;
+      }
+      return liftCalendarColor(active, target, () => [panel], towardLight);
+    }
+
+    const AWAITING_INK_MIN_GAP = 0.05;
+
+    // A quieter Active, the way Shelved is a quieter Completed: Active blended with muted text, lifted to
+    // minContrast on every background, and kept AWAITING_INK_MIN_GAP from Active
+    function pickAwaitingInk({ active, muted, text, bg, backgrounds = null, minContrast = 3 }) {
+      const towardLight = relativeLuminance(text) > relativeLuminance(bg);
+      const bgs = backgrounds || (() => [bg]);
+      const reads = (hex) => bgs(hex).every(b => contrastRatio(hex, b) >= minContrast);
+      const lift = (hex) => {
+        if (reads(hex)) return hex;
+        const out = liftCalendarColor(hex, minContrast, bgs, towardLight);
+        if (reads(out)) return out;
+        const other = liftCalendarColor(hex, minContrast, bgs, !towardLight);
+        return reads(other) ? other : out;
+      };
+      const gap = (hex) => tagShadeDistance(hex, active);
+      let best = null;
+      for (const pct of [40, 55, 70, 85]) {
+        const hex = lift(mixHex(active, muted, pct));
+        if (gap(hex) >= AWAITING_INK_MIN_GAP) return hex;
+        if (!best || gap(hex) > gap(best)) best = hex;
+      }
+      // Muted text that sits right on the accent: differ by lightness instead
+      const { l, c, h } = hexToOklch(best);
+      for (const dl of [0.08, -0.08, 0.14, -0.14]) {
+        const hex = oklchToHex(Math.min(0.98, Math.max(0.04, l + dl)), c * 0.7, h);
+        if (reads(hex) && gap(hex) >= AWAITING_INK_MIN_GAP) return hex;
+      }
+      return best;
+    }
+
     function buildCalendarMarks({ sidebar, text, muted, accent, carried, carriedFill = null, shelved = null, palette = null }) {
       const towardLight = relativeLuminance(text) > relativeLuminance(sidebar);
       const lift = (hex, min, bgs = () => [sidebar]) => liftCalendarColor(hex, min, bgs, towardLight);
@@ -15034,7 +15096,8 @@
       probe.style.cssText = 'position:absolute;visibility:hidden;background-color:var(--sidebar);color:var(--sidebar-text);'
         + 'border-top:1px solid var(--sidebar-muted);border-right:1px solid var(--accent);border-bottom:1px solid var(--carried-ink);'
         + 'border-left:1px solid var(--carried);outline:1px solid var(--shelved-label);'
-        + 'caret-color:var(--surface);column-rule:1px solid var(--text)';
+        + 'caret-color:var(--surface);column-rule:1px solid var(--text);'
+        + 'fill:var(--accent-hover);stroke:var(--text-muted);text-decoration-color:var(--panel-bg)';
       document.body.appendChild(probe);
       const cs = getComputedStyle(probe);
       const colors = {
@@ -15044,20 +15107,27 @@
       };
       const surface = cssColorToHex(cs.caretColor);
       const mainText = cssColorToHex(cs.columnRuleColor);
+      const activeInk = cssColorToHex(cs.fill);
+      const mutedText = cssColorToHex(cs.stroke);
+      const panel = cssColorToHex(cs.textDecorationColor);
       probe.remove();
       if (Object.values(colors).some(v => !v)) return;
       const themeId = getCurrentThemeId();
-      const key = [themeId, ...Object.values(colors), surface, mainText].join('|');
+      const key = [themeId, ...Object.values(colors), surface, mainText, activeInk, mutedText, panel].join('|');
       if (key === calendarMarksKey) return;
       calendarMarksKey = key;
       const palette = THEME_TAG_PALETTES[themeId] || null;
       const marks = buildCalendarMarks({ ...colors, palette });
+      const keepsActive = ACTIVE_INK_KEEPS_FAMILY.includes(THEMES.find(t => t.id === themeId)?.family);
+      const columnActive = activeInk && mainText && panel && !keepsActive
+        ? pickActiveInk({ active: activeInk, text: mainText, panel })
+        : activeInk;
       // Text on cards aims for 4.5:1; a mid-tone theme whose own text sits near that gets a little less, never under 3:1
-      const awaitingInk = surface && mainText
-        ? pickAwaitingColor({
-          bg: surface, text: mainText, avoid: [colors.shelved, colors.accent], palette,
+      const awaitingInk = surface && mainText && columnActive && mutedText
+        ? pickAwaitingInk({
+          active: columnActive, muted: mutedText, text: mainText, bg: surface,
           minContrast: Math.min(4.5, Math.max(3, contrastRatio(mainText, surface) * 0.8)),
-          backgrounds: (x) => [surface, mixHex(x, surface, 94)],
+          backgrounds: (x) => [surface, mixHex(x, surface, 94), panel].filter(Boolean),
         })
         : marks.awaiting;
       let style = document.getElementById('cal-mark-vars');
@@ -15068,7 +15138,7 @@
       }
       style.textContent = `#sidebar-calendar { --cal-items: ${marks.items}; --cal-open: ${marks.open}; --cal-holiday: ${marks.holiday}; `
         + `--cal-vacation: ${marks.vacation}; --cal-vacation-date: ${marks.vacationDate}; --cal-awaiting: ${marks.awaiting}; }`
-        + ` :root { --awaiting-ink: ${awaitingInk};${marks.insightCarried ? ` --insight-carried: ${marks.insightCarried};` : ''} }`;
+        + ` :root { --awaiting-ink: ${awaitingInk};${columnActive ? ` --active-ink: ${columnActive};` : ''}${marks.insightCarried ? ` --insight-carried: ${marks.insightCarried};` : ''} }`;
     }
 
     function insightCarriedColor() {
