@@ -3511,6 +3511,64 @@ test.describe('Streak weekend handling', { tag: ['@insights'] }, () => {
     await expect(page.locator('#streak-skip-weekends-toggle')).not.toBeChecked();
   });
 
+  test('planned tasks: Still open shows them as planned, rates ignore them, finishing one early counts (1.26.3)', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-11-18T10:00:00'));
+    await page.addInitScript(() => {
+      if (localStorage.getItem('planned-seeded')) return;
+      localStorage.setItem('planned-seeded', '1');
+      const t = (id: string, day: string, extra: Record<string, unknown> = {}) => ({
+        id, type: 'task', content: id, completed: false, shelved: false, boardColumn: 'new', comments: [], tags: [], createdAt: `${day}T09:00:00`, ...extra,
+      });
+      const days = {
+        '2026-11-16': { date: '2026-11-16', items: [t('mon1', '2026-11-16', { completed: true }), t('mon2', '2026-11-16', { completed: true })] },
+        '2026-11-17': { date: '2026-11-17', items: [t('tue1', '2026-11-17', { completed: true }), t('Still to do', '2026-11-17', { tags: ['ace'] })] },
+        '2026-11-20': { date: '2026-11-20', items: [t('Plan A', '2026-11-18', { tags: ['ace'] }), t('Plan B', '2026-11-18', { tags: ['ace'] })] },
+      };
+      localStorage.setItem('work-desk-list-context', 'work');
+      localStorage.setItem('work-desk-auto-carry-forward', 'false');
+      localStorage.setItem('work-desk-data-work', JSON.stringify({ days, deletedIds: {} }));
+      localStorage.setItem('work-desk-data-personal', JSON.stringify({ days: {}, deletedIds: {} }));
+      localStorage.setItem('work-desk-insights-period', 'week');
+      localStorage.setItem('work-desk-insights-anchor', '2026-11-18');
+    });
+    await page.goto(DESK_URL);
+    await dismissAuthModal(page);
+    const tile = (label: string) => page.locator('.stat-card', { has: page.locator('.stat-card-label', { hasText: new RegExp(`^${label}$`, 'i') }) });
+    const metric = (label: string) => page.locator('.metric-item', { has: page.locator('.metric-label', { hasText: label }) }).locator('.metric-value');
+    const aceCounts = page.locator('.tags-card .tag-breakdown-row[data-tag="ace"] .tag-breakdown-counts');
+
+    await page.locator('#tab-insights').click();
+    await expect(tile('Still open').locator('.stat-card-value')).toHaveText('1');
+    await expect(tile('Still open').locator('.stat-card-sub')).toHaveText('+ 2 planned');
+    await expect(tile('Active days').locator('.stat-card-value')).toHaveText('2');
+    await expect(metric('Completion Rate')).toHaveText('75%');
+    await expect(aceCounts).toHaveText('0 done · 1 open · 2 planned');
+    await expect(page.locator('.stat-card-sub')).toHaveCount(1);
+
+    // Finish Plan A early on its own day: it counts as done, and one stays planned
+    await page.locator('#tab-desk').click();
+    await page.locator('#next-day').click();
+    await page.locator('#next-day').click();
+    await page.locator('.item-card', { hasText: 'Plan A' }).locator('.complete-edge').click();
+    await expect(page.locator('.item.completed', { hasText: 'Plan A' })).toBeVisible();
+    await page.locator('#tab-insights').click();
+    await expect(tile('Completed').locator('.stat-card-value')).toHaveText('4');
+    await expect(tile('Still open').locator('.stat-card-sub')).toHaveText('+ 1 planned');
+    await expect(tile('Active days').locator('.stat-card-value')).toHaveText('2');
+    await expect(metric('Completion Rate')).toHaveText('80%');
+    await expect(aceCounts).toHaveText('1 done · 1 open · 1 planned');
+
+    // Next week holds only planned tasks: Insights still opens, with nothing open yet
+    await page.locator('#tab-desk').click();
+    for (let i = 0; i < 5; i++) await page.locator('#next-day').click();
+    await addTask(page, 'Next week task');
+    await page.locator('#tab-insights').click();
+    await page.locator('.insights-nav .nav-arrow').last().click();
+    await expect(page.locator('.insight-empty')).toHaveCount(0);
+    await expect(tile('Still open').locator('.stat-card-sub')).toHaveText('+ 1 planned');
+    await expect(tile('Active days').locator('.stat-card-value')).toHaveText('0');
+  });
+
   test('tasks added for tomorrow and for next week leave the current streak alone (1.26.3)', async ({ page }) => {
     await seedWorkDays(page, WEEKDAYS_ONLY);
     await page.goto(DESK_URL);
@@ -4237,8 +4295,14 @@ test.describe('Insights 1.15.0 additions', { tag: ['@insights'] }, () => {
 
   test('comparison card: Week, Month to date, a finished Month, and Year', async ({ page }) => {
     await openInsights(page, 'week');
-    await expect(page.locator('.comparison-card[data-comparison="week"] .comparison-title')).toHaveText('Week-over-Week');
-    await expect(page.locator('.comparison-card .comparison-hint')).toHaveCount(0);
+    const week = page.locator('.comparison-card[data-comparison="week"]');
+    await expect(week.locator('.comparison-title')).toHaveText('Week-over-Week');
+    // A week in progress is compared with the same days last week, as Month and Year are (1.26.3)
+    await expect(week.locator('.comparison-hint')).toHaveText('So far this week, compared with Sep 28 – Sep 29');
+    await expect(week.locator('.comparison-row').first().locator('.comp-previous')).toHaveText('(0 by this point last week)');
+    await page.locator('.insights-nav .nav-arrow').first().click();
+    await expect(page.locator('.comparison-card[data-comparison="week"] .comparison-hint')).toHaveCount(0);
+    await page.locator('.insights-current-btn').click();
 
     await page.locator('.period-tab', { hasText: 'Month' }).click();
     const month = page.locator('.comparison-card[data-comparison="month"]');
@@ -4789,10 +4853,11 @@ test.describe('Board lanes 1.16.0', { tag: ['@board'] }, () => {
     await expect(page.locator('.board-column.active')).not.toHaveClass(/drag-over/);
 
     const a = await box(page, '.board-column.active');
-    await page.mouse.move(a.x + a.width / 2, a.y + a.height - 20, { steps: 8 });
-    await page.mouse.move(a.x + a.width / 2, a.y + a.height - 18, { steps: 2 });
+    await page.mouse.move(a.x + a.width / 2, a.y + 70, { steps: 8 });
+    await page.mouse.move(a.x + a.width / 2, a.y + 72, { steps: 2 });
     await expect(ghost(page)).toBeHidden();
     await expect(page.locator('.board-column.active')).toHaveClass(/drag-over/);
+    await expect(page.locator('.awaiting-section')).not.toHaveClass(/drag-over/);
     await page.mouse.up();
     await expect(page.locator('#toast')).toContainText('Moved to Active');
     expect(await columnIds(page, 'active')).toContain('n5');
@@ -7668,7 +7733,7 @@ test.describe('Card ⋮ menu actions', { tag: ['@board'] }, () => {
   test('lists the right actions, closes on outside click, and only one menu is open at a time', async ({ page }) => {
     await seedToday(page, [{ id: 'm1', content: 'Menu task' }, { id: 'm2', content: 'Other task' }, { id: 'n1', type: 'note', content: 'Menu note' }]);
     const menu = await openCardMenu(page, 'Menu task');
-    await expect(menu.locator('button')).toHaveText(['Start', 'Shelve', 'Send to Personal', 'Send to project…', 'Convert to note', 'Delete']);
+    await expect(menu.locator('button')).toHaveText(['Start', 'Awaiting reply…', 'Shelve', 'Send to Personal', 'Send to project…', 'Convert to note', 'Delete']);
     const other = await openCardMenu(page, 'Other task');
     await expect(menu).toBeHidden();
     await page.locator('#add-form').click({ position: { x: 5, y: 5 } });
@@ -9299,7 +9364,7 @@ test.describe('Touch drag', { tag: ['@phone', '@board'] }, () => {
     await touchDrag(page, newCol.locator('.item-card', { hasText: 'Third task' }), newCol.locator('.item-card', { hasText: 'First task' }));
     await expect(newCol.locator('.item-card .item-content')).toHaveText([/Third task/, /First task/, /Second task/]);
 
-    await touchDrag(page, newCol.locator('.item-card', { hasText: 'Second task' }), page.locator('.board-column.active'));
+    await touchDrag(page, newCol.locator('.item-card', { hasText: 'Second task' }), page.locator('.board-column.active .board-column-header'));
     await expect(page.locator('.board-column.active .item-card', { hasText: 'Second task' })).toBeVisible();
     await expect(page.locator('body')).not.toHaveClass(/touch-drag-active/);
     expect((await storedItems(page)).find((i) => i.id === 't2').boardColumn).toBe('active');
@@ -10794,5 +10859,259 @@ test.describe('Vacations 1.26.0', { tag: ['@options', '@calendar', '@recurring',
     const card = page.locator('.lingering-card');
     await expect(card).toBeVisible();
     await expect(card.locator('.insight-task-row', { hasText: 'Quarterly report' })).toContainText('Open 4 days');
+  });
+});
+
+// ── Awaiting reply 1.27.0 ──────────────────────────────────────────────
+test.describe('Awaiting reply 1.27.0', { tag: ['@board', '@calendar', '@insights'] }, () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+  const TODAY = '2026-11-24';
+  const t = (id: string, content: string, day: string, more: Record<string, unknown> = {}) => ({
+    id, type: 'task', content, completed: false, shelved: false, boardColumn: 'new', comments: [], tags: [], createdAt: `${day}T09:00:00`, ...more,
+  });
+  const DAYS = {
+    '2026-11-17': { date: '2026-11-17', items: [
+      t('w-old', 'Budget approval', '2026-11-17', { boardColumn: 'active', awaiting: true, awaitingFrom: 'Priya', awaitingSince: '2026-11-17' }),
+      t('o-old', 'Old open task', '2026-11-17'),
+    ] },
+    [TODAY]: { date: TODAY, items: [
+      t('t1', 'Draft the IDS runbook', TODAY),
+      t('t2', 'Ping vendor', TODAY, { boardColumn: 'active' }),
+      t('w-now', 'Legal sign-off', TODAY, { boardColumn: 'active', awaiting: true, awaitingSince: TODAY }),
+    ] },
+  };
+
+  async function openDesk(page: Page, days: Record<string, unknown> = DAYS) {
+    await page.clock.setFixedTime(new Date(`${TODAY}T10:00:00`));
+    await page.addInitScript((d) => {
+      if (localStorage.getItem('await-seeded')) return;
+      localStorage.setItem('await-seeded', '1');
+      localStorage.setItem('work-desk-list-context', 'work');
+      localStorage.setItem('work-desk-data-work', JSON.stringify({ days: d, deletedIds: {} }));
+      localStorage.setItem('work-desk-data-personal', JSON.stringify({ days: {}, deletedIds: {} }));
+    }, days);
+    await page.goto(DESK_URL);
+    await dismissAuthModal(page);
+  }
+  const stored = (page: Page, id: string) => page.evaluate((itemId) => {
+    const days = JSON.parse(localStorage.getItem('work-desk-data-work')!).days;
+    for (const [key, day] of Object.entries(days) as [string, { items: { id: string }[] }][]) {
+      const item = day.items.find((i) => i.id === itemId);
+      if (item) return { key, ...item } as Record<string, unknown>;
+    }
+    return null;
+  }, id);
+  const section = (page: Page) => page.locator('.board-column.active .awaiting-section');
+  const calDay = (page: Page, label: string) => page.locator(`#sidebar-calendar .cal-day:not(.other-month)[aria-label^="${label}"]`);
+
+  test('the Active column holds an Awaiting reply box with its own count; awaiting cards are marked and named', async ({ page }) => {
+    await openDesk(page);
+    const active = page.locator('.board-column.active');
+    await expect(active.locator('.board-column-header')).toHaveText(/^Active \/ Awaiting reply\s*1$/i);
+    await expect(section(page).locator('.awaiting-sub')).toHaveText('Awaiting reply (1)');
+    const legal = section(page).locator('#item-w-now');
+    await expect(legal).toHaveClass(/awaiting-card/);
+    await expect(legal.locator('.awaiting-from')).toHaveCount(0);
+    await expect(page.locator('.board-column.active > .items #item-t2')).toBeVisible();
+    await expect(page.locator('#item-t2')).not.toHaveClass(/awaiting-card/);
+  });
+
+  test('⋮ › Awaiting reply…: Cancel, Escape and an outside click change nothing; Mark awaiting moves the card with the name', async ({ page }) => {
+    await openDesk(page);
+    const entry = page.locator('#item-t1 .awaiting-entry');
+
+    await (await openCardMenu(page, 'Draft the IDS runbook')).locator('button', { hasText: 'Awaiting reply…' }).click();
+    await expect(entry).toBeVisible();
+    await expect(entry.locator('.awaiting-entry-input')).toBeFocused();
+    await expect(entry.locator('.awaiting-entry-input')).toHaveAttribute('placeholder', 'Who are you waiting on? (optional)');
+    await expect(entry.getByRole('button', { name: 'Mark awaiting' })).toBeVisible();
+    await entry.locator('.awaiting-entry-input').click();
+    await expect(entry).toBeVisible();
+    await entry.getByRole('button', { name: 'Cancel' }).click();
+    await expect(entry).toHaveCount(0);
+    expect((await stored(page, 't1'))!.awaiting).toBeUndefined();
+
+    await (await openCardMenu(page, 'Draft the IDS runbook')).locator('button', { hasText: 'Awaiting reply…' }).click();
+    await entry.locator('.awaiting-entry-input').fill('Nobody');
+    await page.keyboard.press('Escape');
+    await expect(entry).toHaveCount(0);
+    await expect(page.locator('#item-t1')).toBeVisible();
+
+    await (await openCardMenu(page, 'Draft the IDS runbook')).locator('button', { hasText: 'Awaiting reply…' }).click();
+    await page.locator('.board-column.new .board-column-header').click();
+    await expect(entry).toHaveCount(0);
+    expect((await stored(page, 't1'))!.awaiting).toBeUndefined();
+
+    await (await openCardMenu(page, 'Draft the IDS runbook')).locator('button', { hasText: 'Awaiting reply…' }).click();
+    await entry.locator('.awaiting-entry-input').fill('  Laura  ');
+    await entry.getByRole('button', { name: 'Mark awaiting' }).click();
+    await expect(page.locator('#toast')).toContainText('Awaiting reply from Laura');
+    const moved = section(page).locator('#item-t1');
+    await expect(moved).toHaveClass(/awaiting-card/);
+    await expect(moved.locator('.awaiting-from')).toHaveText('Waiting on Laura');
+    await expect(section(page).locator('.awaiting-sub')).toHaveText('Awaiting reply (2)');
+    await expect(page.locator('.board-column.new .item-card')).toHaveCount(0);
+    await expect(page.locator('.board-column.active .board-column-header .col-count')).toHaveText('1');
+    expect(await stored(page, 't1')).toMatchObject({ awaiting: true, awaitingFrom: 'Laura', awaitingSince: TODAY, boardColumn: 'active' });
+    await expect(page.locator('#sidebar-calendar .cal-legend-awaiting')).toContainText('Awaiting reply · 3');
+  });
+
+  test('⋮ on an awaiting card: no Start; Change who… edits the name, Enter saves, and Bring back returns it to Active', async ({ page }) => {
+    await openDesk(page);
+    let menu = await openCardMenu(page, 'Legal sign-off');
+    await expect(menu.locator('button')).toHaveText(['Bring back', 'Add who…', 'Shelve', 'Send to Personal', 'Send to project…', 'Convert to note', 'Delete']);
+    await menu.locator('button', { hasText: 'Add who…' }).click();
+    const entry = page.locator('#item-w-now .awaiting-entry');
+    await expect(entry.getByRole('button', { name: 'Save' })).toBeVisible();
+    await entry.locator('.awaiting-entry-input').fill('Legal team');
+    await entry.locator('.awaiting-entry-input').press('Enter');
+    await expect(page.locator('#item-w-now .awaiting-from')).toHaveText('Waiting on Legal team');
+    await expect(page.locator('#toast')).not.toContainText('Awaiting reply from');
+
+    menu = await openCardMenu(page, 'Legal sign-off');
+    await menu.locator('button', { hasText: 'Change who…' }).click();
+    await expect(entry.locator('.awaiting-entry-input')).toHaveValue('Legal team');
+    await entry.locator('.awaiting-entry-input').fill('');
+    await entry.getByRole('button', { name: 'Save' }).click();
+    await expect(page.locator('#item-w-now .awaiting-from')).toHaveCount(0);
+    expect(await stored(page, 'w-now')).toMatchObject({ awaiting: true, awaitingSince: TODAY });
+    expect((await stored(page, 'w-now'))!.awaitingFrom).toBeUndefined();
+
+    menu = await openCardMenu(page, 'Legal sign-off');
+    await menu.locator('button', { hasText: 'Bring back' }).click();
+    await expect(page.locator('#toast')).toContainText('Moved to Active');
+    await expect(page.locator('.board-column.active > .items #item-w-now')).toBeVisible();
+    await expect(page.locator('#item-w-now')).not.toHaveClass(/awaiting-card/);
+    await expect(section(page).locator('.awaiting-empty-hint')).toHaveText('Drop a task here while you wait on someone');
+    await expect(section(page).locator('.awaiting-sub')).toHaveText('Awaiting reply (0)');
+    expect((await stored(page, 'w-now'))!.awaiting).toBeUndefined();
+  });
+
+  test('dragging a card onto the Awaiting reply box marks it, without the Active column taking the drop', async ({ page }) => {
+    await openDesk(page);
+    const card = page.locator('#item-t1');
+    const cb = (await card.boundingBox())!;
+    await page.mouse.move(cb.x + cb.width * 0.4, cb.y + cb.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(cb.x + cb.width * 0.4 + 15, cb.y + cb.height / 2 + 10, { steps: 4 });
+    await section(page).scrollIntoViewIfNeeded();
+    const sb = (await section(page).boundingBox())!;
+    await page.mouse.move(sb.x + sb.width / 2, sb.y + sb.height / 2, { steps: 10 });
+    await page.mouse.move(sb.x + sb.width / 2, sb.y + sb.height / 2 + 2, { steps: 2 });
+    await expect(section(page)).toHaveClass(/drag-over/);
+    await expect(page.locator('.board-column.active')).not.toHaveClass(/drag-over/);
+    await page.mouse.up();
+    await expect(page.locator('#toast')).toContainText('Awaiting reply');
+    await expect(section(page).locator('#item-t1')).toBeVisible();
+    expect(await stored(page, 't1')).toMatchObject({ awaiting: true, awaitingSince: TODAY });
+    await expect(page.locator('.drag-over')).toHaveCount(0);
+  });
+
+  test('calendar: corner ticks and hover text on awaiting days; the legend count opens Insights at the card', async ({ page }) => {
+    await openDesk(page);
+    await expect(calDay(page, 'November 17, 2026').locator('.cal-day-await')).toHaveCount(1);
+    await expect(calDay(page, 'November 17, 2026')).toHaveAttribute('aria-label', 'November 17, 2026, 1 left open, 1 awaiting reply');
+    await expect(calDay(page, 'November 17, 2026')).toHaveAttribute('title', 'November 17, 2026 — 1 left open · 1 awaiting reply');
+    await expect(calDay(page, 'November 24, 2026').locator('.cal-day-await')).toHaveCount(1);
+    await expect(calDay(page, 'November 23, 2026').locator('.cal-day-await')).toHaveCount(0);
+    const tick = await calDay(page, 'November 17, 2026').locator('.cal-day-await').evaluate((el) => getComputedStyle(el).borderTopColor);
+    expect(tick).not.toBe('rgba(0, 0, 0, 0)');
+
+    const count = page.locator('#sidebar-calendar .cal-legend-awaiting');
+    await expect(count).toHaveText('Awaiting reply · 2');
+    await expect(count).toHaveAttribute('aria-label', '2 tasks awaiting a reply. Open them in Insights');
+    await count.click();
+    await expect(page.locator('#insights-view')).toBeVisible();
+    const card = page.locator('#insights-awaiting');
+    await expect(card).toBeInViewport();
+    await expect(card).toHaveClass(/insight-flash/);
+    await expect(card.locator('.insight-card-title')).toHaveText('Awaiting a Reply');
+    await expect(card.locator('.carryover-hint')).toHaveText("You can't close these until they get back to you");
+    await expect(card.locator('.insight-task-meta')).toHaveText(['Since Nov 17 · 7 days ago · Priya', 'Since Nov 24 · today']);
+  });
+
+  test('Insights: Bring back keeps Insights open and updates the count; Open jumps to the day; the last one leaves no card or count', async ({ page }) => {
+    await openDesk(page);
+    await page.locator('#tab-insights').click();
+    const card = page.locator('#insights-awaiting');
+    await card.locator('.insight-task-row[data-item-id="w-now"] .insight-task-btn.bring-back').click();
+    await expect(page.locator('#toast')).toContainText('Moved to Active');
+    await expect(page.locator('#insights-view')).toBeVisible();
+    await expect(card.locator('.insight-task-row')).toHaveCount(1);
+    await expect(page.locator('#sidebar-calendar .cal-legend-awaiting')).toHaveText('Awaiting reply · 1');
+
+    await card.locator('.insight-task-row[data-item-id="w-old"] .insight-task-btn.open').click();
+    await expect(page.locator('#insights-view')).toBeHidden();
+    await expect(page.locator('#item-w-old')).toHaveClass(/search-highlight/);
+    await expect(calDay(page, 'November 17, 2026')).toHaveClass(/selected/);
+
+    await page.locator('#tab-insights').click();
+    await page.locator('#insights-awaiting .insight-task-row[data-item-id="w-old"] .insight-task-btn.bring-back').click();
+    await expect(page.locator('#toast')).toContainText('Task brought back to today');
+    await expect(page.locator('#insights-awaiting')).toHaveCount(0);
+    await expect(page.locator('#sidebar-calendar .cal-legend-awaiting')).toHaveCount(0);
+    expect(await stored(page, 'w-old')).toMatchObject({ key: TODAY, boardColumn: 'active' });
+    expect((await stored(page, 'w-old'))!.awaitingFrom).toBeUndefined();
+    expect(await stored(page, 'o-old')).toMatchObject({ key: '2026-11-17' });
+  });
+
+  test('Insights shows the card in a period with nothing else, caps it at 8, and Show all / Show fewer keep it open', async ({ page }) => {
+    const items = Array.from({ length: 10 }, (_, i) => t(`w${i}`, `Waiting ${i + 1}`, '2026-10-02', {
+      boardColumn: 'active', awaiting: true, awaitingSince: `2026-10-${String(i + 1).padStart(2, '0')}`,
+    }));
+    await openDesk(page, { '2026-10-02': { date: '2026-10-02', items } });
+    await expect(page.locator('#sidebar-calendar .cal-legend-awaiting')).toHaveText('Awaiting reply · 10');
+    await page.locator('#tab-insights').click();
+    const card = page.locator('#insights-awaiting');
+    await expect(card.locator('.insight-task-row')).toHaveCount(8);
+    await expect(card.locator('.insight-task-meta').first()).toHaveText('Since Oct 1 · 54 days ago · on Oct 2');
+    await card.locator('.insight-show-all').click();
+    await expect(page.locator('#insights-awaiting')).toBeVisible();
+    await expect(page.locator('#insights-awaiting .insight-task-row')).toHaveCount(10);
+    await expect(page.locator('#insights-awaiting .insight-show-all')).toHaveText('Show fewer');
+    await page.locator('#insights-awaiting .insight-show-all').click();
+    await expect(page.locator('#insights-awaiting .insight-task-row')).toHaveCount(8);
+  });
+
+  test('with nothing awaiting: no legend count, no week-strip row, no Insights card, and a one-line hint in the box', async ({ page }) => {
+    await openDesk(page, { [TODAY]: { date: TODAY, items: [t('t1', 'Just a task', TODAY)] } });
+    await expect(page.locator('#sidebar-calendar .cal-legend-item')).toHaveText([/Has items/, /Left open/, /Holiday/]);
+    await expect(page.locator('#sidebar-calendar .cal-legend-awaiting')).toHaveCount(0);
+    await expect(page.locator('#sidebar-calendar .cal-day-await')).toHaveCount(0);
+    await expect(page.locator('#week-awaiting-row')).toBeHidden();
+    await expect(section(page).locator('.awaiting-sub')).toHaveText('Awaiting reply (0)');
+    await expect(section(page).locator('.awaiting-empty-hint')).toHaveText('Drop a task here while you wait on someone');
+    await expect(section(page).locator('.column-empty-icon')).toHaveCount(0);
+    expect((await section(page).boundingBox())!.height).toBeLessThan(80);
+    await page.locator('#tab-insights').click();
+    await expect(page.locator('#insights-awaiting')).toHaveCount(0);
+  });
+
+  test.describe('on a phone', { tag: ['@phone'] }, () => {
+    test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+    test('the week strip ticks awaiting days, the count under it opens Insights, and the empty hint says how on touch', async ({ page }) => {
+      await openDesk(page);
+      const week = (key: string) => page.locator(`#week-strip .week-day[data-date-key="${key}"]`);
+      await expect(week(TODAY)).toHaveClass(/has-awaiting/);
+      await expect(week('2026-11-23')).not.toHaveClass(/has-awaiting/);
+      const before = await week(TODAY).evaluate((el) => getComputedStyle(el, '::before').borderTopColor);
+      expect(before).not.toBe('rgba(0, 0, 0, 0)');
+      const btn = page.locator('#week-awaiting-row .week-awaiting-btn');
+      await expect(btn).toHaveText('Awaiting reply · 2');
+      const strip = (await page.locator('#week-strip').boundingBox())!;
+      const b = (await btn.boundingBox())!;
+      expect(b.y).toBeGreaterThan(strip.y + strip.height - 2);
+      expect(b.x + b.width).toBeLessThanOrEqual(390);
+      await btn.click();
+      await expect(page.locator('#insights-view')).toBeVisible();
+      await expect(page.locator('#insights-awaiting')).toBeInViewport();
+    });
+
+    test('touch: an empty box points to the ⋮ menu instead of dragging', async ({ page }) => {
+      await openDesk(page, { [TODAY]: { date: TODAY, items: [t('t1', 'Just a task', TODAY)] } });
+      await expect(section(page).locator('.awaiting-empty-hint')).toHaveText('Use ⋮ › Awaiting reply on a task');
+      await expect(page.locator('#week-awaiting-row')).toBeHidden();
+    });
   });
 });
