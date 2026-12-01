@@ -1254,6 +1254,34 @@ test.describe('Tag colors', { tag: ['@tags', '@options'] }, () => {
     await expect(pop.locator('.tag-color-popover-title .tag-chip')).toHaveClass(/tag-custom/);
   });
 
+  test("a browser that can't read colors back opens both color pickers on the tag's palette color", async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.addInitScript(() => {
+      const real = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, opts?: any) {
+        return opts?.willReadFrequently ? null : real.call(this, type, opts);
+      } as typeof real;
+    });
+    await setupTwoTaggedTasks(page);
+    const palette: string[] = await page.evaluate(() => (window as any).eval('TAG_PRESET_COLORS'));
+    const expected = palette[slot(TAG_A) % palette.length];
+
+    await chipOn(page, 'Alpha task').click();
+    const pop = page.locator('#tag-color-popover');
+    await expect(pop).toBeVisible();
+    await expect(pop.locator('.tag-color-custom-input')).toHaveValue(expected);
+    await page.keyboard.press('Escape');
+    await expect(pop).toHaveCount(0);
+
+    await openAppearance(page);
+    await openOptionsSectionFor(page, '#tag-color-list');
+    await expect(page.locator(`#tag-color-list .tag-color-row[data-tag-row="${TAG_A}"] .tag-color-input`)).toHaveValue(expected);
+    await expect(page.locator(`#tag-color-list .tag-color-row[data-tag-row="${TAG_B}"] .tag-color-input`)).toHaveValue(palette[slot(TAG_B) % palette.length]);
+    await expect(page.locator('.board-column.new .item-card')).toHaveCount(2);
+    expect(errors).toEqual([]);
+  });
+
   test('popover closes on outside click, Escape, and re-clicking the same chip', async ({ page }) => {
     await setupTwoTaggedTasks(page);
     const chip = chipOn(page, 'Alpha task');
@@ -4763,7 +4791,7 @@ test.describe('Board lanes 1.16.0', { tag: ['@board'] }, () => {
     await expect(ghost(page)).toBeVisible();
     await expect(ghost(page)).toHaveAttribute('data-target', 'active');
     await expect(page.locator('.board-lane-label')).toHaveText('Drop in Active');
-    await expect(page.locator('.board-column.active')).toHaveClass(/drag-over/);
+    await expect(page.locator('.board-column.active .active-section')).toHaveClass(/drag-over/);
     await expect(page.locator('.board-column.new')).not.toHaveClass(/drag-over/);
     const g = (await ghost(page).boundingBox())!;
     const a = await box(page, '.board-column.active');
@@ -4819,7 +4847,7 @@ test.describe('Board lanes 1.16.0', { tag: ['@board'] }, () => {
       return { x: (n.x + n.width + a.x) / 2, y: card.y + card.height / 2 };
     });
     await expect(ghost(page)).toBeHidden();
-    await expect(page.locator('.board-column.active')).not.toHaveClass(/drag-over/);
+    await expect(page.locator('.board-column.active .active-section')).not.toHaveClass(/drag-over/);
     await page.mouse.up();
     expect(await columnIds(page, 'new')).toContain('n10');
     await expect(page.locator('.drag-over')).toHaveCount(0);
@@ -4844,19 +4872,19 @@ test.describe('Board lanes 1.16.0', { tag: ['@board'] }, () => {
       return { x: a.x + a.width / 2, y: a.y + a.height + 60 };
     });
     await expect(ghost(page)).toBeVisible();
-    await expect(page.locator('.board-column.active')).toHaveClass(/drag-over/);
+    await expect(page.locator('.board-column.active .active-section')).toHaveClass(/drag-over/);
 
     const n = await box(page, '.board-column.new');
     await page.mouse.move(n.x + n.width / 2, n.y + n.height - 30, { steps: 8 });
     await page.mouse.move(n.x + n.width / 2, n.y + n.height - 28, { steps: 2 });
     await expect(ghost(page)).toBeHidden();
-    await expect(page.locator('.board-column.active')).not.toHaveClass(/drag-over/);
+    await expect(page.locator('.board-column.active .active-section')).not.toHaveClass(/drag-over/);
 
     const a = await box(page, '.board-column.active');
     await page.mouse.move(a.x + a.width / 2, a.y + 70, { steps: 8 });
     await page.mouse.move(a.x + a.width / 2, a.y + 72, { steps: 2 });
     await expect(ghost(page)).toBeHidden();
-    await expect(page.locator('.board-column.active')).toHaveClass(/drag-over/);
+    await expect(page.locator('.board-column.active .active-section')).toHaveClass(/drag-over/);
     await expect(page.locator('.awaiting-section')).not.toHaveClass(/drag-over/);
     await page.mouse.up();
     await expect(page.locator('#toast')).toContainText('Moved to Active');
@@ -4874,7 +4902,7 @@ test.describe('Board lanes 1.16.0', { tag: ['@board'] }, () => {
     expect(870).toBeGreaterThan(boardBottom + 100);
     await expect(ghost(page)).toBeVisible();
     await expect(page.locator('.board-lane-label')).toHaveText('Drop in Active');
-    await expect(page.locator('.board-column.active')).toHaveClass(/drag-over/);
+    await expect(page.locator('.board-column.active .active-section')).toHaveClass(/drag-over/);
     await page.mouse.up();
     await expect(page.locator('#toast')).toContainText('Moved to Active');
     expect(await columnIds(page, 'active')).toContain('n2');
@@ -9364,7 +9392,8 @@ test.describe('Touch drag', { tag: ['@phone', '@board'] }, () => {
     await touchDrag(page, newCol.locator('.item-card', { hasText: 'Third task' }), newCol.locator('.item-card', { hasText: 'First task' }));
     await expect(newCol.locator('.item-card .item-content')).toHaveText([/Third task/, /First task/, /Second task/]);
 
-    await touchDrag(page, newCol.locator('.item-card', { hasText: 'Second task' }), page.locator('.board-column.active .board-column-header'));
+    await page.locator('.board-column.active').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await touchDrag(page, newCol.locator('.item-card', { hasText: 'Second task' }), page.locator('.board-column.active .active-sub'));
     await expect(page.locator('.board-column.active .item-card', { hasText: 'Second task' })).toBeVisible();
     await expect(page.locator('body')).not.toHaveClass(/touch-drag-active/);
     expect((await storedItems(page)).find((i) => i.id === 't2').boardColumn).toBe('active');
@@ -10902,18 +10931,46 @@ test.describe('Awaiting reply 1.27.0', { tag: ['@board', '@calendar', '@insights
     return null;
   }, id);
   const section = (page: Page) => page.locator('.board-column.active .awaiting-section');
+  const activeSection = (page: Page) => page.locator('.board-column.active .active-section');
   const calDay = (page: Page, label: string) => page.locator(`#sidebar-calendar .cal-day:not(.other-month)[aria-label^="${label}"]`);
 
-  test('the Active column holds an Awaiting reply box with its own count; awaiting cards are marked and named', async ({ page }) => {
+  test('the Active column splits into Active and Awaiting reply sections like Completed / Shelved; awaiting cards are marked and named', async ({ page }) => {
     await openDesk(page);
     const active = page.locator('.board-column.active');
-    await expect(active.locator('.board-column-header')).toHaveText(/^Active \/ Awaiting reply\s*1$/i);
-    await expect(section(page).locator('.awaiting-sub')).toHaveText('Awaiting reply (1)');
+    await expect(active.locator('.board-column-header')).toHaveText(/^Active \/ Awaiting reply\s*1\s\/\s1$/i);
+    await expect(active.locator('.col-subsection-label')).toHaveText(['Active (1)', 'Awaiting reply (1)']);
+    await expect(activeSection(page).locator('.col-add-btn')).toBeVisible();
     const legal = section(page).locator('#item-w-now');
     await expect(legal).toHaveClass(/awaiting-card/);
     await expect(legal.locator('.awaiting-from')).toHaveCount(0);
-    await expect(page.locator('.board-column.active > .items #item-t2')).toBeVisible();
+    await expect(activeSection(page).locator('#item-t2')).toBeVisible();
     await expect(page.locator('#item-t2')).not.toHaveClass(/awaiting-card/);
+    await expect(active).not.toHaveClass(/drop-zone/);
+  });
+
+  test('dragging over the Active list lights only the Active section; over Awaiting reply, only that section', async ({ page }) => {
+    await openDesk(page);
+    const cb = (await page.locator('#item-t1').boundingBox())!;
+    await page.mouse.move(cb.x + cb.width * 0.4, cb.y + cb.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(cb.x + cb.width * 0.4 + 15, cb.y + cb.height / 2 + 10, { steps: 4 });
+    const over = async (sel: string) => {
+      const b = (await page.locator(sel).boundingBox())!;
+      await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 });
+      await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2 + 2, { steps: 2 });
+    };
+    await over('#item-t2');
+    await expect(activeSection(page)).toHaveClass(/drag-over/);
+    await expect(section(page)).not.toHaveClass(/drag-over/);
+    await expect(page.locator('.board-column.active')).not.toHaveClass(/drag-over/);
+    await over('.board-column.active .awaiting-section .awaiting-sub');
+    await expect(section(page)).toHaveClass(/drag-over/);
+    await expect(activeSection(page)).not.toHaveClass(/drag-over/);
+    await over('#item-t2');
+    await page.mouse.up();
+    await expect(page.locator('#toast')).toContainText('Moved to Active');
+    await expect(activeSection(page).locator('#item-t1')).toBeVisible();
+    await expect(page.locator('.drag-over')).toHaveCount(0);
   });
 
   test('⋮ › Awaiting reply…: Cancel, Escape and an outside click change nothing; Mark awaiting moves the card with the name', async ({ page }) => {
@@ -10951,7 +11008,7 @@ test.describe('Awaiting reply 1.27.0', { tag: ['@board', '@calendar', '@insights
     await expect(moved.locator('.awaiting-from')).toHaveText('Waiting on Laura');
     await expect(section(page).locator('.awaiting-sub')).toHaveText('Awaiting reply (2)');
     await expect(page.locator('.board-column.new .item-card')).toHaveCount(0);
-    await expect(page.locator('.board-column.active .board-column-header .col-count')).toHaveText('1');
+    await expect(page.locator('.board-column.active .board-column-header .col-count')).toHaveText(/^1\s\/\s2$/);
     expect(await stored(page, 't1')).toMatchObject({ awaiting: true, awaitingFrom: 'Laura', awaitingSince: TODAY, boardColumn: 'active' });
     await expect(page.locator('#sidebar-calendar .cal-legend-awaiting')).toContainText('Awaiting reply · 3');
   });
@@ -10980,9 +11037,10 @@ test.describe('Awaiting reply 1.27.0', { tag: ['@board', '@calendar', '@insights
     menu = await openCardMenu(page, 'Legal sign-off');
     await menu.locator('button', { hasText: 'Bring back' }).click();
     await expect(page.locator('#toast')).toContainText('Moved to Active');
-    await expect(page.locator('.board-column.active > .items #item-w-now')).toBeVisible();
+    await expect(activeSection(page).locator('#item-w-now')).toBeVisible();
     await expect(page.locator('#item-w-now')).not.toHaveClass(/awaiting-card/);
-    await expect(section(page).locator('.awaiting-empty-hint')).toHaveText('Drop a task here while you wait on someone');
+    await expect(section(page).locator('.column-empty-primary')).toHaveText('Nothing awaiting a reply');
+    await expect(section(page).locator('.column-empty-hint')).toHaveText('Drop a task here while you wait on someone');
     await expect(section(page).locator('.awaiting-sub')).toHaveText('Awaiting reply (0)');
     expect((await stored(page, 'w-now'))!.awaiting).toBeUndefined();
   });
@@ -10999,7 +11057,7 @@ test.describe('Awaiting reply 1.27.0', { tag: ['@board', '@calendar', '@insights
     await page.mouse.move(sb.x + sb.width / 2, sb.y + sb.height / 2, { steps: 10 });
     await page.mouse.move(sb.x + sb.width / 2, sb.y + sb.height / 2 + 2, { steps: 2 });
     await expect(section(page)).toHaveClass(/drag-over/);
-    await expect(page.locator('.board-column.active')).not.toHaveClass(/drag-over/);
+    await expect(page.locator('.board-column.active .active-section')).not.toHaveClass(/drag-over/);
     await page.mouse.up();
     await expect(page.locator('#toast')).toContainText('Awaiting reply');
     await expect(section(page).locator('#item-t1')).toBeVisible();
@@ -11073,16 +11131,16 @@ test.describe('Awaiting reply 1.27.0', { tag: ['@board', '@calendar', '@insights
     await expect(page.locator('#insights-awaiting .insight-task-row')).toHaveCount(8);
   });
 
-  test('with nothing awaiting: no legend count, no week-strip row, no Insights card, and a one-line hint in the box', async ({ page }) => {
+  test('with nothing awaiting: no legend count, no week-strip row, no Insights card, and the empty hint like Shelved', async ({ page }) => {
     await openDesk(page, { [TODAY]: { date: TODAY, items: [t('t1', 'Just a task', TODAY)] } });
     await expect(page.locator('#sidebar-calendar .cal-legend-item')).toHaveText([/Has items/, /Left open/, /Holiday/]);
     await expect(page.locator('#sidebar-calendar .cal-legend-awaiting')).toHaveCount(0);
     await expect(page.locator('#sidebar-calendar .cal-day-await')).toHaveCount(0);
     await expect(page.locator('#week-awaiting-row')).toBeHidden();
     await expect(section(page).locator('.awaiting-sub')).toHaveText('Awaiting reply (0)');
-    await expect(section(page).locator('.awaiting-empty-hint')).toHaveText('Drop a task here while you wait on someone');
-    await expect(section(page).locator('.column-empty-icon')).toHaveCount(0);
-    expect((await section(page).boundingBox())!.height).toBeLessThan(80);
+    await expect(section(page).locator('.column-empty-primary')).toHaveText('Nothing awaiting a reply');
+    await expect(section(page).locator('.column-empty-hint')).toHaveText('Drop a task here while you wait on someone');
+    await expect(section(page).locator('.column-empty-icon')).toHaveCount(1);
     await page.locator('#tab-insights').click();
     await expect(page.locator('#insights-awaiting')).toHaveCount(0);
   });
@@ -11108,10 +11166,118 @@ test.describe('Awaiting reply 1.27.0', { tag: ['@board', '@calendar', '@insights
       await expect(page.locator('#insights-awaiting')).toBeInViewport();
     });
 
-    test('touch: an empty box points to the ⋮ menu instead of dragging', async ({ page }) => {
+    test('touch: an empty section points to the ⋮ menu instead of dragging', async ({ page }) => {
       await openDesk(page, { [TODAY]: { date: TODAY, items: [t('t1', 'Just a task', TODAY)] } });
-      await expect(section(page).locator('.awaiting-empty-hint')).toHaveText('Use ⋮ › Awaiting reply on a task');
+      await expect(section(page).locator('.column-empty-hint')).toHaveText('Use ⋮ › Awaiting reply on a task');
       await expect(page.locator('#week-awaiting-row')).toBeHidden();
+    });
+  });
+
+  test.describe('color 1.27.1', { tag: ['@themes'] }, () => {
+    const ink = (page: Page) => page.evaluate(() => {
+      const cs = getComputedStyle(document.body);
+      const hex = (n: string) => (window as any).cssColorToHex(cs.getPropertyValue(n).trim());
+      return { ink: hex('--awaiting-ink'), active: hex('--accent-hover'), cal: (window as any).cssColorToHex(getComputedStyle(document.getElementById('sidebar-calendar')!).getPropertyValue('--cal-awaiting').trim()) };
+    });
+    const rgb = (page: Page, sel: string, prop: string) => page.locator(sel).first().evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), prop);
+
+    test('Monokai: the label, card edge and Waiting on line are a quieter pink beside Active, and the calendar tick keeps its own pick', async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem('work-desk-theme', 'monokai'));
+      await openDesk(page);
+      const c = await ink(page);
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(c.ink.slice(i, i + 2), 16));
+      expect(r).toBeGreaterThan(g);
+      expect(r).toBeGreaterThan(b);
+      expect(c.ink).not.toBe(c.active);
+      expect(c.cal).not.toBe(c.ink);
+      const label = await rgb(page, '.awaiting-sub', 'color');
+      expect(label).toBe(await rgb(page, '#item-w-now', 'border-left-color'));
+      expect(label).not.toBe(await rgb(page, '.active-sub', 'color'));
+      await page.evaluate(() => (window as any).applyTheme('everforest-light'));
+      await expect.poll(async () => (await ink(page)).ink).not.toBe(c.ink);
+      expect(await rgb(page, '.awaiting-sub', 'color')).not.toBe(label);
+    });
+
+    test('every theme: readable on the card, its tint and the column, and clearly apart from Active', async ({ page }) => {
+      await openDesk(page);
+      const bad = await page.evaluate(async () => {
+        const w = window as any;
+        const out: string[] = [];
+        for (const t of w.eval('THEMES')) {
+          w.paintTheme(t.id);
+          w.refreshCalendarMarks();
+          const cs = getComputedStyle(document.body);
+          const v = (n: string) => w.cssColorToHex(cs.getPropertyValue(n).trim());
+          const ink = v('--awaiting-ink'); const surface = v('--surface');
+          const min = Math.min(4.5, Math.max(3, w.contrastRatio(v('--text'), surface) * 0.8));
+          const worst = Math.min(...[surface, w.mixHex(ink, surface, 94), v('--panel-bg')].map((bg: string) => w.contrastRatio(ink, bg)));
+          if (worst < min - 0.01 || w.tagShadeDistance(ink, v('--active-ink')) < 0.05) out.push(`${t.name}: ${ink} (${worst.toFixed(2)} / ${min.toFixed(2)})`);
+        }
+        return out;
+      });
+      expect(bad).toEqual([]);
+    });
+
+    test('every theme but Neon: the Active header reads on the column, in the theme\'s own hue', async ({ page }) => {
+      await openDesk(page);
+      await expect(page.locator('body')).not.toHaveClass(/theme-transitioning/);
+      const result = await page.evaluate(() => {
+        const w = window as any;
+        const bad: string[] = [];
+        const neonKept: string[] = [];
+        const header = document.querySelector('.board-column.active .board-column-header')!;
+        for (const t of w.eval('THEMES')) {
+          w.paintTheme(t.id);
+          w.refreshCalendarMarks();
+          const ink = w.cssColorToHex(getComputedStyle(header).color);
+          const panel = w.cssColorToHex(getComputedStyle(document.body).getPropertyValue('--panel-bg').trim());
+          const hover = w.cssColorToHex(getComputedStyle(document.body).getPropertyValue('--accent-hover').trim());
+          const text = w.cssColorToHex(getComputedStyle(document.body).getPropertyValue('--text').trim());
+          if (t.family === 'Neon') { if (ink === hover) neonKept.push(t.id); continue; }
+          const target = Math.min(4.5, Math.max(3, w.contrastRatio(text, panel) * 0.8));
+          const hueGap = Math.abs(w.hexToOklch(ink).h - w.hexToOklch(hover).h) % 360;
+          if (w.contrastRatio(ink, panel) < target - 0.01 || Math.min(hueGap, 360 - hueGap) > 12) bad.push(`${t.name}: ${ink} on ${panel}`);
+        }
+        return { bad, neonKept };
+      });
+      expect(result.bad).toEqual([]);
+      expect(result.neonKept).toHaveLength(8);
+    });
+
+    test('Fog: the Active header, label and card edge brighten together, the Add button hover keeps the theme blue, and switching themes follows', async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem('work-desk-theme', 'fog'));
+      await openDesk(page);
+      const hex = (sel: string, prop: string) => page.locator(sel).first().evaluate((el, p) => (window as any).cssColorToHex(getComputedStyle(el).getPropertyValue(p)), prop);
+      const vars = () => page.evaluate(() => {
+        const cs = getComputedStyle(document.body);
+        return { hover: (window as any).cssColorToHex(cs.getPropertyValue('--accent-hover').trim()), ink: (window as any).cssColorToHex(cs.getPropertyValue('--active-ink').trim()) };
+      });
+      const header = '.board-column.active .board-column-header';
+      await expect(page.locator('body')).not.toHaveClass(/theme-transitioning/);
+
+      const fog = await vars();
+      expect(fog.hover).toBe('#3b82f6');
+      expect(fog.ink).not.toBe(fog.hover);
+      expect(await hex(header, 'color')).toBe(fog.ink);
+      expect(await hex(header, 'border-bottom-color')).toBe(fog.ink);
+      expect(await hex('.active-sub', 'color')).toBe(fog.ink);
+      expect(await hex('#item-t2', 'border-left-color')).toBe(fog.ink);
+      const panel = await hex('.board-column.active', 'background-color');
+      expect(await page.evaluate(([a, b]) => (window as any).contrastRatio(a, b), [fog.ink, panel])).toBeGreaterThanOrEqual(3.85);
+
+      await page.locator('#add-editor-host .rich-editor').click();
+      await page.keyboard.type('Hover check');
+      await page.locator('#add-btn').hover();
+      await expect.poll(() => hex('#add-btn', 'background-color')).toBe(fog.hover);
+
+      await page.evaluate(() => (window as any).applyTheme('synthwave-light'));
+      await expect.poll(async () => (await vars()).hover).toBe('#01cdfe');
+      await expect.poll(() => hex(header, 'color')).toBe('#01cdfe');
+
+      await page.evaluate(() => (window as any).applyTheme(''));
+      await expect.poll(async () => (await vars()).hover).toBe('#2f5bb8');
+      await expect.poll(() => hex(header, 'color')).toBe('#2f5bb8');
+      expect(await hex('.active-sub', 'color')).toBe('#2f5bb8');
     });
   });
 });
