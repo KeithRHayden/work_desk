@@ -833,7 +833,7 @@ describe('HTML invariants (work-desk.html stays aligned)', () => {
 
   it('sync merge score prefers completed over comment weight', () => {
     assert.match(html, /item\.completed\s*\?\s*100/);
-    assert.match(html, /item\.shelved\s*\?\s*50/);
+    assert.match(html, /item\.shelved \|\| item\.awaiting \? 50/);
   });
 
   it('markTemplateInjected uses the item date, not always todayKey()', () => {
@@ -1303,7 +1303,7 @@ describe('1.26.1 calendar marks are told apart on every theme', () => {
 
   it('the marks are scoped to the sidebar calendar and every rule keeps the old color as a fallback', () => {
     assert.match(fnSource('refreshCalendarMarks'), /style\.textContent = `#sidebar-calendar \{ --cal-items:/);
-    assert.match(fnSource('refreshCalendarMarks'), /palette: THEME_TAG_PALETTES\[themeId\] \|\| null/);
+    assert.match(fnSource('refreshCalendarMarks'), /const palette = THEME_TAG_PALETTES\[themeId\] \|\| null;\s*const marks = buildCalendarMarks\(\{ \.\.\.colors, palette \}\);/);
     for (const re of [
       /\.cal-day\.has-data:not\(\.selected\)::after \{[^}]*background: var\(--cal-items, var\(--sidebar-muted\)\);/,
       /\.cal-legend-dot \{[^}]*background: var\(--cal-items, var\(--sidebar-muted\)\); \}/,
@@ -1372,7 +1372,7 @@ describe('1.26.2 Nord sidebar and Insights carried over', () => {
     const fn = fnSource('refreshCalendarMarks');
     assert.match(fn, /border-left:1px solid var\(--carried\)/);
     assert.match(fn, /carriedFill: cssColorToHex\(cs\.borderLeftColor\)/);
-    assert.match(fn, /\(marks\.insightCarried \? ` :root \{ --insight-carried: \$\{marks\.insightCarried\}; \}` : ''\)/);
+    assert.match(fn, /\$\{marks\.insightCarried \? ` --insight-carried: \$\{marks\.insightCarried\};` : ''\}/);
   });
 
   it('every Insights carried-over color reads --insight-carried, falling back to --carried; no chart hard-codes amber', () => {
@@ -1769,7 +1769,15 @@ describe('1.23.1 Most productive day: average completions per day, not completio
   });
 
   it('renderInsights uses it for the Most Productive Day tile', () => {
-    assert.match(fnSource('renderInsights'), /const bestDay = mostProductiveWeekday\(daily\);/);
+    assert.match(fnSource('renderInsights'), /const bestDay = mostProductiveWeekday\(daily, todayKey\(\)\);/);
+  });
+
+  it('a planned day with nothing done yet does not pull its weekday down; one finished early still counts (1.26.3)', () => {
+    // Mon Oct 5 had 4 of 4, Tue Oct 6 had 3 of 3; today is Tue Oct 6. Mon Oct 12 is planned.
+    const past = [day('2026-10-05', 4, 4), day('2026-10-06', 3, 3)];
+    assert.equal(mostProductiveWeekday([...past, day('2026-10-12', 6, 0)], '2026-10-06'), 'Monday');
+    assert.equal(mostProductiveWeekday([...past, day('2026-10-12', 6, 0)]), 'Tuesday', 'without today the planned Monday halves Monday');
+    assert.equal(mostProductiveWeekday([day('2026-10-06', 3, 3), day('2026-10-12', 6, 5)], '2026-10-06'), 'Monday');
   });
 });
 
@@ -3161,7 +3169,7 @@ describe('Insights tab (HTML invariants)', () => {
   });
 
   it('computeInsights function processes period ranges', () => {
-    assert.match(html, /function computeInsights\(period, anchorKey\)/);
+    assert.match(html, /function computeInsights\(period, anchorKey, today = todayKey\(\)\)/);
     const fnBody = html.match(/function computeInsights[\s\S]*?\n    \}/);
     assert.ok(fnBody, 'computeInsights extractable');
     assert.match(fnBody[0], /getPeriodRange/);
@@ -3169,11 +3177,11 @@ describe('Insights tab (HTML invariants)', () => {
     assert.match(fnBody[0], /completionRate/);
   });
 
-  it('computeWeekComparison computes deltas against prior week', () => {
-    assert.match(html, /function computeWeekComparison\(currentData, anchorKey\)/);
-    const fnBody = html.match(/function computeWeekComparison[\s\S]*?\n    \}/);
-    assert.ok(fnBody);
-    assert.match(fnBody[0], /computeInsights.*'week'/);
+  it('Week-over-Week uses the same to-date comparison as Month and Year; the old full-week compare is gone (1.26.3)', () => {
+    assert.doesNotMatch(html, /function computeWeekComparison/);
+    const ri = fnSource('renderInsights');
+    assert.match(ri, /const comparison = computePeriodComparison\(period, state\.insightsAnchor, todayKey\(\)\);/);
+    assert.doesNotMatch(ri, /if \(period === 'week'\)/);
   });
 
   it('analyzeCarryOverPatterns tracks carry-overs by day of week from the period + range', () => {
@@ -3603,9 +3611,10 @@ describe('Streaks (functional)', () => {
 // Insights math (functional)
 // ═══════════════════════════════════════════════════════════════════════
 describe('Insights math (functional)', () => {
-  function insightsFns(days = {}) {
-    return new Function('days', `
+  function insightsFns(days = {}, today = '9999-12-31') {
+    return new Function('days', 'today', `
       const state = { data: { days } };
+      const todayKey = () => today;
       ${fnSource('dateFromKey')}
       ${fnSource('formatDateKey')}
       ${fnSource('eachDateInRange')}
@@ -3619,7 +3628,7 @@ describe('Insights math (functional)', () => {
       ${fnSource('formatInsightsDayLabel')}
       ${fnSource('formatSidebarLabel')}
       return { getTaskBuckets, analyzeDayItems, computeInsights, analyzeCarryOverPatterns, formatInsightsDayLabel, formatSidebarLabel, eachDateInRange };
-    `)(days);
+    `)(days, today);
   }
 
   it('getTaskBuckets splits tasks by column/state and floats recurring tasks to the top of New', () => {
@@ -3696,6 +3705,37 @@ describe('Insights math (functional)', () => {
     const r = computeInsights('year', '2026-09-16');
     assert.equal(r.segments.length, 12);
     assert.equal(r.segments[2].completed, 1);
+  });
+
+  it('planned days: not active, their open tasks are planned instead of open, and early completions still count (1.26.3)', () => {
+    const days = {
+      '2026-09-14': { items: [task({ id: 'a', completed: true }), task({ id: 'b', completed: true })] },
+      '2026-09-16': { items: [task({ id: 'c', boardColumn: 'active' })] },
+      '2026-09-17': { items: [task({ id: 'p1' }), task({ id: 'p2' }), task({ id: 'early', completed: true })] },
+      '2026-09-18': { items: [task({ id: 'p3', boardColumn: 'active' }), task({ id: 'p4', shelved: true })] },
+    };
+    const { computeInsights } = insightsFns(days, '2026-09-16');
+    const r = computeInsights('week', '2026-09-16');
+    assert.equal(r.totals.activeDays, 2, 'Sep 17 and 18 are still ahead');
+    assert.equal(r.totals.unfinished, 1);
+    assert.equal(r.totals.planned, 3);
+    assert.equal(r.totals.completed, 3, 'finishing a planned task early counts');
+    assert.equal(r.totals.shelved, 1, 'shelving one counts too');
+    assert.equal(r.totals.tasks, 5, 'planned tasks stay out of the carry-over rate');
+    assert.equal(r.completionRate, 60);
+    assert.equal(r.daily.length, 7, 'the chart still shows every day');
+    const later = insightsFns(days, '2026-09-18').computeInsights('week', '2026-09-16');
+    assert.equal(later.totals.planned, 0);
+    assert.equal(later.totals.unfinished, 4);
+    assert.equal(later.totals.activeDays, 4);
+  });
+
+  it('the Still open tile shows planned tasks underneath, and an all-planned period still opens Insights (1.26.3)', () => {
+    const ri = fnSource('renderInsights');
+    assert.match(ri, /label: 'Still open', sub: totals\.planned \? `\+ \$\{totals\.planned\} planned` : ''/);
+    assert.match(ri, /<div class="stat-card-sub" title="Open tasks on days after today">\$\{escapeHtml\(card\.sub\)\}<\/div>/);
+    assert.match(ri, /const hasData = totals\.activeDays > 0 \|\| totals\.planned > 0 \|\| totals\.completed > 0;/);
+    assert.match(ri, /const bestDay = mostProductiveWeekday\(daily, todayKey\(\)\);/);
   });
 
   // Tasks landing on `toKey` that were left unfinished on `fromKey`
@@ -4108,10 +4148,23 @@ describe('v1.15.0 Insights additions', () => {
     });
     const { rows, untagged } = computeTagBreakdown({ startKey: '2026-10-01', endKey: '2026-10-31' });
     assert.deepEqual(rows.map(r => r.tag), ['ace', 'ids']);
-    assert.deepEqual(rows[0], { tag: 'ace', total: 2, done: 1, open: 1, shelved: 0, carried: 1 });
-    assert.deepEqual(rows[1], { tag: 'ids', total: 2, done: 0, open: 1, shelved: 1, carried: 1 });
+    assert.deepEqual(rows[0], { tag: 'ace', total: 2, done: 1, open: 1, shelved: 0, carried: 1, planned: 0, waiting: 0 });
+    assert.deepEqual(rows[1], { tag: 'ids', total: 2, done: 0, open: 1, shelved: 1, carried: 1, planned: 0, waiting: 0 });
     assert.equal(untagged.total, 1);
     assert.equal(computeTagBreakdown({ startKey: '2026-12-01', endKey: '2026-12-31' }).untagged, null);
+  });
+
+  it('computeTagBreakdown keeps open tasks on later days out of open and the total, as planned (1.26.3)', () => {
+    const { computeTagBreakdown } = fns({
+      '2026-10-05': { items: [task({ id: '1', tags: ['ace'] }), task({ id: '2', completed: true, tags: ['ace'] })] },
+      '2026-10-09': { items: [task({ id: '3', tags: ['ace'] }), task({ id: '4', completed: true, tags: ['ace'] }), task({ id: '5', tags: [] })] },
+      '2026-10-12': { items: [task({ id: '6', tags: ['ids'] })] },
+    }, { today: '2026-10-06' });
+    const { rows, untagged } = computeTagBreakdown({ startKey: '2026-10-01', endKey: '2026-10-31' });
+    assert.deepEqual(rows[0], { tag: 'ace', total: 3, done: 2, open: 1, shelved: 0, carried: 0, planned: 1, waiting: 0 });
+    assert.deepEqual(rows[1], { tag: 'ids', total: 0, done: 0, open: 0, shelved: 0, carried: 0, planned: 1, waiting: 0 });
+    assert.equal(untagged.planned, 1, 'a tagless planned task still shows the No tag row');
+    assert.match(fnSource('renderTagBreakdownCard'), /if \(r\.planned\) parts\.push\(`\$\{r\.planned\} planned`\);/);
   });
 
   it('findLingeringTasks returns the oldest open tasks, skipping done, shelved, today-created, future, and duplicates', () => {
@@ -5547,7 +5600,7 @@ describe('v1.18.0 complete edge and tag position', () => {
 
   it('cards wrap the row and action bar so the edge stops above comments; the edge comes first', () => {
     const src = fnSource('renderItem');
-    assert.match(src, /main\.className = 'card-main';\s*if \(item\.type === 'task'\) main\.appendChild\(buildCompleteEdge\(item\)\);\s*main\.appendChild\(row\);\s*card\.appendChild\(main\);/);
+    assert.match(src, /main\.className = 'card-main';\s*if \(item\.type === 'task'\) main\.appendChild\(buildCompleteEdge\(item\)\);\s*main\.appendChild\(row\);\s*if \(item\.type === 'task' && !isEditing && state\.awaitingEntryId === item\.id\) main\.appendChild\(buildAwaitingEntry\(item\)\);\s*card\.appendChild\(main\);/);
     assert.match(src, /main\.appendChild\(actionBar\);/);
     assert.ok(src.indexOf('card.appendChild(renderCommentsPanel(item))') > src.indexOf('main.appendChild(actionBar)'), 'comments stay outside .card-main');
     assert.match(src, /const tagsInBar = state\.tagPosition === 'actions' && tags\.length > 0 && !isEditing;/);
@@ -5600,7 +5653,7 @@ describe('v1.18.0 complete edge and tag position', () => {
 
 describe('v1.18.1 calendar legend sample', () => {
   it('the Left open sample is an empty swatch, not a hard-coded count', () => {
-    assert.match(html, /<span class="cal-legend-badge" aria-hidden="true"><\/span>Left open/);
+    assert.match(html, /<span class="cal-legend-badge"><\/span>Left open/);
     assert.doesNotMatch(html, /<span class="cal-legend-badge">\d+<\/span>/);
   });
   it('the sample is a dot the size of the others, in the badge number color', () => {
@@ -7550,8 +7603,8 @@ describe('1.26.0 vacations', () => {
     assert.match(cal, /if \(dateKey === vac\.start \|\| i % 7 === 0\) btn\.classList\.add\('vac-start'\);/);
     assert.match(cal, /if \(dateKey === vac\.end \|\| i % 7 === 6\) btn\.classList\.add\('vac-end'\);/);
     assert.match(cal, /if \(!isOtherMonth\) monthHasVacation = true;/);
-    assert.match(cal, /monthHasVacation \? '<span class="cal-legend-item"><span class="cal-legend-band"><\/span>Vacation<\/span>' : ''/);
-    assert.match(cal, /const notes = \[hol\.isHoliday && hol\.label, vac && \(vac\.label \|\| 'Vacation'\)\]\.filter\(Boolean\);/);
+    assert.match(cal, /monthHasVacation \? '<span class="cal-legend-item" aria-hidden="true"><span class="cal-legend-band"><\/span>Vacation<\/span>' : ''/);
+    assert.match(cal, /const notes = \[\s*hol\.isHoliday && hol\.label,\s*vac && \(vac\.label \|\| 'Vacation'\),/);
     assert.match(html, /\.cal-day\.vacation::before \{\s+content: '';\s+position: absolute;\s+inset: 3px -1px;\s+z-index: -1;/);
     assert.match(html, /\.cal-day\.vacation \{ isolation: isolate; \}/);
     assert.match(html, /\.cal-day\.vacation\.selected::before \{ display: none; \}/);
@@ -7624,5 +7677,257 @@ describe('1.26.0 vacations sync (runs applyCloudPrefs)', () => {
     keep.applyCloudPrefs({ updatedAt: '2026-11-19T12:00:00Z' });
     assert.deepEqual(keep.state.vacations, [TRIP]);
     assert.equal(keep.calls.list, 0);
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════════════
+// 1.27.0 Awaiting reply
+// ═══════════════════════════════════════════════════════════════════════
+describe('1.27.0 awaiting reply', () => {
+  const waiting = (partial) => task({ awaiting: true, awaitingSince: '2026-11-17', ...partial });
+
+  function deskFns(days, today = '2026-11-24', extra = {}) {
+    const state = { data: { days: structuredClone(days), deletedIds: {} }, selectedDate: today, awaitingEntryId: null, vacations: [], insightsExpanded: {}, ...extra };
+    const calls = { toasts: [], saves: 0, renders: 0 };
+    const fns = appFns(
+      ['setTaskAwaiting', 'bringBackAwaitingTask', 'findAwaitingTasks', 'countAwaitingTasks', 'computeTagBreakdown',
+        'findLingeringTasks', 'computeCarryChains', 'getTaskBuckets', 'analyzeDayItems', 'isAwaitingTask'],
+      {
+        state,
+        todayKey: () => today,
+        saveData: () => { calls.saves++; },
+        showToast: (m) => { calls.toasts.push(m); },
+        render: () => { calls.renders++; },
+        clearItemDeleted: (id) => { delete state.data.deletedIds[id]; },
+      },
+    );
+    return { ...fns, state, calls };
+  }
+
+  it('applyTaskDropState: Awaiting reply sets the flag and the day, keeps an earlier day, and every other target clears it', () => {
+    const marked = applyTaskDropState(task({ id: 'a', boardColumn: 'new' }), 'awaiting', '2026-11-24');
+    assert.equal(marked.awaiting, true);
+    assert.equal(marked.awaitingSince, '2026-11-24');
+    assert.equal(marked.boardColumn, 'active');
+    assert.equal(marked.completed, false);
+    assert.equal(marked.shelved, false);
+    const already = waiting({ id: 'b', awaitingFrom: 'Laura' });
+    assert.equal(applyTaskDropState(already, 'awaiting', '2026-11-24'), already, 'dropping on its own box changes nothing');
+    for (const target of ['new', 'active', 'completed', 'shelved']) {
+      const next = applyTaskDropState(already, target, '2026-11-24');
+      for (const k of ['awaiting', 'awaitingFrom', 'awaitingSince']) assert.equal(k in next, false, `${target} clears ${k}`);
+    }
+    assert.equal(applyTaskDropState(already, 'completed').completed, true);
+    assert.equal(applyTaskDropState(already, 'shelved').shelved, true);
+  });
+
+  it('getTaskBuckets keeps awaiting tasks out of New and Active; analyzeDayItems leaves them out of unfinished', () => {
+    const { getTaskBuckets, analyzeDayItems } = deskFns({});
+    const tasks = [
+      task({ id: 'n', boardColumn: 'new' }),
+      task({ id: 'a' }),
+      waiting({ id: 'w' }),
+      waiting({ id: 'wn', boardColumn: 'new' }),
+      task({ id: 'd', completed: true }),
+      task({ id: 's', shelved: true }),
+    ];
+    const b = getTaskBuckets(tasks);
+    assert.deepEqual(b.new.map(t => t.id), ['n']);
+    assert.deepEqual(b.active.map(t => t.id), ['a']);
+    assert.deepEqual(b.awaiting.map(t => t.id), ['w', 'wn']);
+    const s = analyzeDayItems('2026-11-24', tasks);
+    assert.equal(s.unfinished, 2);
+    assert.equal(s.awaiting, 2);
+    assert.equal(s.tasks, 6);
+    assert.equal(s.completed / (s.completed + s.shelved + s.unfinished), 0.25, 'completion rate: 1 done of 4, awaiting left out');
+  });
+
+  it('normalizeItem keeps awaiting on an open task, trims the name, and drops it on finished tasks and bad dates', () => {
+    const n = normalizeItem(waiting({ id: 'a', awaitingFrom: '   Laura    Smith  ' }));
+    assert.equal(n.awaiting, true);
+    assert.equal(n.awaitingFrom, 'Laura Smith');
+    assert.equal(n.awaitingSince, '2026-11-17');
+    assert.equal(normalizeItem(waiting({ id: 'b', awaitingFrom: 'x'.repeat(80) })).awaitingFrom.length, 40);
+    assert.equal('awaitingFrom' in normalizeItem(waiting({ id: 'c', awaitingFrom: '   ' })), false);
+    assert.equal('awaitingSince' in normalizeItem(waiting({ id: 'd', awaitingSince: 'soon' })), false);
+    for (const done of [{ completed: true }, { shelved: true }]) {
+      const m = normalizeItem(waiting({ id: 'e', awaitingFrom: 'Laura', ...done }));
+      for (const k of ['awaiting', 'awaitingFrom', 'awaitingSince']) assert.equal(k in m, false);
+    }
+    assert.equal('awaiting' in normalizeItem(task({ id: 'f' })), false);
+  });
+
+  it('carry forward, by hand or automatic, leaves awaiting tasks on their day', () => {
+    const days = {
+      '2026-08-10': { items: [waiting({ id: 'w1' }), task({ id: 'o1' })] },
+      '2026-08-11': { items: [waiting({ id: 'w2' }), task({ id: 'o2' })] },
+    };
+    const auto = deskSandbox({ days, today: '2026-08-12' });
+    auto.carryForwardUnfinished(null, { auto: true, allPastDays: true });
+    assert.deepEqual(auto.state.data.days['2026-08-12'].items.map(i => i.id).sort(), ['o1', 'o2']);
+    assert.deepEqual(auto.state.data.days['2026-08-10'].items.map(i => i.id), ['w1']);
+    assert.deepEqual(auto.state.data.days['2026-08-11'].items.map(i => i.id), ['w2']);
+    const manual = deskSandbox({ days, today: '2026-08-12' });
+    manual.carryForwardUnfinished('2026-08-11');
+    assert.deepEqual(manual.state.data.days['2026-08-11'].items.map(i => i.id), ['w2']);
+    assert.deepEqual(manual.state.data.days['2026-08-12'].items.map(i => i.id), ['o2']);
+  });
+
+  it('completing or shelving an awaiting task clears it; moveTaskToColumn marks one and tells you', () => {
+    const desk = deskSandbox({ days: { '2026-08-12': { items: [waiting({ id: 'w', awaitingFrom: 'Laura' }), task({ id: 'o' })] } } });
+    desk.toggleItem('w');
+    const done = desk.state.data.days['2026-08-12'].items.find(i => i.id === 'w');
+    assert.equal(done.completed, true);
+    assert.equal('awaiting' in done || 'awaitingFrom' in done, false);
+    desk.toggleItem('w');
+    assert.equal('awaiting' in desk.state.data.days['2026-08-12'].items.find(i => i.id === 'w'), false, 'reopening does not bring it back');
+    desk.moveTaskToColumn('o', 'awaiting');
+    const o = desk.state.data.days['2026-08-12'].items.find(i => i.id === 'o');
+    assert.equal(o.awaiting, true);
+    assert.equal(o.awaitingSince, '2026-08-12');
+    const shelf = appFns(['toggleShelf'], { state: desk.state });
+    shelf.toggleShelf('o');
+    const shelved = desk.state.data.days['2026-08-12'].items.find(i => i.id === 'o');
+    assert.equal(shelved.shelved, true);
+    assert.equal('awaiting' in shelved, false);
+  });
+
+  it('setTaskAwaiting marks a task with an optional name, and only toasts the first time', () => {
+    const h = deskFns({ '2026-11-24': { items: [task({ id: 'a' })] } });
+    h.state.awaitingEntryId = 'a';
+    h.setTaskAwaiting('a', '  Laura ');
+    let a = h.state.data.days['2026-11-24'].items[0];
+    assert.equal(a.awaiting, true);
+    assert.equal(a.awaitingFrom, 'Laura');
+    assert.equal(a.awaitingSince, '2026-11-24');
+    assert.equal(h.state.awaitingEntryId, null, 'the name box closes');
+    assert.deepEqual(h.calls.toasts, ['Awaiting reply from Laura']);
+    h.setTaskAwaiting('a', '');
+    a = h.state.data.days['2026-11-24'].items[0];
+    assert.equal('awaitingFrom' in a, false, 'clearing the name removes it');
+    assert.equal(a.awaitingSince, '2026-11-24', 'keeps the day it was first marked');
+    assert.equal(h.calls.toasts.length, 1);
+  });
+
+  it('bringBackAwaitingTask returns it to Active in place on today, and moves it to today from an earlier day', () => {
+    const h = deskFns({
+      '2026-11-17': { items: [waiting({ id: 'old', awaitingFrom: 'Priya', carriedFrom: '2026-11-16' })] },
+      '2026-11-24': { items: [waiting({ id: 'now', awaitingSince: '2026-11-24', boardColumn: 'active' }), task({ id: 'x' })] },
+    });
+    h.bringBackAwaitingTask('now');
+    const now = h.state.data.days['2026-11-24'].items[0];
+    assert.equal(now.id, 'now');
+    assert.equal('awaiting' in now, false);
+    assert.equal(now.boardColumn, 'active');
+    h.bringBackAwaitingTask('old');
+    assert.equal(h.state.data.days['2026-11-17'], undefined, 'an emptied day is removed');
+    const moved = h.state.data.days['2026-11-24'].items.at(-1);
+    assert.equal(moved.id, 'old');
+    assert.equal('awaitingFrom' in moved, false);
+    assert.equal(moved.carriedFrom, '2026-11-16', 'carry history is kept');
+    assert.deepEqual(h.calls.toasts, ['Moved to Active', 'Task brought back to today']);
+    h.bringBackAwaitingTask('x');
+    assert.equal(h.calls.toasts.length, 2, 'a task that is not awaiting is left alone');
+  });
+
+  it('findAwaitingTasks lists each once, longest wait first; countAwaitingTasks counts the whole desk', () => {
+    const h = deskFns({
+      '2026-10-02': { items: [waiting({ id: 'oct', awaitingSince: '2026-10-02' }), waiting({ id: 'done', completed: true })] },
+      '2026-11-20': { items: [waiting({ id: 'late', awaitingSince: undefined }), waiting({ id: 'oct', awaitingSince: '2026-10-02' })] },
+      '2026-11-24': { items: [waiting({ id: 'mid', awaitingSince: '2026-11-10' }), task({ id: 'open' })] },
+    });
+    assert.deepEqual(h.findAwaitingTasks().map(r => [r.item.id, r.since]), [['oct', '2026-10-02'], ['mid', '2026-11-10'], ['late', '2026-11-20']]);
+    assert.equal(h.countAwaitingTasks(), 3);
+    assert.equal(deskFns({}).countAwaitingTasks(), 0);
+  });
+
+  it('Tasks by Tag counts awaiting tasks as waiting, outside the total; Lingering skips them; Carry Chains labels them', () => {
+    const h = deskFns({
+      '2026-11-10': { items: [
+        waiting({ id: 'w', tags: ['ace'], carryCount: 4, carryStart: '2026-11-01', carriedFrom: '2026-11-09' }),
+        task({ id: 'o', tags: ['ace'], createdAt: '2026-11-10T09:00:00Z' }),
+        waiting({ id: 'u', tags: [] }),
+      ] },
+    });
+    const { rows, untagged } = h.computeTagBreakdown({ startKey: '2026-11-01', endKey: '2026-11-30' });
+    assert.deepEqual(rows[0], { tag: 'ace', total: 1, done: 0, open: 1, shelved: 0, carried: 0, planned: 0, waiting: 1 });
+    assert.equal(untagged.waiting, 1, 'a tagless awaiting task still shows the No tag row');
+    assert.match(fnSource('renderTagBreakdownCard'), /if \(r\.waiting\) parts\.push\(`\$\{r\.waiting\} waiting`\);/);
+    assert.deepEqual(h.findLingeringTasks('2026-11-24').items.map(r => r.item.id), ['o']);
+    const chains = h.computeCarryChains({ startKey: '2026-11-01', endKey: '2026-11-30' });
+    assert.equal(chains.chains[0].status, 'awaiting');
+    assert.equal(chains.open, 0);
+  });
+
+  it('sync keeps the awaiting copy over a plain open one when neither has an edit time', () => {
+    const days = {
+      '2026-11-20': { items: [task({ id: 'a' })] },
+      '2026-11-21': { items: [waiting({ id: 'a', awaitingFrom: 'Laura' })] },
+    };
+    const out = deduplicateAcrossDays(structuredClone(days)).days;
+    const kept = Object.values(out).flatMap(d => d.items).filter(i => i.id === 'a');
+    assert.equal(kept.length, 1);
+    assert.equal(kept[0].awaitingFrom, 'Laura');
+    const same = deduplicateDayItems([task({ id: 'b' }), waiting({ id: 'b' })]);
+    assert.equal(same[0].awaiting, true);
+  });
+
+  it('the calendar color is a cool hue, readable on the sidebar and its vacation band, and clear of the other marks', () => {
+    const { buildCalendarMarks, pickAwaitingColor, contrastRatio, tagShadeDistance, hexToOklch, CAL_MARK_MIN_GAP } = appFns(
+      ['buildCalendarMarks', 'pickAwaitingColor', 'contrastRatio', 'tagShadeDistance', 'hexToOklch', 'CAL_MARK_MIN_GAP'], {});
+    const themes = {
+      everforest: { sidebar: '#232a2e', text: '#9da9a0', muted: '#7a8478', accent: '#a7c080', carried: '#fbbf24',
+        palette: ['#a7c080', '#e67e80', '#7fbbb3', '#dbbc7f', '#d699b6', '#e69875', '#d3c6aa', '#83c092'] },
+      solarized: { sidebar: '#002b36', text: '#93a1a1', muted: '#657b83', accent: '#e6b422', carried: '#fbbf24' },
+      sage: { sidebar: '#1f3024', text: '#a3c2ab', muted: '#648a6e', accent: '#3b7a57', carried: '#fbbf24' },
+      light: { sidebar: '#f4f1ea', text: '#3a3a3a', muted: '#d8d4cc', accent: '#f2c94c', carried: '#fbbf24' },
+    };
+    const block = html.match(/\n    \[data-theme="nord"\] \{[\s\S]*?\n    \}/)[0];
+    const v = (name) => block.match(new RegExp(`${name}: (#[0-9a-f]{6})`, 'i'))[1];
+    themes.nord = { sidebar: v('--sidebar'), text: v('--sidebar-text'), muted: v('--sidebar-muted'), accent: v('--accent'), carried: '#fbbf24' };
+    for (const [id, t] of Object.entries(themes)) {
+      const m = buildCalendarMarks(t);
+      assert.ok(contrastRatio(m.awaiting, t.sidebar) >= 3, `${id} awaiting ${m.awaiting} reads on the sidebar`);
+      assert.ok(contrastRatio(m.awaiting, m.vacation) >= 3, `${id} awaiting reads on the vacation band`);
+      for (const k of ['items', 'open', 'holiday']) {
+        assert.ok(tagShadeDistance(m.awaiting, m[k]) >= CAL_MARK_MIN_GAP, `${id} awaiting is clear of ${k}`);
+      }
+      const { h } = hexToOklch(m.awaiting);
+      assert.ok(h >= 140 && h <= 300, `${id} awaiting ${m.awaiting} is a cool hue (${Math.round(h)})`);
+    }
+    const mid = pickAwaitingColor({ bg: '#6a7688', text: '#f0f4f8', avoid: ['#88c0d0'], minContrast: 3.5 });
+    assert.ok(contrastRatio(mid, '#6a7688') >= 3.5, 'a mid-tone surface still gets a readable color');
+    assert.match(fnSource('refreshCalendarMarks'), /minContrast: Math\.min\(4\.5, Math\.max\(3, contrastRatio\(mainText, surface\) \* 0\.8\)\)/);
+    assert.match(fnSource('refreshCalendarMarks'), /--cal-awaiting: \$\{marks\.awaiting\};/);
+    assert.match(fnSource('refreshCalendarMarks'), /:root \{ --awaiting-ink: \$\{awaitingInk\};/);
+  });
+
+  it('wiring: the calendar tick and tooltip, the legend count, the week strip row, nested drop zones, the board, and Insights', () => {
+    const cal = fnSource('renderCalendar');
+    assert.match(cal, /item\.type === 'task' && !item\.completed && !item\.shelved && !item\.awaiting\)\.length/, 'Left open leaves awaiting out');
+    assert.match(cal, /tick\.className = 'cal-day-await';/);
+    assert.match(cal, /awaitingCount > 0 && `\$\{awaitingCount\} awaiting reply`/);
+    assert.match(cal, /if \(awaitingTotal > 0\) legend\.appendChild\(buildAwaitingCountButton\(awaitingTotal, 'cal-legend-item cal-legend-awaiting'\)\);/);
+    assert.doesNotMatch(cal, /legend\.setAttribute\('aria-hidden', 'true'\)/, 'the legend can hold a button now');
+    assert.match(fnSource('buildAwaitingCountButton'), /btn\.addEventListener\('click', openAwaitingInInsights\);/);
+    assert.match(fnSource('openAwaitingInInsights'), /setActiveTab\('insights'\);[\s\S]*getElementById\('insights-awaiting'\)/);
+    assert.match(fnSource('renderWeekStrip'), /btn\.classList\.toggle\('has-awaiting'/);
+    assert.match(fnSource('renderWeekStrip'), /renderWeekAwaitingRow\(\);/);
+    assert.match(html, /<div id="week-awaiting-row" class="week-awaiting-row desk-only" hidden><\/div>/);
+    assert.match(fnSource('setupDropZone'), /const ownsEvent = \(e\) => e\.target\?\.closest\?\.\('\[data-drop-target\]'\)\?\.dataset\.dropTarget === target;/);
+    assert.match(fnSource('setupDropZone'), /if \(!ownsEvent\(e\)\) return;/);
+    assert.match(fnSource('renderDesk'), /renderBoardColumn\('Active', buckets\.active, 'active', 'Active \/ Awaiting reply'\);\s*activeCol\.appendChild\(renderAwaitingSection\(buckets\.awaiting\)\);/);
+    assert.match(fnSource('renderAwaitingSection'), /setupDropZone\(section, 'awaiting'\);/);
+    assert.match(fnSource('countUnfinishedTasks'), /!i\.awaiting/);
+    assert.match(fnSource('renderInsights'), /const awaitingCard = renderAwaitingCard\(todayKey\(\)\);\s*if \(awaitingCard\) panel\.appendChild\(awaitingCard\);\s*if \(!hasData\)/, 'shows even in an empty period');
+    assert.match(fnSource('renderInsights'), /\[data-bring-back-awaiting\]/);
+    assert.match(fnSource('convertItem'), /delete item\.awaiting;\s*delete item\.awaitingFrom;\s*delete item\.awaitingSince;/);
+    assert.match(fnSource('searchItemStatus'), /item\.awaiting \? 'awaiting'/);
+  });
+
+  it('the name limit is declared before the startup load, so a saved "Waiting on" name cannot empty the desk', () => {
+    const declared = html.indexOf('const AWAITING_FROM_MAX = 40;');
+    assert.ok(declared > 0);
+    assert.ok(declared < html.indexOf('state.data = loadData();'), 'loadData runs normalizeItem at startup and swallows a TDZ error');
   });
 });
