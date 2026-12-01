@@ -6,6 +6,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) with semantic v
 
 ---
 
+## [1.27.1] — 2026-12-01
+
+### Improved
+
+- Awaiting reply follows your theme: its section label, the edge and "Waiting on" line on waiting cards, and the Insights card use a quieter shade of the Active color, the way Shelved is a quieter Completed. Each theme's shade is adjusted to stay readable and different from Active; the calendar tick keeps its own color so it stands out from the other calendar marks
+- The Active column header, its section label, and Active card edges are readable on every theme. On mid-tone themes like Fog, Concrete, and Steel, where the Active color was faint against the column, they use a brighter shade of the same color (a slightly deeper one on some light themes). Button hovers keep the theme's own color, and the Neon themes are unchanged for now
+- Help is easier to scan: the ten longest lines are shorter, and Help is about 90 words lighter without dropping anything it covers
+
 ## [1.27.0] — 2026-12-01
 
 ### Added
