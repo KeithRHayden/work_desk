@@ -2121,7 +2121,7 @@ describe('1.23.0 phone and add-box fixes', () => {
   const css = () => html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
 
   it('the column add box is cleared before the redraw that would restore it as a draft', () => {
-    const src = fnSource('renderBoardColumn');
+    const src = fnSource('renderColumnAdd');
     assert.match(src, /if \(val\) \{[\s\S]{0,160}input\.value = '';\s*addItem\(val,/);
     assert.match(fnSource('captureCommentDraft'), /draft\.inline = \{ column: state\.addingInColumn, value: input\.value \}/,
       'drafts still keep typed text across other redraws');
@@ -4425,8 +4425,8 @@ describe('v1.16.0 board lanes', () => {
     assert.match(html, /\.board-lane-ghost\[hidden\] \{ display: none; \}/);
   });
 
-  it('the Completed lane highlights the Completed section, not Shelved', () => {
-    assert.match(fnSource('showBoardLane'), /lane\.col\.querySelector\('\.col-subsection\[data-drop-target="completed"\]'\)/);
+  it('a lane highlights its own section (Completed, not Shelved; Active, not Awaiting reply)', () => {
+    assert.match(fnSource('showBoardLane'), /lane\.col\.querySelector\(`\.col-subsection\[data-drop-target="\$\{lane\.target\}"\]`\) \|\| lane\.col/);
   });
 
   it('sidebar position accepts left, right, top, and bottom; anything else falls back to left', () => {
@@ -6879,11 +6879,11 @@ describe('Help modal structure', () => {
     assert.doesNotMatch(help, /<h3>/, 'no loose headings outside the folding sections');
   });
 
-  it('stays short: under 2,000 words, no item over 60 words, and no roadmap', () => {
+  it('stays short: under 2,000 words, no item over 40 words, and no roadmap', () => {
     const text = (h) => h.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ');
     const words = (h) => text(h).split(/\s+/).filter((w) => /\w/.test(w)).length;
     assert.ok(words(help) < 2000, `${words(help)} words`);
-    for (const li of help.match(/<li>[\s\S]*?<\/li>/g)) assert.ok(words(li) <= 60, `long item: ${text(li).slice(0, 80)}`);
+    for (const li of help.match(/<li>[\s\S]*?<\/li>/g)) assert.ok(words(li) <= 40, `long item (${words(li)} words): ${text(li).slice(0, 80)}`);
     assert.doesNotMatch(help, /future improvements/i);
   });
 
@@ -7916,8 +7916,12 @@ describe('1.27.0 awaiting reply', () => {
     assert.match(html, /<div id="week-awaiting-row" class="week-awaiting-row desk-only" hidden><\/div>/);
     assert.match(fnSource('setupDropZone'), /const ownsEvent = \(e\) => e\.target\?\.closest\?\.\('\[data-drop-target\]'\)\?\.dataset\.dropTarget === target;/);
     assert.match(fnSource('setupDropZone'), /if \(!ownsEvent\(e\)\) return;/);
-    assert.match(fnSource('renderDesk'), /renderBoardColumn\('Active', buckets\.active, 'active', 'Active \/ Awaiting reply'\);\s*activeCol\.appendChild\(renderAwaitingSection\(buckets\.awaiting\)\);/);
-    assert.match(fnSource('renderAwaitingSection'), /setupDropZone\(section, 'awaiting'\);/);
+    assert.match(fnSource('renderDesk'), /board\.appendChild\(renderActiveColumn\(buckets\.active, buckets\.awaiting\)\);/);
+    const activeCol = fnSource('renderActiveColumn');
+    assert.match(activeCol, /setupDropZone\(activeSection, 'active'\);/);
+    assert.match(activeCol, /setupDropZone\(awaitingSection, 'awaiting'\);/);
+    assert.doesNotMatch(activeCol, /setupDropZone\(col,/, 'like Completed / Shelved, the column itself takes no drops');
+    assert.match(activeCol, /\$\{active\.length\}&thinsp;\/&thinsp;\$\{awaiting\.length\}/);
     assert.match(fnSource('countUnfinishedTasks'), /!i\.awaiting/);
     assert.match(fnSource('renderInsights'), /const awaitingCard = renderAwaitingCard\(todayKey\(\)\);\s*if \(awaitingCard\) panel\.appendChild\(awaitingCard\);\s*if \(!hasData\)/, 'shows even in an empty period');
     assert.match(fnSource('renderInsights'), /\[data-bring-back-awaiting\]/);
@@ -7929,5 +7933,100 @@ describe('1.27.0 awaiting reply', () => {
     const declared = html.indexOf('const AWAITING_FROM_MAX = 40;');
     assert.ok(declared > 0);
     assert.ok(declared < html.indexOf('state.data = loadData();'), 'loadData runs normalizeItem at startup and swallows a TDZ error');
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════════════
+// 1.27.1 Awaiting reply follows the theme
+// ═══════════════════════════════════════════════════════════════════════
+describe('1.27.1 awaiting reply color follows the theme', () => {
+  const { pickAwaitingInk, contrastRatio, tagShadeDistance, mixHex } = appFns(
+    ['pickAwaitingInk', 'contrastRatio', 'tagShadeDistance', 'mixHex'], {});
+  // accent-hover, text-muted, text, surface, panel-bg as the browser resolves them
+  const THEMES = {
+    monokai: ['#ff4f8b', '#a6a28c', '#f8f8f2', '#3e3d32', '#1e1f1c'],
+    default: ['#2f5bb8', '#6b7280', '#1a1f2e', '#ffffff', '#f9fafb'],
+    everforest: ['#7a8b00', '#829181', '#5c6a72', '#fffbef', '#f4f0d9'],
+    fog: ['#3b82f6', '#c8ccd4', '#f0f2f5', '#7d8594', '#626a78'],
+    seaGlass: ['#ffd98f', '#dcebe8', '#f4faf9', '#526c69', '#405955'],
+    dracula: ['#9d73e8', '#919aad', '#e8ecf3', '#383a4a', '#20222e'],
+  };
+  const pick = ([active, muted, text, surface, panel]) => {
+    const minContrast = Math.min(4.5, Math.max(3, contrastRatio(text, surface) * 0.8));
+    const backgrounds = (x) => [surface, mixHex(x, surface, 94), panel];
+    return { ink: pickAwaitingInk({ active, muted, text, bg: surface, backgrounds, minContrast }), active, backgrounds, minContrast };
+  };
+
+  for (const [name, colors] of Object.entries(THEMES)) {
+    it(`${name}: readable on the card, its tint, and the column, and clearly apart from Active`, () => {
+      const { ink, active, backgrounds, minContrast } = pick(colors);
+      for (const bg of backgrounds(ink)) assert.ok(contrastRatio(ink, bg) >= minContrast - 0.01, `${ink} on ${bg} (${contrastRatio(ink, bg).toFixed(2)} < ${minContrast.toFixed(2)})`);
+      assert.ok(tagShadeDistance(ink, active) >= 0.05, `${ink} vs Active ${active}`);
+    });
+  }
+
+  it('stays in the Active family: a plain blend when that already works, and the same hue family on Monokai', () => {
+    assert.equal(pick(THEMES.default).ink, mixHex('#2f5bb8', '#6b7280', 40), 'Default needs no adjustment');
+    assert.equal(pick(THEMES.everforest).ink !== mixHex('#7a8b00', '#829181', 40), true, 'Everforest pushes past the near-identical blend');
+    const { ink } = pick(THEMES.monokai);
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(ink.slice(i, i + 2), 16));
+    assert.ok(r > g && r > b, `Monokai stays pink (${ink})`);
+  });
+
+  it('cards use it, not the calendar pick, and the calendar tick keeps its own color', () => {
+    const src = fnSource('refreshCalendarMarks');
+    assert.match(src, /fill:var\(--accent-hover\);stroke:var\(--text-muted\);text-decoration-color:var\(--panel-bg\)/);
+    assert.match(src, /pickAwaitingInk\(\{\s*active: columnActive, muted: mutedText, text: mainText, bg: surface,/);
+    assert.match(src, /backgrounds: \(x\) => \[surface, mixHex\(x, surface, 94\), panel\]\.filter\(Boolean\)/);
+    assert.match(src, /--cal-awaiting: \$\{marks\.awaiting\};/);
+    assert.doesNotMatch(src, /pickAwaitingColor\(/);
+  });
+});
+
+describe('1.27.1 Active label reads on every theme', () => {
+  const { pickActiveInk, contrastRatio, hexToOklch } = appFns(['pickActiveInk', 'contrastRatio', 'hexToOklch'], {});
+  // accent-hover, text, panel-bg as the browser resolves them
+  const THEMES = {
+    default: ['#2f5bb8', '#1a1f2e', '#f9fafb'],
+    monokai: ['#ff4f8b', '#f8f8f2', '#1e1f1c'],
+    fog: ['#3b82f6', '#f0f2f5', '#626a78'],
+    concrete: ['#2563eb', '#f0f0f2', '#626262'],
+    steel: ['#2563eb', '#eef0f5', '#4c5868'],
+    lichen: ['#22c55e', '#eef2ef', '#526654'],
+    tokyoDay: ['#5d8ef0', '#1a1b26', '#c8c9ce'],
+  };
+  const target = (text, panel) => Math.min(4.5, Math.max(3, contrastRatio(text, panel) * 0.8));
+  const hueGap = (a, b) => { const d = Math.abs(hexToOklch(a).h - hexToOklch(b).h) % 360; return Math.min(d, 360 - d); };
+
+  for (const [name, [active, text, panel]] of Object.entries(THEMES)) {
+    it(`${name}: clears its target on the column and keeps the theme's hue`, () => {
+      const ink = pickActiveInk({ active, text, panel });
+      assert.ok(contrastRatio(ink, panel) >= target(text, panel) - 0.01, `${ink} on ${panel}: ${contrastRatio(ink, panel).toFixed(2)}`);
+      assert.ok(hueGap(ink, active) < 12, `${ink} drifted from ${active}`);
+    });
+  }
+
+  it('leaves a color that already reads alone, brightens on dark columns, and deepens on light ones', () => {
+    assert.equal(pickActiveInk({ active: '#2f5bb8', text: '#1a1f2e', panel: '#f9fafb' }), '#2f5bb8');
+    assert.equal(pickActiveInk({ active: '#ff4f8b', text: '#f8f8f2', panel: '#1e1f1c' }), '#ff4f8b');
+    const fog = pickActiveInk({ active: '#3b82f6', text: '#f0f2f5', panel: '#626a78' });
+    assert.ok(hexToOklch(fog).l > hexToOklch('#3b82f6').l, `Fog brightens (${fog})`);
+    const tokyo = pickActiveInk({ active: '#5d8ef0', text: '#1a1b26', panel: '#c8c9ce' });
+    assert.ok(hexToOklch(tokyo).l < hexToOklch('#5d8ef0').l, `Tokyo Day deepens (${tokyo})`);
+  });
+
+  it('the Active header, label, and card edge use it; button hovers keep the theme color; Neon themes keep theirs', () => {
+    const css = (sel) => html.match(new RegExp(`${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{[^}]*\\}`))[0];
+    assert.match(css('.board-column.active .board-column-header'), /border-bottom-color: var\(--active-ink, var\(--accent-hover\)\); color: var\(--active-ink, var\(--accent-hover\)\);/);
+    assert.match(css('.col-subsection-label.active-sub'), /color: var\(--active-ink, var\(--accent-hover\)\);/);
+    assert.match(css('.board-column.active .item-card'), /border-left-color: var\(--active-ink, var\(--accent-hover\)\);/);
+    for (const sel of ['.add-btn:hover:not(:disabled)', '.modal-btn.primary:hover', '.edit-save-btn:hover']) {
+      assert.match(css(sel), /background: var\(--accent-hover\);/, sel);
+    }
+    assert.match(html, /const ACTIVE_INK_KEEPS_FAMILY = \['Neon'\];/);
+    const src = fnSource('refreshCalendarMarks');
+    assert.match(src, /const keepsActive = ACTIVE_INK_KEEPS_FAMILY\.includes\(THEMES\.find\(t => t\.id === themeId\)\?\.family\);/);
+    assert.match(src, /!keepsActive\s*\? pickActiveInk\(\{ active: activeInk, text: mainText, panel \}\)\s*: activeInk;/);
+    assert.match(src, /--active-ink: \$\{columnActive\};/);
   });
 });
