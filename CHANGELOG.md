@@ -6,6 +6,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) with semantic v
 
 ---
 
+## [1.28.0] — 2026-12-01
+
+### Added
+
+- Print your tasks: choose Print… in the account menu (or the phone menu), pick Day, Week, or Month, and use the arrows to step back or ahead. A day prints as a checklist with room to write in; a week or month prints as a record of each day, with what's coming up after today
+- A printed future day includes the recurring tasks due that day (marked ↻), tasks still open from earlier, and what you're waiting on, so the page matches what the day will hold
+- Copy as text in the Print dialog puts the same list on the clipboard as plain text, ready to paste into an email or message
+- Future days show the recurring tasks they'll get in a "Coming up" box at the top of New, and the calendar's hover counts them, for example "2 recurring". They still become real tasks on the day
+
 ## [1.27.1] — 2026-12-01
 
 ### Improved
