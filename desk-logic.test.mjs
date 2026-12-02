@@ -8030,3 +8030,141 @@ describe('1.27.1 Active label reads on every theme', () => {
     assert.match(src, /--active-ink: \$\{columnActive\};/);
   });
 });
+
+describe('1.28.0 Print tasks and upcoming recurring', () => {
+  const TODAY = '2026-12-02';
+  const at = '2026-12-01T09:00:00.000Z';
+  const task = (id, content, extra = {}) => ({ id, type: 'task', content, completed: false, createdAt: at, boardColumn: 'new', ...extra });
+  const standup = { id: 'tpl-standup', content: 'Standup notes', rule: 'weekdays', days: null, lastInjectedDate: TODAY };
+  const report = { id: 'tpl-report', content: 'Weekly report', rule: 'weekly', days: [4], lastInjectedDate: null };
+  const days = () => ({
+    '2026-11-30': { date: '2026-11-30', items: [task('done-old', 'Reply to vendor', { completed: true }), task('old', 'Old open task')] },
+    '2026-12-02': { date: TODAY, items: [
+      task('room', 'Book room'),
+      task('draft', '<div>Draft Q1</div><div>plan</div>', { boardColumn: 'active', tags: ['ace'], comments: [{ id: 'c', content: 'Ask <b>finance</b>' }] }),
+      task('sam', 'Wait on Sam', { awaiting: true, awaitingFrom: 'Sam', awaitingSince: '2026-11-30' }),
+      task('shelf', 'Someday', { shelved: true }),
+      task('standup', 'Standup notes', { completed: true, recurringTemplateId: 'tpl-standup' }),
+      { id: 'n', type: 'note', content: 'Parking closed', createdAt: at },
+    ] },
+    '2026-12-03': { date: '2026-12-03', items: [task('demo', 'Prep demo')] },
+  });
+  const load = (stateExtra = {}) => appFns(
+    ['buildPrintModel', 'printModelToText', 'upcomingRecurringOn', 'printPlainText', 'printCountLabel'],
+    { state: { ...appState, vacations: [], autoCarryForward: false, ...stateExtra }, stripHtmlTags: stripTags, todayKey: () => TODAY },
+  );
+  const model = (options, env = {}) => load().buildPrintModel(options, { today: TODAY, data: { days: days() }, templates: [standup, report], autoCarry: false, ...env });
+  const lineTexts = (section) => section.lines.map(l => l.text);
+
+  it('upcoming recurring: future days only, not twice, not on a day off when asked, not already on the desk', () => {
+    const { upcomingRecurringOn } = load();
+    const ids = (key, day, templates = [standup, report]) => upcomingRecurringOn(key, day, templates, TODAY).map(t => t.id);
+    assert.deepEqual(ids('2026-12-01'), []);
+    assert.deepEqual(ids(TODAY), [], 'already added today, and the weekly one is not due');
+    assert.deepEqual(ids('2026-12-03'), ['tpl-standup', 'tpl-report']);
+    assert.deepEqual(ids('2026-12-05'), [], 'Saturday');
+    assert.deepEqual(ids('2026-12-03', { items: [task('x', 'Standup notes', { recurringTemplateId: 'tpl-standup' })] }), ['tpl-report']);
+    assert.deepEqual(ids('2026-12-25', null, [standup, { ...standup, id: 'tpl-dup' }]), ['tpl-standup'], 'same content counts once');
+    assert.deepEqual(ids('2026-12-25', null, [{ ...standup, skipHolidays: true }]), [], 'Christmas is a day off');
+  });
+
+  it('a future day lists planned then recurring, then still open from earlier, then waiting', () => {
+    const m = model({ period: 'day', anchorKey: '2026-12-03' });
+    assert.equal(m.title, 'Thursday, December 3');
+    assert.equal(m.shortTitle, 'Thursday, Dec 3');
+    assert.deepEqual(m.sections.map(s => s.heading), ['To do', 'Still open (not carried automatically)', 'Waiting on someone']);
+    assert.deepEqual(lineTexts(m.sections[0]), ['Prep demo', 'Standup notes', 'Weekly report']);
+    assert.deepEqual(m.sections[0].lines.map(l => l.recurring), [false, true, true]);
+    assert.deepEqual(lineTexts(m.sections[1]), ['Old open task', 'Draft Q1 plan', 'Book room'], 'Active before New, oldest day first');
+    assert.deepEqual(m.sections[1].lines.map(l => l.meta), ['from Nov 30', 'from Dec 2', 'from Dec 2']);
+    assert.deepEqual(m.sections[1].lines[1].comments, ['Ask finance']);
+    assert.equal(m.sections[2].lines[0].meta, 'waiting on Sam, since Nov 30');
+    assert.equal(m.blankLines, true);
+    assert.equal(model({ period: 'day', anchorKey: '2026-12-03' }, { autoCarry: true }).sections[1].heading, 'Still open from earlier');
+  });
+
+  it('carried tasks keep their first day, and today has no still-open section', () => {
+    const d = days();
+    d[TODAY].items.push(task('carried', 'Carried task', { carriedFrom: '2026-12-01', carryStart: '2026-11-25' }));
+    const m = load().buildPrintModel({ period: 'day', anchorKey: TODAY }, { today: TODAY, data: { days: d }, templates: [standup, report] });
+    assert.deepEqual(m.sections.map(s => s.heading), ['To do', 'Waiting on someone', 'Done today', 'Shelved', 'Notes']);
+    assert.equal(m.sections[0].lines.find(l => l.text === 'Carried task').meta, 'carried from Nov 25');
+    assert.equal(m.taskCount, 6);
+    assert.equal(m.noteCount, 1);
+    assert.equal(m.hasRecurring, false);
+  });
+
+  it('a past day is a record: open tasks are marked still open, no recurring, no write-in lines', () => {
+    const m = model({ period: 'day', anchorKey: '2026-11-30' });
+    assert.deepEqual(m.sections.map(s => s.heading), ['To do', 'Done']);
+    assert.equal(m.sections[0].lines[0].meta, 'still open');
+    assert.equal(m.blankLines, false);
+    const empty = model({ period: 'day', anchorKey: '2026-12-01' });
+    assert.equal(empty.taskCount + empty.noteCount, 0);
+    assert.equal(load().printCountLabel(empty), '');
+    assert.equal(empty.sections[0].emptyText, 'Nothing planned');
+  });
+
+  it('the two options drop done, shelved, notes, and comments', () => {
+    const m = model({ period: 'day', anchorKey: TODAY, includeCompleted: false, includeNotes: false });
+    assert.deepEqual(m.sections.map(s => s.heading), ['To do', 'Waiting on someone']);
+    assert.ok(m.sections.flatMap(s => s.lines).every(l => l.comments.length === 0));
+    assert.equal(load().printCountLabel(m), '3 tasks');
+  });
+
+  it('a week is a record of each day, with a Coming up divider and empty weekdays noted once', () => {
+    const m = model({ period: 'week', anchorKey: '2026-12-03' });
+    assert.equal(m.title, 'Week of Nov 30 – Dec 6');
+    assert.equal(m.summary, '2 completed · 3 still open · 1 waiting · 1 shelved · 4 coming up');
+    assert.deepEqual(m.sections.map(s => s.heading), ['Mon, Nov 30', 'Wed, Dec 2 (today)', 'Thu, Dec 3', 'Fri, Dec 4']);
+    assert.equal(m.sections[2].divider, 'Coming up');
+    assert.equal(m.sections[2].sub, '1 planned · 2 recurring');
+    assert.equal(m.sections[3].sub, '1 recurring');
+    assert.deepEqual(m.sections[0].lines.map(l => [l.kind, l.meta]), [['done', ''], ['todo', 'still open']]);
+    assert.equal(m.footNote, '');
+    const later = model({ period: 'week', anchorKey: '2026-12-09' }, { templates: [] });
+    assert.equal(later.footNote, 'Nothing planned yet: Mon, Dec 7 · Tue, Dec 8 · Wed, Dec 9 · Thu, Dec 10 · Fri, Dec 11');
+    assert.equal(model({ period: 'week', anchorKey: '2027-01-06' }).title, 'Week of Jan 4 – 10, 2027');
+  });
+
+  it('a month groups by week and folds a repeating task into one line per week', () => {
+    const m = model({ period: 'month', anchorKey: '2026-12-15' });
+    assert.equal(m.title, 'December 2026');
+    assert.deepEqual(m.sections.map(s => s.heading), ['Week of Nov 30', 'Week of Dec 7', 'Week of Dec 14', 'Week of Dec 21', 'Week of Dec 28']);
+    const standupLines = m.sections[1].lines.filter(l => l.text === 'Standup notes');
+    assert.equal(standupLines.length, 1);
+    assert.equal(standupLines[0].prefix, 'Mon 7, Tue 8, Wed 9, Thu 10, Fri 11');
+    assert.equal(m.sections[1].sub, '6 coming up');
+    assert.ok(!m.sections[0].lines.some(l => l.text === 'Old open task'), 'Nov 30 is outside December');
+  });
+
+  it('plain text uses boxes, ↻, and the legend only when something repeats', () => {
+    const { printModelToText, printPlainText } = load();
+    const future = printModelToText(model({ period: 'day', anchorKey: '2026-12-03' }));
+    assert.match(future, /^Thursday, December 3 — Work\n\nTo do \(3\)\n☐ Prep demo\n☐ Standup notes ↻\n☐ Weekly report ↻\n/);
+    assert.match(future, /☐ Draft Q1 plan #ace \(from Dec 2\)\n {4}– Ask finance\n/);
+    assert.ok(future.endsWith("\n\n↻ repeats; it's added to the desk that day"));
+    const today = printModelToText(model({ period: 'day', anchorKey: TODAY }));
+    assert.match(today, /Done today \(1\)\n☑ Standup notes/);
+    assert.match(today, /Shelved \(1\)\n– Someday/);
+    assert.match(today, /Notes \(1\)\n• Parking closed/);
+    assert.ok(!today.includes('↻'));
+    assert.match(printModelToText(model({ period: 'week', anchorKey: TODAY })), /\n— Coming up —\n\nThu, Dec 3 — 1 planned · 2 recurring\n/);
+    assert.equal(printPlainText('<div>One</div><div>two</div><br>three<p>four</p>'), 'One two three four');
+  });
+
+  it('wiring: both menus open Print, the dialog has every control, print media shows only the printout', () => {
+    assert.match(html, /<button id="account-menu-print" class="account-menu-item" type="button" role="menuitem">/);
+    assert.match(html, /<button id="mobile-menu-print" class="mobile-menu-link" type="button">Print…/);
+    for (const id of ['print-prev', 'print-next', 'print-include-completed', 'print-include-notes', 'print-copy', 'print-cancel', 'print-go']) {
+      assert.match(html, new RegExp(`id="${id}"`), id);
+    }
+    assert.equal((html.match(/class="print-period-btn" type="button" role="radio"/g) || []).length, 3);
+    assert.match(html, /body\.printing > :not\(#print-root\) \{ display: none !important; \}/);
+    assert.match(html, /\.print-root \{ display: none; \}/);
+    assert.match(fnSource('printTasks'), /window\.addEventListener\('afterprint', cleanup\);\s*window\.print\(\);/);
+    assert.match(fnSource('renderCalendar'), /upcomingRecurringOn\(dateKey, day, recurringTemplates, today\)\.length/);
+    assert.match(fnSource('renderDesk'), /state\.selectedDate > today && state\.listContext !== 'projects'/);
+  });
+});
+
