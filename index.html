@@ -4539,6 +4539,82 @@
     .modal-btn.danger:hover { background: var(--danger-surface-hover); }
     .modal-btn.ghost { color: var(--text-muted); }
     .modal-btn.ghost:hover { background: var(--bg); }
+    .modal-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .modal-btn.primary:disabled:hover { background: var(--accent); }
+
+    .print-modal .modal-box { max-width: 380px; }
+    .print-period {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 3px; margin-bottom: 12px;
+      border: 1px solid var(--border); border-radius: 8px; background: var(--bg);
+    }
+    .print-period-btn {
+      padding: 6px 0; border: none; border-radius: 6px; background: transparent;
+      font: inherit; font-size: 0.85rem; color: var(--text-muted); cursor: pointer;
+    }
+    .print-period-btn:hover { color: var(--text); }
+    .print-period-btn[aria-checked="true"] { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / 0.14); }
+    .print-range { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+    .print-range-label { flex: 1; text-align: center; font-size: 0.9rem; font-weight: 500; color: var(--text); }
+    .print-nav {
+      width: 30px; height: 30px; flex-shrink: 0; border: 1px solid var(--border); border-radius: 6px;
+      background: transparent; color: var(--text); font-size: 1rem; cursor: pointer;
+    }
+    .print-nav:hover { background: var(--bg); color: var(--accent); }
+    .print-check { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 0.86rem; color: var(--text); cursor: pointer; }
+    .print-check input { accent-color: var(--accent); }
+    .print-count { margin: 10px 0 14px; font-size: 0.8rem; color: var(--text-muted); }
+    .print-actions { display: flex; align-items: center; gap: 8px; }
+    .print-actions .print-copy { margin-right: auto; padding-left: 4px; }
+
+    .upcoming-recurring { margin: 0 0 10px; padding: 8px 10px; border: 1px dashed var(--border); border-radius: 8px; }
+    .upcoming-recurring.standalone { max-width: 440px; margin: 0 auto 16px; }
+    .upcoming-head {
+      display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px;
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted);
+    }
+    .upcoming-when { font-weight: 400; text-transform: none; letter-spacing: 0; }
+    .upcoming-row {
+      display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 4px 4px; border: none; border-radius: 4px;
+      background: none; font: inherit; font-size: 0.85rem; text-align: left; color: var(--text-muted); cursor: pointer;
+    }
+    .upcoming-row:hover { color: var(--text); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+    .upcoming-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .upcoming-rule { font-size: 0.72rem; white-space: nowrap; }
+
+    .print-root { display: none; }
+    @media print {
+      @page { margin: 14mm 12mm; }
+      html:has(body.printing), body.printing { height: auto !important; min-height: 0 !important; overflow: visible !important; background: #fff !important; }
+      body.printing { display: block !important; color: #111 !important; }
+      body.printing::before, body.printing::after { display: none !important; }
+      body.printing > :not(#print-root) { display: none !important; }
+      body.printing #print-root { display: block; }
+    }
+    .print-root { font: 11pt/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; color: #111; background: #fff; }
+    .print-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 6px; margin-bottom: 10px; border-bottom: 1.5px solid #111; }
+    .print-title { margin: 0; font-size: 17pt; font-weight: 700; }
+    .print-sub { margin: 0; font-size: 9pt; color: #555; white-space: nowrap; }
+    .print-summary { margin: 0 0 10px; font-size: 10pt; color: #333; }
+    .print-divider { margin: 14px 0 4px; font-size: 8.5pt; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #777; border-top: 1px dashed #aaa; padding-top: 6px; }
+    .print-section { margin: 0 0 12px; }
+    .print-heading { margin: 0 0 4px; font-size: 10pt; font-weight: 700; break-after: avoid; }
+    .print-day .print-heading { font-size: 8.5pt; letter-spacing: 0.08em; text-transform: uppercase; color: #444; }
+    .print-heading-sub { font-weight: 400; color: #666; letter-spacing: 0; text-transform: none; }
+    .print-section.future .print-text { color: #333; }
+    .print-lines, .print-comments { list-style: none; margin: 0; padding: 0; }
+    .print-line { display: grid; grid-template-columns: 18px 1fr; column-gap: 4px; padding: 2px 0; break-inside: avoid; }
+    .print-day .print-line { padding: 4px 0; border-bottom: 1px solid #e3e3e3; }
+    .print-mark { font-size: 11pt; line-height: 1.25; }
+    .print-line.done .print-mark { color: #555; }
+    .print-line.shelved .print-text { color: #666; }
+    .print-tag, .print-meta, .print-prefix { color: #666; font-size: 9.5pt; }
+    .print-prefix { font-variant-numeric: tabular-nums; }
+    .print-comments { grid-column: 2; font-size: 9.5pt; color: #444; }
+    .print-comments li::before { content: '– '; }
+    .print-empty { margin: 0; font-size: 10pt; color: #777; font-style: italic; }
+    .print-blank { margin-top: 6px; }
+    .print-write-in { border-bottom: 1px solid #bbb; min-height: 1.2em; }
+    .print-foot { margin: 12px 0 0; font-size: 8.5pt; color: #666; }
 
     .app-dialog { z-index: 5000; }
     .app-dialog .modal-box { max-width: 360px; }
@@ -8712,6 +8788,7 @@
           <div class="account-menu-app">
             <button id="account-menu-options" class="account-menu-item" type="button" role="menuitem"><span class="account-menu-ic" aria-hidden="true">⚙</span>Options</button>
             <button id="account-menu-help" class="account-menu-item" type="button" role="menuitem" aria-keyshortcuts="?" title="Press ? anywhere to open Help at the shortcuts"><span class="account-menu-ic" aria-hidden="true">?</span>Help &amp; shortcuts<kbd class="account-menu-key" aria-hidden="true">?</kbd></button>
+            <button id="account-menu-print" class="account-menu-item" type="button" role="menuitem"><span class="account-menu-ic" aria-hidden="true">⎙</span>Print…</button>
             <button id="account-menu-whatsnew" class="account-menu-item" type="button" role="menuitem"><span class="account-menu-ic" aria-hidden="true">✦</span>What's new<span id="account-menu-new-dot" class="version-new-dot hidden"></span></button>
           </div>
         <div class="sidebar-backup">
@@ -8763,6 +8840,7 @@
       <div id="mobile-menu-moved" class="mobile-menu-moved"></div>
       <div class="mobile-menu-links">
         <button id="mobile-menu-options" class="mobile-menu-link" type="button">Options <span class="mobile-menu-link-sub">Themes, appearance, behavior</span></button>
+        <button id="mobile-menu-print" class="mobile-menu-link" type="button">Print… <span class="mobile-menu-link-sub">Day, week, or month</span></button>
         <button id="mobile-menu-whatsnew" class="mobile-menu-link" type="button">What's new <span id="mobile-menu-version" class="mobile-menu-link-sub"></span><span id="mobile-menu-new-dot" class="version-new-dot hidden"></span></button>
       </div>
     </div>
@@ -9348,6 +9426,7 @@
             <li>Schedules: <strong>Daily</strong>, <strong>Weekdays</strong>, <strong>Weekly</strong>, <strong>Custom</strong> days, <strong>Every 2 weeks</strong> (from a start date), <strong>Monthly</strong>, and <strong>Quarterly</strong></li>
             <li><strong>Monthly and Quarterly</strong> — <em>Day of month</em> picks dates (1st and 15th, or <em>Last</em>; 29th–31st use the last day in shorter months). <em>Day of week</em> picks a weekday (3rd Thursday, or 1st and 3rd Tuesday). Quarterly also asks which months</li>
             <li><strong>When they appear</strong> — a due task is added to today when the app opens, syncs, or you switch desks, once per day, so deleting or completing it won't bring it back. Days the app wasn't opened aren't filled in afterward</li>
+            <li><strong>Coming up</strong> — a future day lists the recurring tasks it will get in a dashed box at the top of New, and the calendar's hover counts them. They're still added on the day</li>
             <li>Recurring tasks show a <strong><svg class="icon-repeat" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></strong> badge. Tags on a template carry to every task, and <em>Skip holidays</em> skips federal and custom holidays and your vacation days</li>
             <li><strong>Edit, tag, or delete</strong> — use a row's <strong>⋮</strong> menu in the Recurring panel, or <em>Edit recurring</em> in a recurring task's ⋮ menu. The panel flags templates with the same text</li>
           </ul>
@@ -9412,7 +9491,8 @@
           <ul>
             <li><strong>Signed in</strong>, changes sync a few seconds after you edit, and devices merge rather than overwrite; if two devices change the same task, the latest change wins. Deleting removes an item everywhere, and Undo restores it. Settings sync too</li>
             <li><strong>Continue offline</strong> keeps data in this browser only, so clearing site data erases it. Use <strong>Sign in to sync</strong> in the account menu when you're ready</li>
-            <li><strong>Account menu</strong> — the button at the bottom of the sidebar shows sync status (☁️ / 🔄 / ✓ / !) and holds Options, Help, What's new, Export, Import, Repair duplicates, Sign in / Sign out, and the version</li>
+            <li><strong>Account menu</strong> — the button at the bottom of the sidebar shows sync status (☁️ / 🔄 / ✓ / !) and holds Options, Help, Print, What's new, Export, Import, Repair duplicates, Sign in / Sign out, and the version</li>
+            <li><strong>Print…</strong> prints a Day (a checklist), Week, or Month of the desk you're on; ↻ marks recurring tasks still to come. <strong>Copy as text</strong> copies the same list for an email or message</li>
             <li><strong>Export and Import</strong> — <em>Desk</em> covers the tab you're on; <em>All Desks</em> bundles Work, Personal, and Projects. Importing asks whether to <strong>Merge</strong> with your data or <strong>Replace</strong> it</li>
             <li><strong>Repair duplicates</strong> cleans up copies that sync may have left behind</li>
             <li><strong>Browser storage</strong> holds about 5 MB; at 80% full a banner suggests Export All. While you type, incoming changes wait until you click away</li>
@@ -9424,7 +9504,7 @@
           <summary>Phone &amp; install</summary>
           <ul>
             <li><strong>Install</strong> — use your browser's install option, or on iPhone <strong>Share → Add to Home Screen</strong>. Installed, it opens in its own window and works offline</li>
-            <li><strong>Phone menu</strong> — the top bar keeps your tabs (Desk and Insights, with Work, Personal, and Projects underneath), search, and Help; the <strong>menu button</strong> holds your account, backup, Options, and What's new. The dot beside it shows sync status</li>
+            <li><strong>Phone menu</strong> — the top bar keeps your tabs (Desk and Insights, with Work, Personal, and Projects underneath), search, and Help; the <strong>menu button</strong> holds your account, backup, Options, Print, and What's new. Its dot shows sync status</li>
             <li>The add bar stays at the bottom, above the keyboard while you type, and grows to about 4 lines before scrolling. The week strip picks the day, and a task's left edge is wider for tapping (narrower on landscape tablets)</li>
             <li><strong>Full screen</strong> — Options → Behavior → General hides the status bar and app tray on that device; swipe an edge to peek. If a tablet drops out, your next tap brings it back. Tablet Esc closes what's open, never the app</li>
           </ul>
@@ -9479,6 +9559,30 @@
       <div id="send-modal-options" class="send-modal-options"></div>
       <div class="modal-actions">
         <button id="send-modal-cancel" class="modal-btn ghost" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="print-modal" class="modal hidden print-modal" role="dialog" aria-modal="true" aria-labelledby="print-modal-title">
+    <div class="modal-box">
+      <p id="print-modal-title" class="modal-title">Print tasks</p>
+      <div class="print-period" role="radiogroup" aria-label="What to print">
+        <button class="print-period-btn" type="button" role="radio" data-period="day" aria-checked="true">Day</button>
+        <button class="print-period-btn" type="button" role="radio" data-period="week" aria-checked="false">Week</button>
+        <button class="print-period-btn" type="button" role="radio" data-period="month" aria-checked="false">Month</button>
+      </div>
+      <div class="print-range">
+        <button id="print-prev" class="print-nav" type="button" aria-label="Previous">‹</button>
+        <span id="print-range-label" class="print-range-label" aria-live="polite"></span>
+        <button id="print-next" class="print-nav" type="button" aria-label="Next">›</button>
+      </div>
+      <label class="print-check"><input id="print-include-completed" type="checkbox" checked /> Include completed and shelved tasks</label>
+      <label class="print-check"><input id="print-include-notes" type="checkbox" checked /> Include notes and comments</label>
+      <p id="print-count" class="print-count"></p>
+      <div class="print-actions">
+        <button id="print-copy" class="modal-btn ghost print-copy" type="button" title="Copy as plain text to paste into an email or message">Copy as text</button>
+        <button id="print-cancel" class="modal-btn ghost" type="button">Cancel</button>
+        <button id="print-go" class="modal-btn primary" type="button">Print</button>
       </div>
     </div>
   </div>
@@ -9622,12 +9726,24 @@
     ];
     const LAST_SEEN_VERSION_KEY = 'work-desk-last-seen-version';
 
-    const APP_VERSION = '1.27.1';
+    const APP_VERSION = '1.28.0';
     const CHANGELOG = [
+      {
+        version: '1.28.0',
+        date: 'Dec 1, 2026',
+        tag: 'latest',
+        sections: [
+          { label: 'Added', items: [
+            'Print your tasks: choose Print… in the account menu (or the phone menu), pick Day, Week, or Month, and use the arrows to step back or ahead. A day prints as a checklist with room to write in; a week or month prints as a record of each day, with what\'s coming up after today',
+            'A printed future day includes the recurring tasks due that day (marked ↻), tasks still open from earlier, and what you\'re waiting on, so the page matches what the day will hold',
+            'Copy as text in the Print dialog puts the same list on the clipboard as plain text, ready to paste into an email or message',
+            'Future days show the recurring tasks they\'ll get in a "Coming up" box at the top of New, and the calendar\'s hover counts them, for example "2 recurring". They still become real tasks on the day',
+          ] },
+        ],
+      },
       {
         version: '1.27.1',
         date: 'Dec 1, 2026',
-        tag: 'latest',
         sections: [
           { label: 'Improved', items: [
             'Awaiting reply follows your theme: its section label, the edge and "Waiting on" line on waiting cards, and the Insights card use a quieter shade of the Active color, the way Shelved is a quieter Completed. Each theme\'s shade is adjusted to stay readable and different from Active; the calendar tick keeps its own color so it stands out from the other calendar marks',
@@ -18706,6 +18822,24 @@
       return due;
     }
 
+    // What a day will get from Recurring when it comes. Projected only; the real task is added on the day
+    function upcomingRecurringOn(dateKey, day, templates = loadRecurringTemplates(), today = todayKey()) {
+      if (!dateKey || dateKey < today) return [];
+      const list = [];
+      const keys = new Set();
+      for (const t of templates || []) {
+        if (dateKey === today && t.lastInjectedDate === today) continue;
+        if (!recurringDueOn(t, dateKey)) continue;
+        if (t.skipHolidays && isDayOff(dateKey)) continue;
+        if (dayHasRecurringInstance(day, t)) continue;
+        const key = recurringContentKey(t.content);
+        if (key && keys.has(key)) continue;
+        if (key) keys.add(key);
+        list.push(t);
+      }
+      return list;
+    }
+
     function markTemplateInjectedForDate(templateId, dateKey, context = state.listContext) {
       if (!templateId || !dateKey) return;
       const templates = loadRecurringTemplates(context);
@@ -19997,6 +20131,7 @@
       const year = view.year;
       const month = view.month;
       const today = todayKey();
+      const recurringTemplates = state.listContext === 'projects' ? [] : loadRecurringTemplates();
 
       const header = document.createElement('div');
       header.className = 'cal-header';
@@ -20141,7 +20276,8 @@
           vac && (vac.label || 'Vacation'),
           openCount > 0 && dateKey < today && `${openCount} left open`,
           awaitingCount > 0 && `${awaitingCount} awaiting reply`,
-        ].filter(Boolean);
+          dateKey > today && upcomingRecurringOn(dateKey, day, recurringTemplates, today).length,
+        ].filter(Boolean).map(n => typeof n === 'number' ? `${n} recurring` : n);
         btn.title = monthLabel + (notes.length ? ` — ${notes.join(' · ')}` : '');
         btn.setAttribute('aria-label', monthLabel + (notes.length ? `, ${notes.join(', ')}` : '') + (dateKey === state.selectedDate ? ' (selected)' : ''));
 
@@ -21999,6 +22135,296 @@
       }
 
       return { startKey, endKey, label };
+    }
+
+    // ── Print & copy ─────────────────────────────────────────────────────────
+    const PRINT_PERIODS = ['day', 'week', 'month'];
+    const PRINT_MARKS = { todo: '☐', waiting: '☐', done: '☑', shelved: '–', note: '•' };
+    const PRINT_RECURRING_NOTE = "↻ repeats; it's added to the desk that day";
+
+    // Projects has no days of its own; it rides on the Work desk
+    function printDeskContext() {
+      return state.listContext === 'projects' ? 'work' : state.listContext;
+    }
+
+    function printPlainText(html) {
+      return stripHtmlTags(String(html || '').replace(/<br\s*\/?>|<\/?(div|p|li|ul|ol|h\d)\b[^>]*>/gi, ' $&')).replace(/\s+/g, ' ').trim();
+    }
+
+    function printShortDate(key) {
+      return dateFromKey(key).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    function printLine(item, kind, meta, includeNotes) {
+      return {
+        kind,
+        text: printPlainText(item.content) || 'Untitled',
+        tags: normalizeTagList(item.tags),
+        meta: meta || '',
+        recurring: false,
+        comments: includeNotes ? (item.comments || []).map(c => printPlainText(c.content)).filter(Boolean) : [],
+      };
+    }
+
+    function printWaitingMeta(item, dayKey) {
+      const since = `since ${printShortDate(item.awaitingSince || dayKey)}`;
+      return item.awaitingFrom ? `waiting on ${item.awaitingFrom}, ${since}` : since;
+    }
+
+    function printDayLines(dateKey, day, ctx) {
+      const { today, templates, includeCompleted, includeNotes } = ctx;
+      const items = day?.items || [];
+      const buckets = getTaskBuckets(items.filter(i => i.type === 'task'));
+      const openMeta = (item) => dateKey < today ? 'still open'
+        : item.carriedFrom ? `carried from ${printShortDate(item.carryStart || item.carriedFrom)}` : '';
+      return {
+        planned: [...buckets.active, ...buckets.new].map(i => printLine(i, 'todo', openMeta(i), includeNotes)),
+        recurring: upcomingRecurringOn(dateKey, day, templates, today).map(t => ({
+          kind: 'todo', text: printPlainText(t.content) || 'Untitled', tags: normalizeTagList(t.tags),
+          meta: '', recurring: true, templateId: t.id, comments: [],
+        })),
+        waiting: buckets.awaiting.map(i => printLine(i, 'waiting', printWaitingMeta(i, dateKey), includeNotes)),
+        done: includeCompleted ? buckets.completed.map(i => printLine(i, 'done', '', includeNotes)) : [],
+        shelved: includeCompleted ? buckets.shelved.map(i => printLine(i, 'shelved', '', includeNotes)) : [],
+        notes: includeNotes ? items.filter(i => i.type === 'note').map(i => printLine(i, 'note', '', true)) : [],
+        doneCount: buckets.completed.length,
+        shelvedCount: buckets.shelved.length,
+      };
+    }
+
+    function buildPrintDay(model, days, ctx, autoCarry) {
+      const { today, includeNotes } = ctx;
+      const key = model.anchorKey;
+      const sameYear = key.slice(0, 4) === today.slice(0, 4);
+      const d = dateFromKey(key);
+      model.title = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', ...(sameYear ? {} : { year: 'numeric' }) });
+      model.shortTitle = d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', ...(sameYear ? {} : { year: 'numeric' }) });
+      model.blankLines = key >= today;
+      const lines = printDayLines(key, days[key], ctx);
+      model.sections.push({ heading: 'To do', lines: [...lines.planned, ...lines.recurring], emptyText: 'Nothing planned' });
+
+      const earlier = Object.keys(days).filter(k => k <= today && k < key).sort();
+      if (key > today) {
+        const still = [];
+        for (const dayKey of earlier) {
+          const buckets = getTaskBuckets((days[dayKey]?.items || []).filter(i => i.type === 'task'));
+          for (const item of [...buckets.active, ...buckets.new]) {
+            still.push(printLine(item, 'todo', `from ${printShortDate(item.carryStart || dayKey)}`, includeNotes));
+          }
+        }
+        if (still.length) model.sections.push({ heading: autoCarry ? 'Still open from earlier' : 'Still open (not carried automatically)', lines: still });
+      }
+
+      let waiting = lines.waiting;
+      if (key >= today) {
+        const found = [];
+        const seen = new Set();
+        for (const dayKey of [...earlier, key]) {
+          for (const item of days[dayKey]?.items || []) {
+            if (!isAwaitingTask(item) || seen.has(item.id)) continue;
+            seen.add(item.id);
+            found.push({ item, dayKey, since: item.awaitingSince || dayKey });
+          }
+        }
+        found.sort((a, b) => a.since.localeCompare(b.since));
+        waiting = found.map(f => printLine(f.item, 'waiting', printWaitingMeta(f.item, f.dayKey), includeNotes));
+      }
+      if (waiting.length) model.sections.push({ heading: 'Waiting on someone', lines: waiting });
+      if (lines.done.length) model.sections.push({ heading: key === today ? 'Done today' : 'Done', lines: lines.done });
+      if (lines.shelved.length) model.sections.push({ heading: 'Shelved', lines: lines.shelved });
+      if (lines.notes.length) model.sections.push({ heading: 'Notes', lines: lines.notes });
+    }
+
+    function buildPrintRange(model, days, ctx) {
+      const { today } = ctx;
+      const range = getPeriodRange(model.period, model.anchorKey);
+      const year = range.startKey.slice(0, 4);
+      const yearSuffix = model.period === 'week' && year !== today.slice(0, 4) ? `, ${year}` : '';
+      model.title = model.period === 'week' ? `Week of ${range.label}${yearSuffix}` : range.label;
+      model.shortTitle = model.title;
+      const totals = { completed: 0, open: 0, waiting: 0, shelved: 0, comingUp: 0 };
+      const daySections = [];
+      const emptyFuture = [];
+      eachDateInRange(range.startKey, range.endKey, (key) => {
+        const l = printDayLines(key, days[key], ctx);
+        const future = key > today;
+        totals.completed += l.doneCount;
+        totals.shelved += l.shelvedCount;
+        totals.waiting += l.waiting.length;
+        if (future) totals.comingUp += l.planned.length + l.recurring.length;
+        else totals.open += l.planned.length;
+        const lines = [...l.done, ...l.planned, ...l.recurring, ...l.waiting, ...l.shelved, ...l.notes];
+        const d = dateFromKey(key);
+        if (!lines.length) {
+          if (future && d.getDay() !== 0 && d.getDay() !== 6) emptyFuture.push(key);
+          return;
+        }
+        const sub = future
+          ? [l.planned.length && `${l.planned.length} planned`, l.recurring.length && `${l.recurring.length} recurring`]
+          : [l.doneCount && `${l.doneCount} done`, l.planned.length && `${l.planned.length} open`, l.waiting.length && `${l.waiting.length} waiting`];
+        daySections.push({
+          key, future, lines,
+          heading: d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + (key === today ? ' (today)' : ''),
+          sub: sub.filter(Boolean).join(' · '),
+        });
+      });
+
+      if (model.period === 'week') {
+        const firstFuture = daySections.find(s => s.future);
+        if (firstFuture && daySections[0] !== firstFuture) firstFuture.divider = 'Coming up';
+        model.sections = daySections;
+        if (emptyFuture.length) {
+          const names = emptyFuture.map(k => dateFromKey(k).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }));
+          model.footNote = `Nothing planned yet: ${names.join(' · ')}`;
+        }
+      } else {
+        const groups = new Map();
+        for (const s of daySections) {
+          const weekStart = getPeriodRange('week', s.key).startKey;
+          if (!groups.has(weekStart)) groups.set(weekStart, { heading: `Week of ${printShortDate(weekStart)}`, lines: [], byTemplate: new Map(), done: 0, open: 0, comingUp: 0 });
+          const g = groups.get(weekStart);
+          const d = dateFromKey(s.key);
+          const dayLabel = `${d.toLocaleDateString('en-US', { weekday: 'short' })} ${d.getDate()}`;
+          for (const line of s.lines) {
+            if (line.kind === 'done') g.done++;
+            if (line.kind === 'todo') s.future ? g.comingUp++ : g.open++;
+            if (line.recurring && g.byTemplate.has(line.templateId)) {
+              g.byTemplate.get(line.templateId).prefix += `, ${dayLabel}`;
+              continue;
+            }
+            const copy = { ...line, prefix: dayLabel };
+            if (line.recurring) g.byTemplate.set(line.templateId, copy);
+            g.lines.push(copy);
+          }
+        }
+        model.sections = [...groups.values()].map(g => ({
+          heading: g.heading,
+          lines: g.lines,
+          sub: [g.done && `${g.done} done`, g.open && `${g.open} open`, g.comingUp && `${g.comingUp} coming up`].filter(Boolean).join(' · '),
+        }));
+      }
+
+      model.summary = [
+        totals.completed && `${totals.completed} completed`,
+        totals.open && `${totals.open} still open`,
+        totals.waiting && `${totals.waiting} waiting`,
+        totals.shelved && `${totals.shelved} shelved`,
+        totals.comingUp && `${totals.comingUp} coming up`,
+      ].filter(Boolean).join(' · ');
+    }
+
+    function buildPrintModel(options = {}, env = {}) {
+      const today = env.today || todayKey();
+      const model = {
+        period: PRINT_PERIODS.includes(options.period) ? options.period : 'day',
+        anchorKey: options.anchorKey || today,
+        deskLabel: env.deskLabel || getContextLabel(printDeskContext()),
+        title: '', shortTitle: '', summary: '', footNote: '', sections: [], blankLines: false,
+      };
+      const ctx = {
+        today,
+        templates: env.templates || loadRecurringTemplates(printDeskContext()),
+        includeCompleted: options.includeCompleted !== false,
+        includeNotes: options.includeNotes !== false,
+      };
+      const days = (env.data || state.data)?.days || {};
+      if (model.period === 'day') buildPrintDay(model, days, ctx, env.autoCarry ?? state.autoCarryForward);
+      else buildPrintRange(model, days, ctx);
+      const all = model.sections.flatMap(s => s.lines);
+      model.taskCount = all.filter(l => l.kind !== 'note').length;
+      model.noteCount = all.length - model.taskCount;
+      model.hasRecurring = all.some(l => l.recurring);
+      return model;
+    }
+
+    function printCountLabel(model) {
+      const parts = [];
+      if (model.taskCount) parts.push(`${model.taskCount} task${model.taskCount === 1 ? '' : 's'}`);
+      if (model.noteCount) parts.push(`${model.noteCount} note${model.noteCount === 1 ? '' : 's'}`);
+      return parts.join(' · ');
+    }
+
+    function printLineText(l) {
+      const tags = l.tags.map(t => ` #${t}`).join('');
+      return `${PRINT_MARKS[l.kind]} ${l.prefix ? `${l.prefix} · ` : ''}${l.text}${tags}${l.recurring ? ' ↻' : ''}${l.meta ? ` (${l.meta})` : ''}`;
+    }
+
+    function printModelToText(model) {
+      const out = [`${model.title} — ${model.deskLabel}`];
+      if (model.summary) out.push(model.summary);
+      for (const s of model.sections) {
+        out.push('');
+        if (s.divider) out.push(`— ${s.divider} —`, '');
+        const count = !s.sub && model.period === 'day' && s.lines.length ? ` (${s.lines.length})` : '';
+        out.push(`${s.heading}${s.sub ? ` — ${s.sub}` : ''}${count}`);
+        if (!s.lines.length && s.emptyText) out.push(`  ${s.emptyText}`);
+        for (const l of s.lines) {
+          out.push(printLineText(l));
+          for (const c of l.comments) out.push(`    – ${c}`);
+        }
+      }
+      if (model.footNote) out.push('', model.footNote);
+      if (model.hasRecurring) out.push('', PRINT_RECURRING_NOTE);
+      return out.join('\n');
+    }
+
+    function renderPrintDocument(model, now = new Date()) {
+      const el = (tag, cls, text) => {
+        const node = document.createElement(tag);
+        if (cls) node.className = cls;
+        if (text != null) node.textContent = text;
+        return node;
+      };
+      const root = el('div', `print-root print-${model.period}`);
+      root.id = 'print-root';
+      const printed = `${now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}, ${now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
+      const head = el('header', 'print-head');
+      head.append(el('h1', 'print-title', model.title), el('p', 'print-sub', `${model.deskLabel} · printed ${printed}`));
+      root.appendChild(head);
+      if (model.summary) root.appendChild(el('p', 'print-summary', model.summary));
+      for (const s of model.sections) {
+        if (s.divider) root.appendChild(el('p', 'print-divider', s.divider));
+        const sec = el('section', `print-section${s.future ? ' future' : ''}`);
+        const h = el('h2', 'print-heading', s.heading);
+        if (s.sub) h.appendChild(el('span', 'print-heading-sub', ` · ${s.sub}`));
+        else if (model.period === 'day' && s.lines.length) h.appendChild(el('span', 'print-heading-sub', ` (${s.lines.length})`));
+        sec.appendChild(h);
+        if (!s.lines.length && s.emptyText) sec.appendChild(el('p', 'print-empty', s.emptyText));
+        if (s.lines.length) {
+          const ul = el('ul', 'print-lines');
+          for (const l of s.lines) {
+            const li = el('li', `print-line ${l.kind}`);
+            li.appendChild(el('span', 'print-mark', PRINT_MARKS[l.kind]));
+            const body = el('span', 'print-body');
+            if (l.prefix) body.appendChild(el('span', 'print-prefix', `${l.prefix} · `));
+            body.appendChild(el('span', 'print-text', l.text));
+            for (const t of l.tags) body.appendChild(el('span', 'print-tag', ` #${t}`));
+            if (l.recurring) body.appendChild(el('span', 'print-recurring', ' ↻'));
+            if (l.meta) body.appendChild(el('span', 'print-meta', ` · ${l.meta}`));
+            li.appendChild(body);
+            if (l.comments.length) {
+              const cl = el('ul', 'print-comments');
+              l.comments.forEach(c => cl.appendChild(el('li', null, c)));
+              li.appendChild(cl);
+            }
+            ul.appendChild(li);
+          }
+          sec.appendChild(ul);
+        }
+        root.appendChild(sec);
+      }
+      if (model.blankLines) {
+        const blank = el('ul', 'print-lines print-blank');
+        for (let i = 0; i < 4; i++) {
+          const li = el('li', 'print-line todo blank');
+          li.append(el('span', 'print-mark', PRINT_MARKS.todo), el('span', 'print-write-in'));
+          blank.appendChild(li);
+        }
+        root.appendChild(blank);
+      }
+      if (model.footNote) root.appendChild(el('p', 'print-foot', model.footNote));
+      if (model.hasRecurring) root.appendChild(el('p', 'print-foot', PRINT_RECURRING_NOTE));
+      return root;
     }
 
     function shiftInsightsAnchor(delta) {
@@ -25226,6 +25652,34 @@
       setTimeout(() => editor.focus(), 0);
     }
 
+    // Projected recurring tasks on a future day; they become real tasks when the day comes
+    function renderUpcomingRecurring(templates, standalone) {
+      const box = document.createElement('div');
+      box.className = `upcoming-recurring${standalone ? ' standalone' : ''}`;
+      box.setAttribute('role', 'group');
+      box.setAttribute('aria-label', `Coming up from Recurring: ${templates.length}`);
+      const head = document.createElement('p');
+      head.className = 'upcoming-head';
+      head.innerHTML = `<span>↻ Coming up (${templates.length})</span><span class="upcoming-when">added on the day</span>`;
+      box.appendChild(head);
+      for (const t of templates) {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'upcoming-row';
+        row.title = 'Open Recurring tasks';
+        const text = document.createElement('span');
+        text.className = 'upcoming-text';
+        text.textContent = printPlainText(t.content) || 'Untitled';
+        const rule = document.createElement('span');
+        rule.className = 'upcoming-rule';
+        rule.textContent = recurringRuleLabel(t);
+        row.append(text, rule);
+        row.addEventListener('click', openRecurringModal);
+        box.appendChild(row);
+      }
+      return box;
+    }
+
     function renderDesk() {
       const isToday = state.selectedDate === todayKey();
       const day = currentDay();
@@ -25268,17 +25722,24 @@
       const tasks = day.items.filter(i => i.type === 'task');
       const notes = day.items.filter(i => i.type === 'note');
       const buckets = getTaskBuckets(tasks);
+      const upcoming = state.selectedDate > today && state.listContext !== 'projects'
+        ? upcomingRecurringOn(state.selectedDate, day, loadRecurringTemplates(), today)
+        : [];
 
       if (tasks.length === 0 && notes.length === 0) {
+        if (upcoming.length) els.itemLists.appendChild(renderUpcomingRecurring(upcoming, true));
         const empty = document.createElement('div');
         empty.className = 'empty-state';
         empty.innerHTML = '<p class="empty-title">Nothing here yet</p><p class="empty-hint">Add a task or note above to get started.</p>';
         els.itemLists.appendChild(empty);
       } else {
+        if (upcoming.length && tasks.length === 0) els.itemLists.appendChild(renderUpcomingRecurring(upcoming, true));
         if (tasks.length > 0) {
           const board = document.createElement('div');
           board.className = 'sprint-board';
-          board.appendChild(renderBoardColumn('New', buckets.new, 'new'));
+          const newColumn = renderBoardColumn('New', buckets.new, 'new');
+          if (upcoming.length) newColumn.querySelector('.board-column-header').after(renderUpcomingRecurring(upcoming, false));
+          board.appendChild(newColumn);
           board.appendChild(renderActiveColumn(buckets.active, buckets.awaiting));
           board.appendChild(renderDoneColumn(buckets.completed, buckets.shelved));
           els.itemLists.appendChild(board);
@@ -25946,6 +26407,109 @@
 
     document.getElementById('send-modal-cancel').addEventListener('click', closeSendModal);
 
+    // ── Print dialog ─────────────────────────────────────────────────────────
+    const printModal = document.getElementById('print-modal');
+    const printUi = { period: 'day', anchorKey: null, returnFocus: null };
+
+    function printDialogOptions() {
+      return {
+        period: printUi.period,
+        anchorKey: printUi.anchorKey,
+        includeCompleted: document.getElementById('print-include-completed').checked,
+        includeNotes: document.getElementById('print-include-notes').checked,
+      };
+    }
+
+    function renderPrintDialog() {
+      const model = buildPrintModel(printDialogOptions());
+      printModal.querySelectorAll('.print-period-btn').forEach(btn => {
+        const on = btn.dataset.period === printUi.period;
+        btn.setAttribute('aria-checked', on ? 'true' : 'false');
+        btn.tabIndex = on ? 0 : -1;
+      });
+      const isToday = model.period === 'day' && model.anchorKey === todayKey();
+      document.getElementById('print-range-label').textContent = isToday ? `${model.shortTitle} (today)` : model.shortTitle;
+      const count = printCountLabel(model);
+      document.getElementById('print-count').textContent = count || `Nothing to print for this ${model.period}`;
+      document.getElementById('print-go').disabled = !count;
+      document.getElementById('print-copy').disabled = !count;
+      return model;
+    }
+
+    function shiftPrintRange(delta) {
+      const d = dateFromKey(printUi.anchorKey);
+      if (printUi.period === 'day') d.setDate(d.getDate() + delta);
+      else if (printUi.period === 'week') d.setDate(d.getDate() + delta * 7);
+      else { d.setDate(1); d.setMonth(d.getMonth() + delta); }
+      printUi.anchorKey = formatDateKey(d);
+      renderPrintDialog();
+    }
+
+    function openPrintModal() {
+      printUi.anchorKey = state.selectedDate || todayKey();
+      printUi.returnFocus = document.activeElement;
+      renderPrintDialog();
+      printModal.classList.remove('hidden');
+      printModal.querySelector('.print-period-btn[aria-checked="true"]')?.focus({ preventScroll: true });
+    }
+
+    function closePrintModal() {
+      if (printModal.classList.contains('hidden')) return;
+      printModal.classList.add('hidden');
+      const back = printUi.returnFocus;
+      printUi.returnFocus = null;
+      if (back?.isConnected && back.offsetParent) back.focus({ preventScroll: true });
+    }
+
+    async function copyPrintText() {
+      const model = buildPrintModel(printDialogOptions());
+      const ok = await copyText(printModelToText(model));
+      closePrintModal();
+      showToast(ok ? `Copied ${model.shortTitle} · ${printCountLabel(model)}` : 'Couldn\'t copy — your browser blocked the clipboard');
+    }
+
+    function printTasks() {
+      const model = buildPrintModel(printDialogOptions());
+      document.getElementById('print-root')?.remove();
+      const root = renderPrintDocument(model);
+      document.body.appendChild(root);
+      document.body.classList.add('printing');
+      closePrintModal();
+      const cleanup = () => {
+        window.removeEventListener('afterprint', cleanup);
+        document.body.classList.remove('printing');
+        root.remove();
+      };
+      window.addEventListener('afterprint', cleanup);
+      window.print();
+    }
+
+    printModal.querySelectorAll('.print-period-btn').forEach(btn => btn.addEventListener('click', () => {
+      printUi.period = btn.dataset.period;
+      renderPrintDialog();
+    }));
+    printModal.querySelector('.print-period').addEventListener('keydown', (e) => {
+      const step = ['ArrowRight', 'ArrowDown'].includes(e.key) ? 1 : ['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : 0;
+      if (!step) return;
+      e.preventDefault();
+      const i = PRINT_PERIODS.indexOf(printUi.period);
+      printUi.period = PRINT_PERIODS[(i + step + PRINT_PERIODS.length) % PRINT_PERIODS.length];
+      renderPrintDialog();
+      printModal.querySelector('.print-period-btn[aria-checked="true"]')?.focus();
+    });
+    document.getElementById('print-prev').addEventListener('click', () => shiftPrintRange(-1));
+    document.getElementById('print-next').addEventListener('click', () => shiftPrintRange(1));
+    document.getElementById('print-include-completed').addEventListener('change', renderPrintDialog);
+    document.getElementById('print-include-notes').addEventListener('change', renderPrintDialog);
+    document.getElementById('print-copy').addEventListener('click', copyPrintText);
+    document.getElementById('print-cancel').addEventListener('click', closePrintModal);
+    document.getElementById('print-go').addEventListener('click', printTasks);
+    printModal.addEventListener('click', (e) => { if (e.target === printModal) closePrintModal(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !printModal.classList.contains('hidden')) closePrintModal();
+    });
+    document.getElementById('account-menu-print').addEventListener('click', () => { closeAccountMenu(); openPrintModal(); });
+
     // ── In-app confirm / prompt ──────────────────────────────────────────────
     // The browser's confirm() and prompt() make Chrome on Android leave full screen
     let appDialogResolve = null;
@@ -26153,6 +26717,10 @@
       document.getElementById('mobile-menu-whatsnew').addEventListener('click', () => {
         closeMenu();
         openChangelog();
+      });
+      document.getElementById('mobile-menu-print').addEventListener('click', () => {
+        closeMenu();
+        openPrintModal();
       });
 
       let swipeStartY = null;
