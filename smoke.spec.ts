@@ -9798,6 +9798,8 @@ test.describe('Account menu keyboard 1.22.0', { tag: ['@sidebar'] }, () => {
     await page.keyboard.press('ArrowDown');
     await expect(page.locator('#account-menu-help')).toBeFocused();
     await page.keyboard.press('ArrowDown');
+    await expect(page.locator('#account-menu-print')).toBeFocused();
+    await page.keyboard.press('ArrowDown');
     await expect(page.locator('#account-menu-whatsnew')).toBeFocused();
     await page.keyboard.press('ArrowDown');
     await expect(page.locator('#export-btn')).toBeFocused();
@@ -11279,5 +11281,309 @@ test.describe('Awaiting reply 1.27.0', { tag: ['@board', '@calendar', '@insights
       await expect.poll(() => hex(header, 'color')).toBe('#2f5bb8');
       expect(await hex('.active-sub', 'color')).toBe('#2f5bb8');
     });
+  });
+});
+
+// ── 1.28.0 Print tasks & upcoming recurring ──────────────────────────────────
+test.describe('Print tasks', { tag: ['@print', '@board'] }, () => {
+  // Wednesday Dec 2, 2026; Thursday Dec 3 has a planned task and two recurring ones due
+  async function openSeeded(page: Page, { autoCarry = false } = {}) {
+    await page.clock.setFixedTime(new Date('2026-12-02T10:00:00'));
+    await page.addInitScript((carry) => {
+      if (localStorage.getItem('print-seeded')) return;
+      localStorage.setItem('print-seeded', '1');
+      localStorage.setItem('work-desk-list-context', 'work');
+      localStorage.setItem('work-desk-auto-carry-forward', carry ? 'true' : 'false');
+      const at = '2026-12-01T09:00:00.000Z';
+      const task = (id: string, content: string, extra = {}) => ({ id, type: 'task', content, completed: false, createdAt: at, boardColumn: 'new', ...extra });
+      localStorage.setItem('work-desk-data-work', JSON.stringify({
+        days: {
+          '2026-11-30': { date: '2026-11-30', items: [
+            task('p-reply', 'Reply to vendor', { completed: true, completedAt: at }),
+            task('p-old', 'Old open task'),
+          ] },
+          '2026-12-02': { date: '2026-12-02', items: [
+            task('p-draft', 'Draft Q1 plan', { boardColumn: 'active', tags: ['ace'], comments: [{ id: 'c1', content: 'Ask finance first', createdAt: at }] }),
+            task('p-room', 'Book room'),
+            task('p-sam', 'Wait on Sam', { awaiting: true, awaitingFrom: 'Sam', awaitingSince: '2026-12-02' }),
+            task('p-standup', 'Standup notes', { completed: true, completedAt: at, recurringTemplateId: 'tpl-standup' }),
+            { id: 'p-note', type: 'note', content: 'Remember parking', createdAt: at },
+          ] },
+          '2026-12-03': { date: '2026-12-03', items: [task('p-demo', 'Prep demo')] },
+        },
+        deletedIds: {},
+      }));
+      localStorage.setItem('work-desk-recurring-work', JSON.stringify({
+        templates: [
+          { id: 'tpl-standup', content: 'Standup notes', rule: 'weekdays', days: null, createdAt: at, lastInjectedDate: '2026-12-02' },
+          { id: 'tpl-report', content: 'Weekly report', rule: 'weekly', days: [4], createdAt: at, lastInjectedDate: null },
+        ],
+        deletedIds: {},
+      }));
+    }, autoCarry);
+    await page.goto(DESK_URL);
+    await dismissAuthModal(page);
+    await expect(page.locator('#add-form')).toBeVisible();
+  }
+
+  const modal = (page: Page) => page.locator('#print-modal');
+  const rangeLabel = (page: Page) => page.locator('#print-range-label');
+  const count = (page: Page) => page.locator('#print-count');
+
+  async function openPrint(page: Page) {
+    await openAccountMenu(page);
+    await page.locator('#account-menu-print').click();
+    await expect(modal(page)).toBeVisible();
+    await expect(page.locator('#account-menu')).toBeHidden();
+  }
+
+  async function copied(page: Page) {
+    await page.locator('#print-copy').click();
+    await expect(modal(page)).toBeHidden();
+    return (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n');
+  }
+
+  test('Print… opens on the selected day; segments, arrows and both checkboxes update the range and count', async ({ page }) => {
+    await openSeeded(page);
+    await openPrint(page);
+    await expect(rangeLabel(page)).toHaveText('Wednesday, Dec 2 (today)');
+    await expect(page.locator('.print-period-btn[data-period="day"]')).toHaveAttribute('aria-checked', 'true');
+    await expect(page.locator('.print-period-btn[data-period="day"]')).toBeFocused();
+    await expect(count(page)).toHaveText('4 tasks · 1 note');
+
+    await page.locator('#print-include-completed').click();
+    await expect(count(page)).toHaveText('3 tasks · 1 note');
+    await page.locator('#print-include-notes').click();
+    await expect(count(page)).toHaveText('3 tasks');
+    await page.locator('#print-include-completed').click();
+    await page.locator('#print-include-notes').click();
+    await expect(count(page)).toHaveText('4 tasks · 1 note');
+
+    await page.locator('#print-next').click();
+    await expect(rangeLabel(page)).toHaveText('Thursday, Dec 3');
+    await expect(count(page)).toHaveText('7 tasks');
+    await page.locator('#print-prev').click();
+    await page.locator('#print-prev').click();
+    await expect(rangeLabel(page)).toHaveText('Tuesday, Dec 1');
+    await expect(count(page)).toHaveText('Nothing to print for this day');
+    await expect(page.locator('#print-go')).toBeDisabled();
+    await expect(page.locator('#print-copy')).toBeDisabled();
+
+    await page.locator('.print-period-btn[data-period="week"]').click();
+    await expect(rangeLabel(page)).toHaveText('Week of Nov 30 – Dec 6');
+    await expect(page.locator('.print-period-btn[data-period="week"]')).toHaveAttribute('aria-checked', 'true');
+    await expect(page.locator('.print-period-btn[data-period="day"]')).toHaveAttribute('aria-checked', 'false');
+    await expect(page.locator('#print-go')).toBeEnabled();
+    await page.locator('.print-period-btn[data-period="month"]').click();
+    await expect(rangeLabel(page)).toHaveText('December 2026');
+    await page.locator('#print-next').click();
+    await expect(rangeLabel(page)).toHaveText('January 2027');
+    await page.locator('#print-prev').click();
+    await expect(rangeLabel(page)).toHaveText('December 2026');
+
+    await page.locator('.print-period-btn[data-period="month"]').focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(page.locator('.print-period-btn[data-period="week"]')).toBeFocused();
+    await expect(page.locator('.print-period-btn[data-period="week"]')).toHaveAttribute('aria-checked', 'true');
+    await expect(modal(page)).toBeVisible();
+  });
+
+  test('Copy as text puts a future day checklist on the clipboard, with recurring and still-open tasks', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await openSeeded(page);
+    await openPrint(page);
+    await page.locator('#print-next').click();
+    const text = await copied(page);
+    await expect(page.locator('#toast')).toContainText('Copied Thursday, Dec 3 · 7 tasks');
+    expect(text).toContain('Thursday, December 3 — Work');
+    expect(text).toContain([
+      'To do (3)',
+      '☐ Prep demo',
+      '☐ Standup notes ↻',
+      '☐ Weekly report ↻',
+      '',
+      'Still open (not carried automatically) (3)',
+      '☐ Old open task (from Nov 30)',
+      '☐ Draft Q1 plan #ace (from Dec 2)',
+      '    – Ask finance first',
+      '☐ Book room (from Dec 2)',
+      '',
+      'Waiting on someone (1)',
+      '☐ Wait on Sam (waiting on Sam, since Dec 2)',
+    ].join('\n'));
+    expect(text.trimEnd().endsWith("↻ repeats; it's added to the desk that day")).toBe(true);
+  });
+
+  test('with auto carry on, earlier open tasks are listed as still open from earlier', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await openSeeded(page, { autoCarry: true });
+    await openPrint(page);
+    await page.locator('#print-next').click();
+    const text = await copied(page);
+    expect(text).toContain('Still open from earlier (3)');
+    expect(text).toContain('☐ Old open task (from Nov 30)');
+    expect(text).not.toContain('not carried automatically');
+  });
+
+  test('today copies as a checklist with done, waiting, and notes; the checkboxes trim it', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await openSeeded(page);
+    await openPrint(page);
+    let text = await copied(page);
+    expect(text).toContain('To do (2)\n☐ Draft Q1 plan #ace\n    – Ask finance first\n☐ Book room');
+    expect(text).toContain('Done today (1)\n☑ Standup notes');
+    expect(text).toContain('Notes (1)\n• Remember parking');
+    expect(text).not.toContain('↻');
+
+    await openPrint(page);
+    await page.locator('#print-include-completed').click();
+    await page.locator('#print-include-notes').click();
+    text = await copied(page);
+    expect(text).not.toContain('Standup notes');
+    expect(text).not.toContain('Remember parking');
+    expect(text).not.toContain('Ask finance first');
+  });
+
+  test('month copy groups by week and folds a repeating task into one line', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await openSeeded(page);
+    await openPrint(page);
+    await page.locator('.print-period-btn[data-period="month"]').click();
+    const text = await copied(page);
+    expect(text).toContain('December 2026 — Work');
+    expect(text).toContain('Week of Nov 30 — 1 done · 2 open');
+    expect(text).toContain('☑ Wed 2 · Standup notes');
+    expect(text).toContain('☐ Thu 3, Fri 4 · Standup notes ↻');
+    expect(text).toContain('☐ Thu 3 · Weekly report ↻');
+    expect(text).toContain('☐ Mon 7, Tue 8, Wed 9, Thu 10, Fri 11 · Standup notes ↻');
+    expect(text).not.toContain('Old open task');
+  });
+
+  test('Print builds the page for print media, calls print, and cleans up afterwards', async ({ page }) => {
+    await openSeeded(page);
+    await page.evaluate(() => {
+      (window as any).__printed = [];
+      window.print = () => (window as any).__printed.push(document.getElementById('print-root')?.textContent || '');
+    });
+    await openPrint(page);
+    await page.locator('.print-period-btn[data-period="week"]').click();
+    await page.locator('#print-go').click();
+    await expect(modal(page)).toBeHidden();
+    const printed: string[] = await page.evaluate(() => (window as any).__printed);
+    expect(printed).toHaveLength(1);
+    expect(printed[0]).toContain('Week of Nov 30 – Dec 6');
+    expect(printed[0]).toContain('Mon, Nov 30');
+    expect(printed[0]).toContain('Coming up');
+    expect(printed[0]).toContain('Weekly report');
+    expect(printed[0]).toContain('Work · printed Dec 2, 2026');
+
+    await expect(page.locator('#print-root')).toBeHidden();
+    await page.emulateMedia({ media: 'print' });
+    await expect(page.locator('#print-root')).toBeVisible();
+    await expect(page.locator('#print-root .print-section.future').first()).toBeVisible();
+    await expect(page.locator('#add-form')).toBeHidden();
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    await expect(page.locator('#print-root')).toHaveCount(0);
+    await expect(page.locator('body')).not.toHaveClass(/printing/);
+    await page.emulateMedia({ media: 'screen' });
+    await expect(page.locator('#add-form')).toBeVisible();
+  });
+
+  test('Cancel, Esc, and a click outside each close the dialog', async ({ page }) => {
+    await openSeeded(page);
+    await openPrint(page);
+    await page.locator('#print-cancel').click();
+    await expect(modal(page)).toBeHidden();
+    await openPrint(page);
+    await page.keyboard.press('Escape');
+    await expect(modal(page)).toBeHidden();
+    await openPrint(page);
+    await page.locator('.print-period-btn[data-period="month"]').click();
+    await expect(modal(page)).toBeVisible();
+    await page.mouse.click(6, 6);
+    await expect(modal(page)).toBeHidden();
+  });
+
+  test('the phone menu opens Print… too', { tag: '@phone' }, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openSeeded(page);
+    await page.locator('#mobile-menu-btn').click();
+    await expect(page.locator('#mobile-menu-sheet')).toBeVisible();
+    await page.locator('#mobile-menu-print').click();
+    await expect(page.locator('#mobile-menu-sheet')).toBeHidden();
+    await expect(modal(page)).toBeVisible();
+    await expect(rangeLabel(page)).toHaveText('Wednesday, Dec 2 (today)');
+    await page.locator('#print-cancel').click();
+    await expect(modal(page)).toBeHidden();
+  });
+});
+
+test.describe('Upcoming recurring tasks', { tag: ['@recurring', '@calendar'] }, () => {
+  async function openSeeded(page: Page) {
+    await page.clock.setFixedTime(new Date('2026-12-02T10:00:00'));
+    await page.addInitScript(() => {
+      if (localStorage.getItem('upcoming-seeded')) return;
+      localStorage.setItem('upcoming-seeded', '1');
+      localStorage.setItem('work-desk-list-context', 'work');
+      const at = '2026-12-01T09:00:00.000Z';
+      localStorage.setItem('work-desk-data-work', JSON.stringify({
+        days: {
+          '2026-12-02': { date: '2026-12-02', items: [{ id: 'u-standup', type: 'task', content: 'Standup notes', completed: false, createdAt: at, boardColumn: 'new', recurringTemplateId: 'tpl-standup' }] },
+          '2026-12-03': { date: '2026-12-03', items: [{ id: 'u-demo', type: 'task', content: 'Prep demo', completed: false, createdAt: at, boardColumn: 'new' }] },
+        },
+        deletedIds: {},
+      }));
+      localStorage.setItem('work-desk-recurring-work', JSON.stringify({
+        templates: [
+          { id: 'tpl-standup', content: 'Standup notes', rule: 'weekdays', days: null, createdAt: at, lastInjectedDate: '2026-12-02' },
+          { id: 'tpl-report', content: 'Weekly report', rule: 'weekly', days: [4], createdAt: at, lastInjectedDate: null },
+        ],
+        deletedIds: {},
+      }));
+    });
+    await page.goto(DESK_URL);
+    await dismissAuthModal(page);
+    await expect(page.locator('#add-form')).toBeVisible();
+  }
+  const calDay = (page: Page, label: string) => page.locator(`#sidebar-calendar .cal-day[aria-label^="${label}"]`);
+
+  test('calendar hover counts recurring tasks on future days only', async ({ page }) => {
+    await openSeeded(page);
+    await expect(calDay(page, 'December 3, 2026')).toHaveAttribute('title', 'December 3, 2026 — 2 recurring');
+    await expect(calDay(page, 'December 3, 2026')).toHaveAttribute('aria-label', /^December 3, 2026, 2 recurring/);
+    await expect(calDay(page, 'December 4, 2026')).toHaveAttribute('title', 'December 4, 2026 — 1 recurring');
+    await expect(calDay(page, 'December 5, 2026')).toHaveAttribute('title', 'December 5, 2026');
+    await expect(calDay(page, 'December 2, 2026')).toHaveAttribute('title', 'December 2, 2026');
+    await expect(calDay(page, 'December 1, 2026')).toHaveAttribute('title', 'December 1, 2026');
+  });
+
+  test('a future day shows Coming up in New; a row opens Recurring; empty days and today behave', async ({ page }) => {
+    await openSeeded(page);
+    await expect(page.locator('.upcoming-recurring')).toHaveCount(0);
+
+    await calDay(page, 'December 3, 2026').click();
+    const box = page.locator('.board-column.new .upcoming-recurring');
+    await expect(box).toBeVisible();
+    await expect(box.locator('.upcoming-head')).toContainText('Coming up (2)');
+    await expect(box.locator('.upcoming-row')).toHaveCount(2);
+    await expect(box.locator('.upcoming-row').nth(0)).toContainText('Standup notes');
+    await expect(box.locator('.upcoming-row').nth(0).locator('.upcoming-rule')).toHaveText('Mon–Fri');
+    await expect(box.locator('.upcoming-row').nth(1).locator('.upcoming-rule')).toHaveText('Every Thu');
+    await expect(page.locator('.board-column.new .item-card')).toHaveCount(1);
+
+    await box.locator('.upcoming-row').nth(1).click();
+    await expect(page.locator('#recurring-modal')).not.toHaveClass(/hidden/);
+    await page.locator('#recurring-close').click();
+    await expect(page.locator('#recurring-modal')).toHaveClass(/hidden/);
+
+    await calDay(page, 'December 4, 2026').click();
+    const standalone = page.locator('#item-lists > .upcoming-recurring.standalone');
+    await expect(standalone).toBeVisible();
+    await expect(standalone.locator('.upcoming-head')).toContainText('Coming up (1)');
+    await expect(page.locator('#item-lists .empty-state')).toBeVisible();
+
+    await calDay(page, 'December 5, 2026').click();
+    await expect(page.locator('.upcoming-recurring')).toHaveCount(0);
+    await expect(page.locator('#item-lists .empty-state')).toBeVisible();
   });
 });
