@@ -4735,6 +4735,7 @@
       flex-shrink: 0;
     }
     .toast-undo-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .toast-secondary-btn { margin-left: -6px; border-color: transparent; background: none; font-weight: 500; }
 
     .storage-banner {
       position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
@@ -5045,6 +5046,12 @@
       color: var(--sidebar-text);
     }
     .app-tab:hover { color: var(--sidebar-active); background: var(--sidebar-hover); }
+    .desk-tab-badge {
+      display: inline-block; min-width: 15px; height: 15px; margin-left: 5px; padding: 0 4px; border-radius: 8px;
+      font-size: 0.6rem; font-weight: 700; line-height: 15px; text-align: center; vertical-align: 1px;
+      background: color-mix(in srgb, var(--cal-open, var(--carried)) 24%, transparent);
+      color: var(--cal-open, var(--carried-ink));
+    }
     .app-tab.active {
       background: var(--sidebar-tab-active-bg);
       color: var(--sidebar-active);
@@ -5861,6 +5868,74 @@
     }
     .insight-card .carryover-hint { margin: 0 0 12px; }
     .insight-card-foot { margin-top: 12px; font-size: 0.78rem; color: var(--text-muted); }
+    .insight-callout {
+      margin: 14px 0 0; padding: 8px 10px; border-radius: 6px;
+      background: color-mix(in srgb, var(--accent) 10%, transparent);
+      font-size: 0.8rem; line-height: 1.45; color: var(--text);
+    }
+    .metrics-small { margin: 14px 0 0; text-align: center; font-size: 0.78rem; color: var(--text-muted); }
+    .metrics-small b { color: var(--text); font-weight: 600; }
+
+    .workload-plot {
+      position: relative; display: flex; align-items: stretch; gap: 14px;
+      height: 140px; margin: 4px 0 24px; padding: 0 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .workload-bar {
+      position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+      padding: 0; border: 0; background: none; color: var(--text); cursor: pointer; font: inherit;
+    }
+    .workload-bar-value { font-size: 0.75rem; font-weight: 600; margin-bottom: 3px; }
+    .workload-bar-fill {
+      width: 100%; max-width: 52px; height: calc((100% - 20px) * var(--ratio));
+      min-height: 2px; border-radius: 5px 5px 0 0;
+      background: color-mix(in srgb, var(--accent) 45%, var(--surface));
+      transition: filter 0.15s;
+    }
+    .workload-bar.heavy .workload-bar-fill { background: var(--accent); }
+    .workload-bar:hover .workload-bar-fill { filter: brightness(1.08); }
+    .workload-bar.selected .workload-bar-fill { outline: 2px solid var(--text); outline-offset: 1px; }
+    .workload-bar-label { position: absolute; bottom: -20px; font-size: 0.75rem; color: var(--text-muted); }
+    .workload-bar.selected .workload-bar-label { color: var(--text); font-weight: 600; }
+    .workload-avg {
+      position: absolute; left: 0; right: 0; bottom: calc((100% - 20px) * var(--ratio));
+      border-top: 1.5px dashed var(--carried-ink, #b45309); pointer-events: none;
+    }
+    .workload-avg span {
+      position: absolute; right: 0; top: -17px; font-size: 0.7rem; color: var(--carried-ink, #b45309);
+      background: var(--surface); padding: 0 3px;
+    }
+    .workload-days { margin-top: 12px; }
+    .workload-days-title { margin: 0 0 6px; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+    .workload-day-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .workload-day-chip {
+      padding: 3px 9px; border: 1px solid var(--border); border-radius: 999px;
+      background: var(--surface); color: var(--text); font: inherit; font-size: 0.75rem; cursor: pointer;
+    }
+    .workload-day-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+    .planning-stack { display: flex; height: 26px; border-radius: 6px; overflow: hidden; margin: 4px 0 12px; }
+    .planning-seg { display: grid; place-items: center; min-width: 3px; color: #fff; font-size: 0.72rem; font-weight: 600; }
+    .plan-same { background: var(--accent); }
+    .plan-soon { background: color-mix(in srgb, var(--accent) 60%, var(--surface)); }
+    .plan-ahead { background: color-mix(in srgb, var(--accent) 30%, var(--surface)); color: var(--text); }
+    .plan-after { background: var(--carried-ink, #b45309); }
+    .planning-card .insight-legend { margin-bottom: 0; }
+
+    .checkins-card { margin-top: 16px; }
+    .checkins-row { display: grid; grid-template-columns: 72px minmax(0, 1fr) minmax(200px, auto); align-items: center; gap: 12px; margin: 8px 0; }
+    .checkins-name { font-weight: 600; font-size: 0.85rem; }
+    .checkins-strip { display: grid; grid-template-columns: repeat(90, minmax(0, 1fr)); gap: 2px; }
+    .checkins-strip i { height: 18px; border-radius: 2px; background: color-mix(in srgb, var(--text-muted) 18%, transparent); }
+    .checkins-strip i.weekend { background: color-mix(in srgb, var(--text-muted) 9%, transparent); }
+    .checkins-strip i.on { background: var(--accent); }
+    .checkins-stat { font-size: 0.78rem; color: var(--text-muted); }
+    .checkins-stat b { color: var(--text); font-weight: 600; }
+    @media (max-width: 760px) {
+      .checkins-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+      .checkins-strip { gap: 1px; }
+      .checkins-strip i { height: 14px; }
+    }
     .insight-card.awaiting-card { border-left: 3px solid var(--awaiting-ink, #0ea5e9); scroll-margin-top: 16px; }
     .insight-card.insight-flash { box-shadow: 0 0 0 2px color-mix(in srgb, var(--awaiting-ink, #0ea5e9) 55%, transparent); transition: box-shadow 0.3s; }
 
@@ -6134,6 +6209,23 @@
     .recurring-next-due { grid-area: next; white-space: nowrap; }
     .recurring-schedule-cell, .recurring-next-due { font-size: 0.78rem; line-height: 1.4; color: var(--text-muted); padding-top: 2px; }
     .recurring-skip-mark { margin-left: 2px; color: var(--accent); cursor: help; }
+    .recurring-ends-mark { display: block; font-size: 0.72rem; }
+    .recurring-extra-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+    .recurring-ends { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--text-muted); }
+    .recurring-ends-input {
+      min-height: 30px; padding: 3px 8px; border: 1px solid var(--border); border-radius: 6px;
+      background: var(--input-bg, var(--surface)); color: var(--text); font: inherit; font-size: 0.8rem; color-scheme: light dark;
+    }
+    .recurring-ends-clear { padding: 0 4px; border: 0; background: none; color: var(--text-muted); font-size: 1rem; line-height: 1; cursor: pointer; }
+    .recurring-ends-clear:hover { color: var(--danger); }
+    .recurring-ended { margin-top: -4px; border-top: 1px solid var(--border); padding-top: 8px; }
+    .recurring-ended-summary { cursor: pointer; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); padding: 2px 0 6px; }
+    .recurring-ended-summary:hover { color: var(--text); }
+    /* Dim the cells, not the row: opacity on the row would trap its ⋮ menu under the next row */
+    .recurring-ended .recurring-template-main,
+    .recurring-ended .recurring-schedule-cell,
+    .recurring-ended .recurring-next-due { opacity: 0.75; }
+    .recurring-ended-clear { margin-top: 6px; font-size: 0.78rem; }
     .recurring-more-wrap { grid-area: more; position: relative; justify-self: end; }
     .recurring-more-btn {
       width: 28px; height: 24px; padding: 0; border: 0; border-radius: 6px;
@@ -6160,6 +6252,7 @@
     .recurring-more-menu .recurring-action-link.danger { color: var(--danger, #ef4444); }
     .recurring-dup-hint { font-size: 0.7rem; color: var(--danger, #ef4444); }
     .recurring-footnote { margin: -10px 0 0; font-size: 0.72rem; color: var(--text-muted); }
+    .recurring-prefill-hint { margin: 0; font-size: 0.78rem; color: var(--accent); }
     .recurring-template-main .tag-input-wrap { align-self: flex-start; }
     .recurring-add-form { display: flex; flex-direction: column; gap: 8px; }
     .recurring-quick-row { display: flex; gap: 6px; align-items: stretch; }
@@ -9430,9 +9523,11 @@
             <li>Schedules: <strong>Daily</strong>, <strong>Weekdays</strong>, <strong>Weekly</strong>, <strong>Custom</strong> days, <strong>Every 2 weeks</strong> (from a start date), <strong>Monthly</strong>, and <strong>Quarterly</strong></li>
             <li><strong>Monthly and Quarterly</strong> — <em>Day of month</em> picks dates (1st and 15th, or <em>Last</em>; 29th–31st use the last day in shorter months). <em>Day of week</em> picks a weekday (3rd Thursday, or 1st and 3rd Tuesday). Quarterly also asks which months</li>
             <li><strong>When they appear</strong> — a due task is added to today when the app opens, syncs, or you switch desks, once per day, so deleting or completing it won't bring it back. Days the app wasn't opened aren't filled in afterward</li>
-            <li><strong>Coming up</strong> — a future day lists the recurring tasks it will get in a dashed box at the top of New, and the calendar's hover counts them. They're still added on the day</li>
+            <li><strong>Coming up</strong> — a future day previews its recurring tasks at the top of New; they're added on the day</li>
             <li>Recurring tasks show a <strong><svg class="icon-repeat" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></strong> badge. Tags on a template carry to every task, and <em>Skip holidays</em> skips federal and custom holidays and your vacation days</li>
             <li><strong>Edit, tag, or delete</strong> — use a row's <strong>⋮</strong> menu in the Recurring panel, or <em>Edit recurring</em> in a recurring task's ⋮ menu. The panel flags templates with the same text</li>
+            <li><strong>Ends on</strong> — optional; the task stops after that day. Ended ones collapse into <em>Ended</em>, with <em>Delete all ended</em></li>
+            <li><strong>Suggestions</strong> — add the same task on 3 days within 60 days and a toast offers <em>Set up</em> (filled in for you) or <em>Not now</em> (stops asking)</li>
           </ul>
         </details>
 
@@ -9452,6 +9547,7 @@
           <summary>Navigation &amp; search</summary>
           <ul>
             <li><strong>Calendar</strong> — dots mark days with items, badges count tasks left open on past days, holidays are accent-colored, and a band marks <strong>vacations</strong>. Corner ticks mark awaiting reply days; <em>Awaiting reply · N</em> opens them in Insights. The <strong>Today chip</strong> jumps back</li>
+            <li><strong>Desk tabs</strong> — the other desk's tab counts its tasks open today or left open earlier; hover for details</li>
             <li><strong>Arrows</strong> step a day at a time, and <strong>Back to today</strong> returns. On narrow screens, or with the sidebar at the top or bottom, a week strip replaces the calendar</li>
             <li><strong>On launch</strong> — the app reopens your last desk and day; change it with <em>Open desk</em> and <em>On launch</em> in Options → Behavior → General</li>
             <li><strong>Search</strong> — the sidebar box matches text, comments, and <code>#tags</code> on every day. The scope chip switches between Work, Personal, and All (All includes Projects). Click a result to jump to it</li>
@@ -9464,16 +9560,17 @@
           <ul>
             <li>Pick <strong>Week</strong>, <strong>Month</strong>, or <strong>Year</strong>; the arrows step back, and <em>This week</em> (or month or year) returns</li>
             <li>The <strong>stat tiles</strong> (completed, shelved, still open, and more) sit at the top. On a large monitor the cards below split into two balanced columns; Day-by-day detail stays full width</li>
-            <li><strong>Summary</strong> — completion rate, average completions, carry-over rate, most productive day (the weekday with the best completion average), and a comparison with the same days last period. Tasks planned for later days show as <em>+ N planned</em> and don't lower these numbers</li>
+            <li><strong>Summary</strong> — tasks per day, planned ahead, carry-over rate, best weekday, completion rate, and a comparison with last period. Tasks planned for later days show as <em>+ N planned</em></li>
+            <li><strong>Desk Check-ins</strong> (90 days per desk), <strong>Workload by Weekday</strong> (click a bar for its days), and <strong>How You Plan</strong> (how far ahead you write tasks)</li>
             <li><strong>Awaiting a Reply</strong> lists waiting tasks in any period, with how long and on whom</li>
             <li><strong>Tasks by Tag</strong>, <strong>Lingering Tasks</strong> (oldest open, not counting vacation days), and <strong>Shelved Review</strong>, where <em>Bring back</em> moves a task to today's Active column</li>
-            <li><strong>Recurring Follow-through</strong> shows how often each recurring task got done on the days it came up (days you didn't open the desk don't count); under 50% after 3 or more chances gets a <em>Rarely done</em> flag</li>
-            <li><strong>Carry Chains</strong> lists tasks carried forward 3 or more times, with <em>Shelve</em> to park one that keeps slipping. Carries are counted from 1.23.0 on, except onto a vacation day</li>
-            <li><strong>Tag Trend</strong> compares each tag's share of your tasks with the period before (to the same point if this one isn't over). It needs 10 tasks on each side before showing arrows</li>
+            <li><strong>Recurring Follow-through</strong> shows how often each recurring task got done when it came up; under 50% after 3 or more chances gets a <em>Rarely done</em> flag</li>
+            <li><strong>Carry Chains</strong> lists tasks carried forward 3 or more times, with <em>Shelve</em> to park one that keeps slipping</li>
+            <li><strong>Tag Trend</strong> compares each tag's share of your tasks with the period before (to the same point if this one isn't over)</li>
             <li><strong>Carry-over analysis</strong> shows when tasks were left unfinished, with the dates behind each weekday (e.g. Wed: Sep 9 (2) · Sep 23 (1))</li>
             <li><strong>Streaks</strong> come with a heatmap. <strong>Weekends don't break streaks</strong> unless you turn that off in Options → Behavior → Insights, and vacation days never do. Tasks planned for later dates don't count until the day arrives</li>
             <li><strong>Charts</strong> switch between bar, line, stacked, and pie. Click a day in the table, chart, or heatmap to open it on the desk</li>
-            <li>The <strong>Month</strong> chart stops at today, and with <strong>Quieter weekends</strong> on for that desk it leaves out empty Saturdays and Sundays; a note under the legend says how many and links to the setting</li>
+            <li>The <strong>Month</strong> chart stops at today and, with <strong>Quieter weekends</strong> on, skips empty weekend days (a note says how many)</li>
           </ul>
         </details>
 
@@ -9730,12 +9827,29 @@
     ];
     const LAST_SEEN_VERSION_KEY = 'work-desk-last-seen-version';
 
-    const APP_VERSION = '1.28.1';
+    const APP_VERSION = '1.29.0';
     const CHANGELOG = [
+      {
+        version: '1.29.0',
+        date: 'Dec 8, 2026',
+        tag: 'latest',
+        sections: [
+          { label: 'Added', items: [
+            'The other desk\'s tab shows a count when it has tasks open today or left open on earlier days, so Personal doesn\'t get missed while you\'re on Work (and the other way around). Hover it for the breakdown, like "2 open today · 1 left open since Fri, Dec 4"',
+            'Recurring tasks can end: set Ends on when adding or editing one, and it stops landing after that day. Its row shows "until Dec 24". Handy for a run of dates, such as Monthly on the 12th, 14th, and 24th, ending Dec 24',
+            'Ended recurring tasks move into a collapsed Ended group at the bottom of the Recurring panel, with Delete all ended to clear them in one click',
+            'Type the same task by hand on a third day within 60 days and Work Desk offers to make it recurring. Set up opens Recurring filled in, with a schedule guess when the days line up (same weekday, every 2 weeks, or same date). Not now stops asking about that task',
+            'Insights: Workload by Weekday shows your average tasks per weekday against your overall average; click a bar to list those days. How You Plan shows how many tasks you write the same day, ahead, or after the fact',
+            'Insights: Desk Check-ins shows a 90-day strip for each desk, with how many days you used it, when you last did, and your longest gap',
+          ] },
+          { label: 'Improved', items: [
+            'The Productivity Summary leads with tasks per day and planned ahead. Completion rate moves to a smaller line under them, since it tends to sit near 100%',
+          ] },
+        ],
+      },
       {
         version: '1.28.1',
         date: 'Dec 8, 2026',
-        tag: 'latest',
         sections: [
           { label: 'Fixed', items: [
             'Typing who you\'re waiting on no longer runs the box under the card\'s complete edge (the DONE strip); it lines up with the task text',
@@ -15267,6 +15381,7 @@
       }
       style.textContent = `#sidebar-calendar { --cal-items: ${marks.items}; --cal-open: ${marks.open}; --cal-holiday: ${marks.holiday}; `
         + `--cal-vacation: ${marks.vacation}; --cal-vacation-date: ${marks.vacationDate}; --cal-awaiting: ${marks.awaiting}; }`
+        + ` .context-tabs { --cal-open: ${marks.open}; }`
         + ` :root { --awaiting-ink: ${awaitingInk};${columnActive ? ` --active-ink: ${columnActive};` : ''}${marks.insightCarried ? ` --insight-carried: ${marks.insightCarried};` : ''} }`;
     }
 
@@ -17941,6 +18056,18 @@
           els.toast.classList.add('hidden');
         });
         els.toast.appendChild(btn);
+        if (options.secondary) {
+          const second = document.createElement('button');
+          second.type = 'button';
+          second.className = 'toast-undo-btn toast-secondary-btn';
+          second.textContent = options.secondary.label;
+          second.addEventListener('click', () => {
+            options.secondary.onClick();
+            clearPendingUndo();
+            els.toast.classList.add('hidden');
+          });
+          els.toast.appendChild(second);
+        }
         undoTimer = setTimeout(() => {
           pendingUndo = null;
           els.toast.classList.add('hidden');
@@ -18671,6 +18798,7 @@
     }
 
     function recurringDueOn(template, dateKey) {
+      if (template.endDate && dateKey > template.endDate) return false;
       const d = new Date(dateKey + 'T12:00:00');
       const dow = d.getDay();
       const days = Array.isArray(template.days) ? template.days : [];
@@ -19126,8 +19254,8 @@
         : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     }
 
-    function openRecurringModal() {
-      renderRecurringPanel();
+    function openRecurringModal(prefill) {
+      renderRecurringPanel(prefill && typeof prefill.content === 'string' ? prefill : null);
       els.recurringModal.classList.remove('hidden');
     }
 
@@ -19164,6 +19292,41 @@
       text.innerHTML = '<span>Skip holidays</span>';
       label.append(cb, text);
       return { label, cb };
+    }
+
+    function recurringHasEnded(template, today = todayKey()) {
+      return !!template.endDate && template.endDate < today;
+    }
+
+    function formatRecurringEnd(dateKey) {
+      return new Date(dateKey + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: dateKey.slice(0, 4) === todayKey().slice(0, 4) ? undefined : 'numeric' });
+    }
+
+    function buildRecurringEndsInput(value, id) {
+      const label = document.createElement('label');
+      label.className = 'recurring-ends';
+      label.title = 'Optional: the last day it lands on the desk. Leave empty to keep repeating';
+      const text = document.createElement('span');
+      text.className = 'recurring-ends-label';
+      text.textContent = 'Ends on';
+      const input = document.createElement('input');
+      input.type = 'date';
+      input.className = 'recurring-ends-input';
+      if (id) input.id = id;
+      input.value = value || '';
+      const clear = document.createElement('button');
+      clear.type = 'button';
+      clear.className = 'recurring-ends-clear';
+      clear.textContent = '×';
+      clear.setAttribute('aria-label', 'No end date');
+      clear.title = 'No end date';
+      const sync = () => { clear.hidden = !input.value; };
+      clear.addEventListener('click', (e) => { e.preventDefault(); input.value = ''; sync(); input.focus(); });
+      input.addEventListener('input', sync);
+      input.addEventListener('change', sync);
+      sync();
+      label.append(text, input, clear);
+      return { label, input };
     }
 
     function openRecurringTagEntry(host, template) {
@@ -19243,14 +19406,21 @@
         mark.title = 'Skips holidays and vacations';
         schedule.appendChild(mark);
       }
+      const ended = recurringHasEnded(t, today);
+      if (t.endDate) {
+        const ends = document.createElement('span');
+        ends.className = 'recurring-ends-mark';
+        ends.textContent = `${ended ? 'ended' : 'until'} ${formatRecurringEnd(t.endDate)}`;
+        schedule.appendChild(ends);
+      }
 
       const next = document.createElement('div');
       next.className = 'recurring-next-due';
-      const nextKey = recurringNextDue(t, today);
+      const nextKey = ended ? null : recurringNextDue(t, today);
       next.textContent = nextKey ? formatNextDue(nextKey, today) : '—';
       next.title = nextKey
         ? `Next on ${new Date(nextKey + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}`
-        : 'Not due in the next year';
+        : ended ? 'Ended' : t.endDate ? 'Not due again before it ends' : 'Not due in the next year';
 
       const moreWrap = document.createElement('div');
       moreWrap.className = 'recurring-more-wrap';
@@ -19300,7 +19470,7 @@
       return item;
     }
 
-    function renderRecurringPanel() {
+    function renderRecurringPanel(prefill = null) {
       const templates = loadRecurringTemplates();
       const body = els.recurringModalBody;
       body.innerHTML = '';
@@ -19320,7 +19490,11 @@
         placeholder: 'Add a recurring task…',
       });
       toolbar.remove();
-      const schedulePicker = createRecurringSchedulePicker();
+      const schedulePicker = createRecurringSchedulePicker(prefill?.schedule || {});
+      if (prefill) {
+        const tagText = (prefill.tags || []).map(t => ` #${t}`).join('');
+        editor.innerHTML = sanitizeHtml(prefill.content + escapeHtml(tagText));
+      }
       const addBtn = document.createElement('button');
       addBtn.type = 'button';
       addBtn.className = 'modal-btn primary recurring-add-btn';
@@ -19329,13 +19503,19 @@
       quickRow.className = 'recurring-quick-row';
       quickRow.append(editorWrap, schedulePicker.ruleSelect, addBtn);
       const skip = buildSkipHolidaysToggle(false, 'recurring-skip-holidays');
-      form.append(quickRow, schedulePicker.options, skip.label);
+      const ends = buildRecurringEndsInput('', 'recurring-ends-on');
+      const extraRow = document.createElement('div');
+      extraRow.className = 'recurring-extra-row';
+      extraRow.append(skip.label, ends.label);
+      form.append(quickRow, schedulePicker.options, extraRow);
 
       addBtn.addEventListener('click', () => {
         let content = sanitizeHtml(getEditorHtml(editor));
         if (isEmptyHtml(content)) { showToast('Please enter a task description'); return; }
         const picked = schedulePicker.read();
         if (picked.error) { showToast(picked.error); return; }
+        const endDate = ends.input.value || null;
+        if (endDate && endDate < todayKey()) { showToast('Pick an end date of today or later'); return; }
         const extracted = extractHashtags(content);
         const tags = extracted.tags;
         if (tags.length && extracted.content) content = extracted.content;
@@ -19348,6 +19528,7 @@
           lastInjectedDate: null,
         };
         if (tags.length) template.tags = tags;
+        if (endDate) template.endDate = endDate;
         const updated = [...loadRecurringTemplates(), template];
         saveRecurringTemplates(updated);
         // Inject immediately if due today
@@ -19360,13 +19541,52 @@
         if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); addBtn.click(); }
       });
       body.appendChild(form);
+      if (prefill) {
+        const hint = document.createElement('p');
+        hint.className = 'recurring-prefill-hint';
+        hint.textContent = prefill.schedule
+          ? `Filled in from your repeats (${prefill.dates.map(printShortDate).join(', ')}). Check the schedule, then Add.`
+          : `Filled in from your repeats (${prefill.dates.map(printShortDate).join(', ')}). Pick how often it repeats, then Add.`;
+        form.appendChild(hint);
+        requestAnimationFrame(() => schedulePicker.ruleSelect.focus());
+      }
 
       if (!templates.length) return;
-      const list = document.createElement('div');
-      list.className = 'recurring-template-list';
       const today = todayKey();
-      templates.forEach(t => list.appendChild(buildRecurringRow(t, today, contentCounts.get(recurringContentKey(t.content)) > 1)));
-      body.appendChild(list);
+      const isDup = (t) => contentCounts.get(recurringContentKey(t.content)) > 1;
+      const active = templates.filter(t => !recurringHasEnded(t, today));
+      const ended = templates.filter(t => recurringHasEnded(t, today));
+      if (active.length) {
+        const list = document.createElement('div');
+        list.className = 'recurring-template-list';
+        active.forEach(t => list.appendChild(buildRecurringRow(t, today, isDup(t))));
+        body.appendChild(list);
+      }
+      // Ended templates stay out of the way until you want them back or gone
+      if (ended.length) {
+        const group = document.createElement('details');
+        group.className = 'recurring-ended';
+        group.open = !!renderRecurringPanel.endedOpen;
+        group.addEventListener('toggle', () => { renderRecurringPanel.endedOpen = group.open; });
+        const summary = document.createElement('summary');
+        summary.className = 'recurring-ended-summary';
+        summary.textContent = `Ended (${ended.length})`;
+        const list = document.createElement('div');
+        list.className = 'recurring-template-list';
+        ended.forEach(t => list.appendChild(buildRecurringRow(t, today, isDup(t))));
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'recurring-action-link danger recurring-ended-clear';
+        clearBtn.textContent = ended.length === 1 ? 'Delete ended task' : `Delete all ${ended.length} ended`;
+        clearBtn.addEventListener('click', () => {
+          ended.forEach(t => markRecurringTemplateDeleted(t.id));
+          renderRecurringPanel.endedOpen = false;
+          showToast(`${ended.length} ended recurring task${ended.length === 1 ? '' : 's'} removed`);
+          renderRecurringPanel();
+        });
+        group.append(summary, list, clearBtn);
+        body.appendChild(group);
+      }
       if (templates.some(t => t.skipHolidays)) {
         const note = document.createElement('p');
         note.className = 'recurring-footnote';
@@ -19406,7 +19626,11 @@
       ruleLabel.className = 'recurring-rule-label';
       ruleLabel.textContent = 'Repeats';
       repeatsRow.append(ruleLabel, schedulePicker.ruleSelect, skip.label);
-      hostEl.append(repeatsRow, schedulePicker.options);
+      const ends = buildRecurringEndsInput(template.endDate, '');
+      const endsRow = document.createElement('div');
+      endsRow.className = 'recurring-edit-row';
+      endsRow.appendChild(ends.label);
+      hostEl.append(repeatsRow, schedulePicker.options, endsRow);
 
       // Tag section
       let editTags = normalizeTagList(template.tags);
@@ -19490,12 +19714,15 @@
         const idx = templates.findIndex(x => x.id === template.id);
         if (idx === -1) { showToast('Template not found'); renderRecurringPanel(); return; }
         const mergedTags = [...editTags];
+        const endDate = ends.input.value || null;
         templates[idx] = {
           ...withRecurringSchedule(templates[idx], picked.schedule),
           content,
           skipHolidays: skipHolidayCb.checked,
           tags: mergedTags.length ? mergedTags : undefined,
         };
+        // null (not a missing key) so clearing it wins over the cloud copy on sync
+        if (endDate || templates[idx].endDate) templates[idx].endDate = endDate;
         saveRecurringTemplates(templates);
         showToast('Recurring task updated');
         if (closeOnDone) { els.recurringModal.classList.add('hidden'); renderBoard(); }
@@ -20512,6 +20739,74 @@
       };
       saveData();
       render();
+      if (itemType === 'task') maybeSuggestRecurring(item, state.selectedDate);
+    }
+
+    const RECURRING_SUGGEST_DISMISSED_KEY = 'work-desk-suggest-recurring-dismissed';
+    const RECURRING_SUGGEST_WINDOW_DAYS = 60;
+    const RECURRING_SUGGEST_MIN_OTHER_DAYS = 2;
+
+    function loadRecurringSuggestDismissed() {
+      try {
+        const list = JSON.parse(readStorage(RECURRING_SUGGEST_DISMISSED_KEY) || '[]');
+        return Array.isArray(list) ? list : [];
+      } catch { return []; }
+    }
+
+    function dismissRecurringSuggestion(key) {
+      const list = loadRecurringSuggestDismissed().filter(k => k !== key);
+      list.push(key);
+      localStorage.setItem(RECURRING_SUGGEST_DISMISSED_KEY, JSON.stringify(list.slice(-200)));
+    }
+
+    function guessRecurringSchedule(dateKeys) {
+      const keys = [...dateKeys].sort();
+      const dates = keys.map(dateFromKey);
+      const dow = dates[0].getDay();
+      if (dates.every(d => d.getDay() === dow)) {
+        const gaps = dates.slice(1).map((d, i) => Math.round((d - dates[i]) / 86400000));
+        if (gaps.every(g => g === 14)) return { rule: 'biweekly', startDate: keys[keys.length - 1], days: [dow] };
+        return { rule: 'weekly', days: [dow] };
+      }
+      const dom = dates[0].getDate();
+      if (dates.every(d => d.getDate() === dom)) return { rule: 'monthly', monthBy: 'date', monthDays: [dom] };
+      return null;
+    }
+
+    // Same text typed by hand on 2 other days within 60 days, with no recurring template or dismissal for it yet
+    function findRecurringSuggestion(content, { days, dateKey, templates, dismissed }) {
+      const key = recurringContentKey(content);
+      if (key.length < 3 || dismissed.includes(key)) return null;
+      if (templates.some(t => recurringContentKey(t.content) === key)) return null;
+      const anchor = dateFromKey(dateKey);
+      const others = Object.keys(days).filter(k => {
+        if (k === dateKey) return false;
+        const gap = Math.abs(Math.round((dateFromKey(k) - anchor) / 86400000));
+        if (gap > RECURRING_SUGGEST_WINDOW_DAYS) return false;
+        return (days[k]?.items || []).some(i => i.type === 'task' && !i.recurringTemplateId && recurringContentKey(i.content) === key);
+      });
+      if (others.length < RECURRING_SUGGEST_MIN_OTHER_DAYS) return null;
+      const dates = [...others, dateKey].sort();
+      return { key, dates, otherCount: others.length, schedule: guessRecurringSchedule(dates) };
+    }
+
+    function maybeSuggestRecurring(item, dateKey) {
+      if (state.listContext === 'projects') return;
+      const found = findRecurringSuggestion(item.content, {
+        days: state.data.days,
+        dateKey,
+        templates: loadRecurringTemplates(),
+        dismissed: loadRecurringSuggestDismissed(),
+      });
+      if (!found) return;
+      const plain = stripHtmlTags(item.content).replace(/\s+/g, ' ').trim();
+      const label = plain.length > 40 ? `${plain.slice(0, 39)}…` : plain;
+      showToast(`You've added "${label}" on ${found.otherCount} other days. Make it recurring?`, {
+        undoLabel: 'Set up',
+        undo: () => openRecurringModal({ content: item.content, tags: item.tags || [], schedule: found.schedule, dates: found.dates }),
+        secondary: { label: 'Not now', onClick: () => dismissRecurringSuggestion(found.key) },
+        duration: 12000,
+      });
     }
 
     function toggleItem(id) {
@@ -22764,6 +23059,102 @@
       };
     }
 
+    const WORKLOAD_WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+    function isHandAddedTask(item) {
+      return item.type === 'task' && !item.recurringTemplateId;
+    }
+
+    // Average hand-added tasks per weekday, over days in the range (through today) that had at least one
+    function computeWeekdayWorkload(days, range, today) {
+      const byDay = WORKLOAD_WEEKDAYS.map(label => ({ label, days: [], total: 0 }));
+      let total = 0;
+      let activeDays = 0;
+      const endKey = range.endKey < today ? range.endKey : today;
+      if (endKey >= range.startKey) {
+        eachDateInRange(range.startKey, endKey, (k) => {
+          const count = (days[k]?.items || []).filter(isHandAddedTask).length;
+          if (!count) return;
+          const w = byDay[(dateFromKey(k).getDay() + 6) % 7];
+          w.days.push({ dayKey: k, count });
+          w.total += count;
+          total += count;
+          activeDays++;
+        });
+      }
+      const round1 = (n) => Math.round(n * 10) / 10;
+      const weekdays = byDay.filter(w => w.days.length).map(w => ({ ...w, avg: round1(w.total / w.days.length) }));
+      return { weekdays, activeDays, total, avg: activeDays ? round1(total / activeDays) : 0 };
+    }
+
+    function workloadCallout(workload) {
+      if (workload.weekdays.length < 2) return '';
+      const sorted = [...workload.weekdays].sort((a, b) => b.avg - a.avg);
+      const hi = sorted[0];
+      const lo = sorted[sorted.length - 1];
+      if (hi.avg === lo.avg) return `Your load is even across the week, about ${hi.avg} tasks a day.`;
+      const ratio = lo.avg > 0 ? hi.avg / lo.avg : 0;
+      const times = ratio >= 1.5 ? ` That's about ${Math.round(ratio * 10) / 10}× the load of ${lo.label}.` : '';
+      return `${hi.label} is your heaviest day (${hi.avg} tasks on average) and ${lo.label} your lightest (${lo.avg}).${times}`;
+    }
+
+    // When each hand-added task was written compared with the day it sits on. Carried tasks are left out
+    // because they sit on a later day than the one they were written for.
+    function computePlanningMix(days, range) {
+      const mix = { sameDay: 0, soon: 0, ahead: 0, after: 0, total: 0 };
+      eachDateInRange(range.startKey, range.endKey, (k) => {
+        for (const item of days[k]?.items || []) {
+          if (!isHandAddedTask(item) || item.carriedFrom || !item.createdAt) continue;
+          const created = new Date(item.createdAt);
+          if (Number.isNaN(created.getTime())) continue;
+          const lead = daysBetweenKeys(formatDateKey(created), k);
+          if (lead === 0) mix.sameDay++;
+          else if (lead < 0) mix.after++;
+          else if (lead <= 3) mix.soon++;
+          else mix.ahead++;
+          mix.total++;
+        }
+      });
+      return mix;
+    }
+
+    function deskActivityDays(days) {
+      const set = new Set();
+      const add = (iso) => {
+        if (!iso) return;
+        const d = new Date(iso);
+        if (!Number.isNaN(d.getTime())) set.add(formatDateKey(d));
+      };
+      for (const day of Object.values(days || {})) {
+        for (const item of day.items || []) {
+          add(item.createdAt);
+          add(item.updatedAt);
+          for (const c of item.comments || []) add(c.createdAt);
+        }
+      }
+      return set;
+    }
+
+    // Days in the last `span` days (ending today) where something in the desk was added, edited, or commented on
+    function computeDeskCheckins(days, today, span = 90) {
+      const active = deskActivityDays(days);
+      const start = dateFromKey(today);
+      start.setDate(start.getDate() - (span - 1));
+      const cells = [];
+      let count = 0;
+      let run = null;
+      let longestGap = null;
+      eachDateInRange(formatDateKey(start), today, (k) => {
+        const on = active.has(k);
+        cells.push({ dayKey: k, on });
+        if (on) { count++; run = null; return; }
+        run = run ? { from: run.from, to: k, days: run.days + 1 } : { from: k, to: k, days: 1 };
+        if (!longestGap || run.days > longestGap.days) longestGap = { ...run };
+      });
+      const lastActive = [...active].filter(k => k <= today).sort().pop() || null;
+      return { cells, count, span, longestGap, lastActive };
+    }
+
     // Tasks on days in the range, grouped by tag. A task with two tags counts under both.
     // Open tasks on days after today are planned and awaiting reply tasks are waiting; both stay out of the total and the bar.
     function computeTagBreakdown(range, today = todayKey()) {
@@ -23949,6 +24340,172 @@
       return foot;
     }
 
+    function insightCallout(text) {
+      const p = document.createElement('p');
+      p.className = 'insight-callout';
+      p.textContent = text;
+      return p;
+    }
+
+    function renderWorkloadCard(range, today) {
+      const workload = computeWeekdayWorkload(state.data.days, range, today);
+      if (workload.activeDays < 2) return null;
+      const card = insightCard('workload-card', 'Workload by Weekday', 'Average tasks on days you used the desk, not counting recurring tasks');
+      const max = Math.max(workload.avg, ...workload.weekdays.map(w => w.avg)) || 1;
+      const plot = document.createElement('div');
+      plot.className = 'workload-plot';
+      plot.setAttribute('role', 'group');
+      plot.setAttribute('aria-label', 'Average tasks per weekday');
+      for (const w of workload.weekdays) {
+        const bar = document.createElement('button');
+        bar.type = 'button';
+        bar.className = 'workload-bar' + (w.avg >= workload.avg ? ' heavy' : '');
+        bar.dataset.workloadDay = w.label;
+        bar.setAttribute('aria-expanded', 'false');
+        bar.title = `${w.label}: ${w.avg} tasks on average over ${w.days.length} day${w.days.length === 1 ? '' : 's'}. Click to list them`;
+        bar.style.setProperty('--ratio', String(w.avg / max));
+        bar.innerHTML =
+          `<span class="workload-bar-value">${w.avg}</span>` +
+          '<span class="workload-bar-fill"></span>' +
+          `<span class="workload-bar-label">${w.label}</span>`;
+        plot.appendChild(bar);
+      }
+      const avgLine = document.createElement('div');
+      avgLine.className = 'workload-avg';
+      avgLine.style.setProperty('--ratio', String(workload.avg / max));
+      avgLine.innerHTML = `<span>avg ${workload.avg}</span>`;
+      plot.appendChild(avgLine);
+      card.appendChild(plot);
+
+      const callout = workloadCallout(workload);
+      if (callout) card.appendChild(insightCallout(`${callout} Click a bar to list those days.`));
+
+      const list = document.createElement('div');
+      list.className = 'workload-days';
+      list.hidden = true;
+      card.appendChild(list);
+      card.addEventListener('click', (e) => {
+        const bar = e.target.closest('[data-workload-day]');
+        if (!bar) return;
+        const wasOpen = bar.getAttribute('aria-expanded') === 'true';
+        plot.querySelectorAll('.workload-bar').forEach(b => { b.classList.remove('selected'); b.setAttribute('aria-expanded', 'false'); });
+        if (wasOpen) { list.hidden = true; list.innerHTML = ''; return; }
+        bar.classList.add('selected');
+        bar.setAttribute('aria-expanded', 'true');
+        const w = workload.weekdays.find(x => x.label === bar.dataset.workloadDay);
+        list.innerHTML = '';
+        const head = document.createElement('p');
+        head.className = 'workload-days-title';
+        head.textContent = `${w.label} · ${w.days.length} day${w.days.length === 1 ? '' : 's'}, newest first`;
+        list.appendChild(head);
+        const chips = document.createElement('div');
+        chips.className = 'workload-day-chips';
+        [...w.days].reverse().forEach(({ dayKey, count }) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'workload-day-chip';
+          chip.dataset.openDay = dayKey;
+          chip.title = 'Open this day on the Desk';
+          chip.textContent = `${printShortDate(dayKey)} · ${count}`;
+          chips.appendChild(chip);
+        });
+        list.appendChild(chips);
+        list.hidden = false;
+      });
+      return card;
+    }
+
+    const PLANNING_PARTS = [
+      ['sameDay', 'Same day', 'plan-same'],
+      ['soon', '1–3 days ahead', 'plan-soon'],
+      ['ahead', '4+ days ahead', 'plan-ahead'],
+      ['after', 'Logged after', 'plan-after'],
+    ];
+
+    function planningCallout(mix) {
+      const pct = (n) => Math.round((n / mix.total) * 100);
+      const same = pct(mix.sameDay);
+      const ahead = pct(mix.soon + mix.ahead);
+      const after = mix.after ? ` ${mix.after} logged after the day.` : '';
+      if (same >= 60) return `${same}% of tasks are written the day you do them. The planned-ahead ones are worth a glance at the start of the week.${after}`;
+      if (ahead >= 40) return `${ahead}% of tasks are planned at least a day ahead.${after}`;
+      return `${same}% are written the same day and ${ahead}% are planned ahead.${after}`;
+    }
+
+    function renderPlanningCard(range) {
+      const mix = computePlanningMix(state.data.days, range);
+      if (mix.total < 3) return null;
+      const card = insightCard('planning-card', 'How You Plan', 'When each task was written, compared with the day it sits on. Recurring and carried tasks are left out');
+      const stack = document.createElement('div');
+      stack.className = 'planning-stack';
+      for (const [key, label, cls] of PLANNING_PARTS) {
+        if (!mix[key]) continue;
+        const pct = Math.round((mix[key] / mix.total) * 100);
+        const seg = document.createElement('span');
+        seg.className = `planning-seg ${cls}`;
+        seg.dataset.plan = key;
+        seg.style.flexGrow = String(mix[key]);
+        seg.title = `${label}: ${mix[key]} (${pct}%)`;
+        if (pct >= 8) seg.textContent = `${pct}%`;
+        stack.appendChild(seg);
+      }
+      card.appendChild(stack);
+      card.appendChild(insightLegend(PLANNING_PARTS.map(([key, label, cls]) => [cls, `${label} · ${mix[key]}`])));
+      card.appendChild(insightCallout(planningCallout(mix)));
+      return card;
+    }
+
+    function renderCheckinsCard(today) {
+      const desks = ['work', 'personal'].map((ctx) => {
+        let days = {};
+        if (state.listContext === ctx) days = state.data.days;
+        else {
+          try { days = JSON.parse(readStorage(getStorageKey(ctx)) || '{}').days || {}; } catch (_) { days = {}; }
+        }
+        return { ctx, label: ctx === 'work' ? 'Work' : 'Personal', ...computeDeskCheckins(days, today) };
+      });
+      if (desks.every(d => !d.count)) return null;
+      const card = insightCard('checkins-card', 'Desk Check-ins', 'Days you added, edited, or commented on something in each desk, last 90 days');
+      const longDate = (k) => dateFromKey(k).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      for (const d of desks) {
+        const row = document.createElement('div');
+        row.className = 'checkins-row';
+        row.dataset.desk = d.ctx;
+        const name = document.createElement('span');
+        name.className = 'checkins-name';
+        name.textContent = d.label;
+        const strip = document.createElement('div');
+        strip.className = 'checkins-strip';
+        strip.setAttribute('aria-hidden', 'true');
+        for (const cell of d.cells) {
+          const i = document.createElement('i');
+          const dow = dateFromKey(cell.dayKey).getDay();
+          i.className = cell.on ? 'on' : (dow === 0 || dow === 6 ? 'weekend' : '');
+          i.title = `${longDate(cell.dayKey)}${cell.on ? ' · checked in' : ''}`;
+          strip.appendChild(i);
+        }
+        const stat = document.createElement('span');
+        stat.className = 'checkins-stat';
+        const parts = [`<b>${d.count}</b> of ${d.span} days`];
+        if (d.lastActive === today) parts.push('last active <b>today</b>');
+        else if (d.lastActive) {
+          const ago = daysBetweenKeys(d.lastActive, today);
+          parts.push(`last active <b>${ago === 1 ? 'yesterday' : `${ago} days ago`}</b>`);
+        }
+        if (d.longestGap && d.longestGap.days >= 3) {
+          parts.push(`longest gap <b>${d.longestGap.days} days</b> (${printShortDate(d.longestGap.from)} – ${printShortDate(d.longestGap.to)})`);
+        }
+        stat.innerHTML = parts.join(' · ');
+        row.append(name, strip, stat);
+        card.appendChild(row);
+      }
+      const gappy = desks.filter(d => d.longestGap && d.longestGap.days >= 7).sort((a, b) => b.longestGap.days - a.longestGap.days)[0];
+      if (gappy) {
+        card.appendChild(insightCallout(`${gappy.label} went ${gappy.longestGap.days} days without a check-in (${printShortDate(gappy.longestGap.from)} – ${printShortDate(gappy.longestGap.to)}). While you're on the other desk, its tab badge counts open tasks there.`));
+      }
+      return card;
+    }
+
     function renderRecurringCard(range, today) {
       const rows = computeRecurringFollowThrough(range, today);
       if (!rows.length) return null;
@@ -24270,17 +24827,20 @@
         : 0;
       
       const bestDay = mostProductiveWeekday(daily, todayKey());
+      const workload = computeWeekdayWorkload(state.data.days, range, todayKey());
+      const planMix = computePlanningMix(state.data.days, range);
+      const plannedAhead = planMix.total ? `${Math.round(((planMix.soon + planMix.ahead) / planMix.total) * 100)}%` : 'N/A';
 
       metricsCard.innerHTML = `
         <h3 class="metrics-card-title">Productivity Summary</h3>
         <div class="metrics-grid">
-          <div class="metric-item">
-            <div class="metric-value">${completionRate !== null ? completionRate + '%' : 'N/A'}</div>
-            <div class="metric-label">Completion Rate</div>
+          <div class="metric-item" data-metric="per-day" title="Average tasks you added by hand on days you used the desk">
+            <div class="metric-value">${workload.activeDays ? workload.avg : 'N/A'}</div>
+            <div class="metric-label">Tasks per Day</div>
           </div>
-          <div class="metric-item">
-            <div class="metric-value">${avgDailyCompletion}</div>
-            <div class="metric-label">Avg Daily Completions</div>
+          <div class="metric-item" data-metric="planned-ahead" title="Tasks written at least a day before the day they sit on">
+            <div class="metric-value">${plannedAhead}</div>
+            <div class="metric-label">Planned Ahead</div>
           </div>
           <div class="metric-item">
             <div class="metric-value">${carryOverRate}%</div>
@@ -24291,6 +24851,7 @@
             <div class="metric-label">Most Productive Day</div>
           </div>
         </div>
+        <p class="metrics-small" data-metric="completion">Completion rate <b>${completionRate !== null ? completionRate + '%' : 'N/A'}</b> · <b>${avgDailyCompletion}</b> completed per active day</p>
       `;
       const statGrid = document.createElement('div');
       statGrid.className = 'stat-grid';
@@ -24314,6 +24875,8 @@
         statGrid.appendChild(el);
       }
       panel.appendChild(statGrid);
+      const checkinsCard = renderCheckinsCard(todayKey());
+      if (checkinsCard) panel.appendChild(checkinsCard);
 
       // Two columns only when Insights is wide (see .insights-cols); otherwise one column.
       // Each card gets a reading-order slot and is placed once the panel is on screen (balanceInsightColumns).
@@ -24325,12 +24888,16 @@
       rightCol.className = 'insights-col';
       cols.append(leftCol, rightCol);
       panel.appendChild(cols);
-      const COLUMN_SLOTS = { metrics: 0, comparison: 1, streak: 2, chart: 3, carryover: 4, more: 5 };
+      const COLUMN_SLOTS = { metrics: 0, workload: 1, planning: 2, comparison: 3, streak: 4, chart: 5, carryover: 6, more: 7 };
       const addColumnCard = (card, slot) => {
         card.dataset.colOrder = String(slot);
         leftCol.appendChild(card);
       };
       addColumnCard(metricsCard, COLUMN_SLOTS.metrics);
+      const workloadCard = renderWorkloadCard(range, todayKey());
+      if (workloadCard) addColumnCard(workloadCard, COLUMN_SLOTS.workload);
+      const planningCard = renderPlanningCard(range);
+      if (planningCard) addColumnCard(planningCard, COLUMN_SLOTS.planning);
 
       // Period-over-period comparison
       if (totals.activeDays > 0) {
@@ -24735,6 +25302,70 @@
       render();
     }
 
+    // Open tasks on a desk: today's, plus any left open on earlier days
+    function countDeskAttention(days, today) {
+      let dueToday = 0;
+      let leftOpen = 0;
+      let oldest = null;
+      for (const [key, day] of Object.entries(days || {})) {
+        if (key > today) continue;
+        for (const item of day?.items || []) {
+          if (item?.type !== 'task' || item.completed || item.shelved || item.awaiting) continue;
+          if (key === today) dueToday++;
+          else {
+            leftOpen++;
+            if (!oldest || key < oldest) oldest = key;
+          }
+        }
+      }
+      return { dueToday, leftOpen, total: dueToday + leftOpen, oldest };
+    }
+
+    // Re-parses the other desk only when its saved copy changes
+    function deskAttention(context, today = todayKey()) {
+      const cache = deskAttention.cache || (deskAttention.cache = {});
+      const raw = readStorage(getStorageKey(context)) || '';
+      const hit = cache[context];
+      if (hit && hit.raw === raw && hit.today === today) return hit.result;
+      let days = {};
+      try { days = raw ? JSON.parse(raw).days || {} : {}; } catch (_) {}
+      const result = countDeskAttention(days, today);
+      cache[context] = { raw, today, result };
+      return result;
+    }
+
+    function deskAttentionText(info) {
+      const since = info.oldest && dateFromKey(info.oldest).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      return [
+        info.dueToday && `${info.dueToday} open today`,
+        info.leftOpen && `${info.leftOpen} left open since ${since}`,
+      ].filter(Boolean);
+    }
+
+    function syncDeskBadges() {
+      const today = todayKey();
+      for (const [ctx, tab, label] of [['work', els.tabWork, 'Work'], ['personal', els.tabPersonal, 'Personal']]) {
+        const info = state.listContext === ctx ? null : deskAttention(ctx, today);
+        let badge = tab.querySelector('.desk-tab-badge');
+        if (!info?.total) {
+          badge?.remove();
+          tab.removeAttribute('title');
+          tab.removeAttribute('aria-label');
+          continue;
+        }
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'desk-tab-badge';
+          badge.setAttribute('aria-hidden', 'true');
+          tab.appendChild(badge);
+        }
+        badge.textContent = info.total > 9 ? '9+' : String(info.total);
+        const parts = deskAttentionText(info);
+        tab.title = `${label}: ${parts.join(' · ')}`;
+        tab.setAttribute('aria-label', `${label}, ${parts.join(', ')}`);
+      }
+    }
+
     function renderSidebar() {
       const isDesk = state.activeTab === 'desk';
       const isProjects = state.listContext === 'projects';
@@ -24746,6 +25377,7 @@
       els.tabWork.classList.toggle('active', isWork);
       els.tabPersonal.classList.toggle('active', isPersonal);
       els.tabProjects.classList.toggle('active', isProjects);
+      syncDeskBadges();
 
       if (els.logoSub) {
         if (isProjects) {
