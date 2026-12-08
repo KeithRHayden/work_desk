@@ -3562,14 +3562,13 @@ test.describe('Streak weekend handling', { tag: ['@insights'] }, () => {
     await page.goto(DESK_URL);
     await dismissAuthModal(page);
     const tile = (label: string) => page.locator('.stat-card', { has: page.locator('.stat-card-label', { hasText: new RegExp(`^${label}$`, 'i') }) });
-    const metric = (label: string) => page.locator('.metric-item', { has: page.locator('.metric-label', { hasText: label }) }).locator('.metric-value');
     const aceCounts = page.locator('.tags-card .tag-breakdown-row[data-tag="ace"] .tag-breakdown-counts');
 
     await page.locator('#tab-insights').click();
     await expect(tile('Still open').locator('.stat-card-value')).toHaveText('1');
     await expect(tile('Still open').locator('.stat-card-sub')).toHaveText('+ 2 planned');
     await expect(tile('Active days').locator('.stat-card-value')).toHaveText('2');
-    await expect(metric('Completion Rate')).toHaveText('75%');
+    await expect(page.locator('.productivity-metrics-card .metrics-small')).toContainText('Completion rate 75%');
     await expect(aceCounts).toHaveText('0 done · 1 open · 2 planned');
     await expect(page.locator('.stat-card-sub')).toHaveCount(1);
 
@@ -3583,7 +3582,7 @@ test.describe('Streak weekend handling', { tag: ['@insights'] }, () => {
     await expect(tile('Completed').locator('.stat-card-value')).toHaveText('4');
     await expect(tile('Still open').locator('.stat-card-sub')).toHaveText('+ 1 planned');
     await expect(tile('Active days').locator('.stat-card-value')).toHaveText('2');
-    await expect(metric('Completion Rate')).toHaveText('80%');
+    await expect(page.locator('.productivity-metrics-card .metrics-small')).toContainText('Completion rate 80%');
     await expect(aceCounts).toHaveText('1 done · 1 open · 1 planned');
 
     // Next week holds only planned tasks: Insights still opens, with nothing open yet
@@ -8132,7 +8131,7 @@ test.describe('Daily breakdown trimming 1.22.1', { tag: ['@insights', '@options'
 });
 
 test.describe('Insights two columns on wide screens 1.22.1', { tag: ['@insights', '@phone'] }, () => {
-  const CARDS = ['productivity-metrics-card', 'comparison-card', 'streak-card', 'chart-card', 'carryover-card', 'tags-card', 'lingering-card', 'shelved-card'];
+  const CARDS = ['productivity-metrics-card', 'workload-card', 'planning-card', 'comparison-card', 'streak-card', 'chart-card', 'carryover-card', 'tags-card', 'lingering-card', 'shelved-card'];
   async function openInsights(page: Page, viewport: { width: number; height: number }, touch = false) {
     await page.setViewportSize(viewport);
     await page.clock.setFixedTime(new Date('2026-10-27T10:00:00'));
@@ -8188,13 +8187,16 @@ test.describe('Insights two columns on wide screens 1.22.1', { tag: ['@insights'
 
   test('1920px: tiles across the top, Streak and the breakdown as half-width cards, balanced columns, Day-by-day full width', async ({ page }) => {
     await openInsights(page, { width: 1920, height: 1080 });
-    const [summary, comparison, streak, chart] = await boxes(page);
+    const [summary, workload, planning, comparison, streak, chart] = await boxes(page);
     const tiles = (await page.locator('.insights-panel .stat-grid').boundingBox())!;
-    expect(tiles.y + tiles.height).toBeLessThan(summary.y);
-    expect(summary.y).toBe(comparison.y);
-    expect(comparison.x).toBeGreaterThan(summary.x + summary.w);
+    const checkins = (await page.locator('.insights-panel > .checkins-card').boundingBox())!;
+    expect(tiles.y + tiles.height).toBeLessThan(checkins.y);
+    expect(checkins.y + checkins.height).toBeLessThan(summary.y);
+    expect(checkins.width).toBeGreaterThan(summary.w * 2);
+    expect(summary.y).toBe(workload.y);
+    expect(workload.x).toBeGreaterThan(summary.x + summary.w);
     expect(summary.w).toBeGreaterThan(700);
-    for (const card of [streak, chart]) expect(card.w).toBe(summary.w);
+    for (const card of [planning, comparison, streak, chart]) expect(card.w).toBe(summary.w);
     await expectBalanced(page);
     const table = (await page.locator('.insights-panel > .insight-section', { hasText: 'Day-by-day detail' }).boundingBox())!;
     const colsBox = (await page.locator('.insights-cols').boundingBox())!;
@@ -11015,6 +11017,26 @@ test.describe('Awaiting reply 1.27.0', { tag: ['@board', '@calendar', '@insights
     await expect(page.locator('#sidebar-calendar .cal-legend-awaiting')).toContainText('Awaiting reply · 3');
   });
 
+  test('the who box lines up with the task text instead of running under the complete edge, in comfortable and compact', async ({ page }) => {
+    await openDesk(page);
+    const card = page.locator('#item-t1');
+    const box = async (sel: string) => (await card.locator(sel).first().boundingBox())!;
+    for (const density of ['comfortable', 'compact']) {
+      await page.evaluate((d) => document.getElementById('desk-view')!.setAttribute('data-density', d), density);
+      await (await openCardMenu(page, 'Draft the IDS runbook')).locator('button', { hasText: 'Awaiting reply…' }).click();
+      const input = card.locator('.awaiting-entry-input');
+      await expect(input).toBeFocused();
+      await input.pressSequentially('Asif, John');
+      const edge = await box('.complete-edge');
+      const field = await box('.awaiting-entry-input');
+      const text = await box('.item-content');
+      expect(field.x, density).toBeGreaterThanOrEqual(edge.x + edge.width);
+      expect(Math.abs(field.x - text.x), density).toBeLessThanOrEqual(1);
+      await card.getByRole('button', { name: 'Cancel' }).click();
+      await expect(card.locator('.awaiting-entry')).toHaveCount(0);
+    }
+  });
+
   test('⋮ on an awaiting card: no Start; Change who… edits the name, Enter saves, and Bring back returns it to Active', async ({ page }) => {
     await openDesk(page);
     let menu = await openCardMenu(page, 'Legal sign-off');
@@ -11585,5 +11607,326 @@ test.describe('Upcoming recurring tasks', { tag: ['@recurring', '@calendar'] }, 
     await calDay(page, 'December 5, 2026').click();
     await expect(page.locator('.upcoming-recurring')).toHaveCount(0);
     await expect(page.locator('#item-lists .empty-state')).toBeVisible();
+  });
+});
+
+type SeedTask = { id: string; content: string; [k: string]: unknown };
+type SeedDays = Record<string, SeedTask[]>;
+/** Fixed at Tue Dec 8, 2026, auto carry off. Days map to task lists; createdAt defaults to the day itself. */
+async function open129(page: Page, opts: { work?: SeedDays; personal?: SeedDays; templates?: object[]; ctx?: string } = {}) {
+  await page.clock.setFixedTime(new Date('2026-12-08T10:00:00'));
+  await page.addInitScript((o) => {
+    if (localStorage.getItem('v129-seeded')) return;
+    localStorage.setItem('v129-seeded', '1');
+    const build = (map: Record<string, any[]> = {}) => {
+      const days: Record<string, unknown> = {};
+      for (const [k, list] of Object.entries(map)) {
+        days[k] = { date: k, items: list.map((t) => ({ type: 'task', completed: false, shelved: false, boardColumn: 'new', comments: [], createdAt: `${k}T09:00:00`, ...t })) };
+      }
+      return { days, deletedIds: {} };
+    };
+    localStorage.setItem('work-desk-list-context', o.ctx || 'work');
+    localStorage.setItem('work-desk-auto-carry-forward', 'false');
+    localStorage.setItem('work-desk-data-work', JSON.stringify(build(o.work)));
+    localStorage.setItem('work-desk-data-personal', JSON.stringify(build(o.personal)));
+    localStorage.setItem('work-desk-recurring-work', JSON.stringify({ templates: o.templates || [], deletedIds: {} }));
+  }, opts);
+  await page.goto(DESK_URL);
+  await dismissAuthModal(page);
+  await expect(page.locator('#add-form')).toBeVisible();
+}
+
+test.describe('Other-desk tab badge', { tag: ['@sidebar', '@board'] }, () => {
+  const personal: SeedDays = {
+    '2026-12-04': [{ id: 'p-old', content: 'Renew registration' }],
+    '2026-12-08': [
+      { id: 'p-a', content: 'Pick up dry cleaning' },
+      { id: 'p-b', content: 'Call the vet' },
+      { id: 'p-done', content: 'Done already', completed: true },
+      { id: 'p-wait', content: 'Waiting on plumber', awaiting: true, awaitingFrom: 'Plumber', awaitingSince: '2026-12-07', boardColumn: 'active' },
+    ],
+    '2026-12-09': [{ id: 'p-future', content: 'Tomorrow thing' }],
+  };
+  const work: SeedDays = {
+    '2026-12-07': Array.from({ length: 6 }, (_, i) => ({ id: `w7-${i}`, content: `Monday task ${i}` })),
+    '2026-12-08': Array.from({ length: 8 }, (_, i) => ({ id: `w8-${i}`, content: `Tuesday task ${i}` })),
+  };
+
+  test('on Work, the Personal tab counts open today plus left open, with the breakdown on hover; Work itself has none', async ({ page }) => {
+    await open129(page, { work, personal });
+    const badge = page.locator('#tab-personal .desk-tab-badge');
+    await expect(badge).toHaveText('3');
+    await expect(badge).toHaveAttribute('aria-hidden', 'true');
+    await expect(page.locator('#tab-personal')).toHaveAttribute('title', 'Personal: 2 open today · 1 left open since Fri, Dec 4');
+    await expect(page.locator('#tab-personal')).toHaveAttribute('aria-label', 'Personal, 2 open today, 1 left open since Fri, Dec 4');
+    await expect(page.locator('#tab-work .desk-tab-badge')).toHaveCount(0);
+    await expect(page.locator('#tab-projects .desk-tab-badge')).toHaveCount(0);
+  });
+
+  test('it works the other way: on Personal the Work tab shows 9+ for 14 open; completing Personal tasks updates the count back on Work', async ({ page }) => {
+    await open129(page, { work, personal });
+    await page.locator('#tab-personal').click();
+    await expect(page.locator('#tab-personal .desk-tab-badge')).toHaveCount(0);
+    await expect(page.locator('#tab-personal')).not.toHaveAttribute('title', /.+/);
+    await expect(page.locator('#tab-work .desk-tab-badge')).toHaveText('9+');
+    await expect(page.locator('#tab-work')).toHaveAttribute('title', 'Work: 8 open today · 6 left open since Mon, Dec 7');
+
+    for (const text of ['Pick up dry cleaning', 'Call the vet']) {
+      await page.locator('.item-card', { hasText: text }).locator('.complete-edge').click();
+    }
+    await page.locator('#tab-work').click();
+    await expect(page.locator('#tab-personal .desk-tab-badge')).toHaveText('1');
+    await expect(page.locator('#tab-personal')).toHaveAttribute('title', 'Personal: 1 left open since Fri, Dec 4');
+  });
+
+  test('nothing open on the other desk: no badge and no tooltip; the badge shows on the phone layout too', async ({ page }) => {
+    await open129(page, { work, personal: { '2026-12-08': [{ id: 'x', content: 'Done', completed: true }], '2026-12-10': [{ id: 'y', content: 'Later' }] } });
+    await expect(page.locator('#tab-personal .desk-tab-badge')).toHaveCount(0);
+    await expect(page.locator('#tab-personal')).not.toHaveAttribute('title', /.+/);
+    await expect(page.locator('#tab-personal')).not.toHaveAttribute('aria-label', /.+/);
+
+    await page.locator('#tab-personal').click();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator('#tab-work .desk-tab-badge')).toBeVisible();
+    await expect(page.locator('#tab-work .desk-tab-badge')).toHaveText('9+');
+  });
+});
+
+test.describe('Recurring Ends on and the Ended group', { tag: ['@recurring'] }, () => {
+  const modal = (page: Page) => page.locator('#recurring-modal');
+  const row = (page: Page, text: string) => page.locator('.recurring-template-item', { hasText: text });
+  const stored = (page: Page) =>
+    page.evaluate(() => JSON.parse(localStorage.getItem('work-desk-recurring-work') || '{"templates":[]}').templates);
+  const templates = [
+    { id: 'keep', content: 'Standup notes', rule: 'weekdays', days: null, createdAt: '2026-11-01T09:00:00', lastInjectedDate: '2026-12-08' },
+    { id: 'old', content: 'Old reminder', rule: 'daily', days: null, endDate: '2026-12-01', createdAt: '2026-11-01T09:00:00', lastInjectedDate: null },
+  ];
+  async function openPanel(page: Page) {
+    await open129(page, { templates });
+    await page.locator('#recurring-btn').click();
+    await expect(modal(page)).not.toHaveClass(/hidden/);
+  }
+
+  test('an ended template is not added to the desk and starts collapsed under Ended (1)', async ({ page }) => {
+    await open129(page, { templates });
+    await expect(page.locator('.item-card', { hasText: 'Old reminder' })).toHaveCount(0);
+    await page.locator('#recurring-btn').click();
+    const group = modal(page).locator('details.recurring-ended');
+    await expect(group.locator('summary')).toHaveText('Ended (1)');
+    await expect(group).not.toHaveAttribute('open', '');
+    await expect(row(page, 'Old reminder')).toBeHidden();
+    await expect(modal(page).locator('.recurring-template-list').first().locator('.recurring-template-item')).toHaveCount(1);
+    await group.locator('summary').click();
+    await expect(row(page, 'Old reminder')).toBeVisible();
+    await expect(row(page, 'Old reminder').locator('.recurring-ends-mark')).toHaveText('ended Dec 1');
+    await expect(row(page, 'Old reminder').locator('.recurring-next-due')).toHaveText('—');
+    await expect(row(page, 'Old reminder').locator('.recurring-next-due')).toHaveAttribute('title', 'Ended');
+  });
+
+  test('add: a past end date is refused, × clears the date, and a future one shows "until" on the row', async ({ page }) => {
+    await openPanel(page);
+    const form = modal(page).locator('.recurring-add-form');
+    await form.locator('.rich-editor').click();
+    await page.keyboard.type('GZW drop');
+    const ends = page.locator('#recurring-ends-on');
+    const clear = form.locator('.recurring-ends-clear');
+    await expect(clear).toBeHidden();
+    await ends.fill('2026-12-01');
+    await expect(clear).toBeVisible();
+    await form.locator('.recurring-add-btn').click();
+    await expect(page.locator('#toast')).toContainText('Pick an end date of today or later');
+    expect((await stored(page)).some((t: { content: string }) => t.content === 'GZW drop')).toBe(false);
+
+    await clear.click();
+    await expect(ends).toHaveValue('');
+    await expect(clear).toBeHidden();
+    await ends.fill('2026-12-24');
+    await form.locator('.recurring-add-btn').click();
+    await expect(row(page, 'GZW drop').locator('.recurring-ends-mark')).toHaveText('until Dec 24');
+    expect((await stored(page)).find((t: { content: string }) => t.content === 'GZW drop')).toMatchObject({ endDate: '2026-12-24' });
+  });
+
+  test('edit: clearing stores null, a past date moves it to Ended with the modal still open, a later date brings it back', async ({ page }) => {
+    await openPanel(page);
+    const edit = async (text: string) => {
+      await row(page, text).locator('.recurring-more-btn').click();
+      await row(page, text).locator('.recurring-action-link', { hasText: 'Edit' }).click();
+      const form = page.locator('.recurring-template-item.editing');
+      await expect(form).toBeVisible();
+      return form;
+    };
+    let form = await edit('Standup notes');
+    await expect(form.locator('.recurring-ends-input')).toHaveValue('');
+    await form.locator('.recurring-ends-input').fill('2026-12-05');
+    await form.locator('.modal-btn.primary').click();
+    await expect(modal(page)).not.toHaveClass(/hidden/);
+    await expect(modal(page).locator('.recurring-ended-summary')).toHaveText('Ended (2)');
+    await modal(page).locator('.recurring-ended-summary').click();
+    await expect(row(page, 'Standup notes').locator('.recurring-ends-mark')).toHaveText('ended Dec 5');
+
+    form = await edit('Standup notes');
+    await expect(form.locator('.recurring-ends-input')).toHaveValue('2026-12-05');
+    await form.locator('.recurring-ends-clear').click();
+    await form.locator('.modal-btn.primary').click();
+    await expect(modal(page).locator('.recurring-ended-summary')).toHaveText('Ended (1)');
+    await expect(row(page, 'Standup notes').locator('.recurring-ends-mark')).toHaveCount(0);
+    expect((await stored(page)).find((t: { id: string }) => t.id === 'keep').endDate).toBeNull();
+
+    form = await edit('Old reminder');
+    await form.locator('.recurring-ends-input').fill('2026-12-31');
+    await form.locator('.modal-btn.primary').click();
+    await expect(modal(page).locator('.recurring-ended')).toHaveCount(0);
+    await expect(row(page, 'Old reminder').locator('.recurring-ends-mark')).toHaveText('until Dec 31');
+  });
+
+  test('Delete all ended removes every ended template in one click and the modal stays open', async ({ page }) => {
+    await openPanel(page);
+    await row(page, 'Standup notes').locator('.recurring-more-btn').click();
+    await row(page, 'Standup notes').locator('.recurring-action-link', { hasText: 'Edit' }).click();
+    await page.locator('.recurring-template-item.editing .recurring-ends-input').fill('2026-12-02');
+    await page.locator('.recurring-template-item.editing .modal-btn.primary').click();
+    await modal(page).locator('.recurring-ended-summary').click();
+    const clear = modal(page).locator('.recurring-ended-clear');
+    await expect(clear).toHaveText('Delete all 2 ended');
+    await clear.click();
+    await expect(modal(page)).not.toHaveClass(/hidden/);
+    await expect(modal(page).locator('.recurring-ended')).toHaveCount(0);
+    await expect(page.locator('#toast')).toContainText('2 ended recurring tasks removed');
+    expect(await stored(page)).toHaveLength(0);
+  });
+});
+
+test.describe('Recurring suggestion for repeated tasks', { tag: ['@recurring', '@board'] }, () => {
+  const work: SeedDays = {
+    '2026-11-24': [{ id: 'g1', content: 'Check GZW drops', completed: true }, { id: 'w1', content: 'Water plants', completed: true }],
+    '2026-12-01': [{ id: 'g2', content: 'Check GZW drops', completed: true }],
+  };
+  const toast = (page: Page) => page.locator('#toast');
+
+  test('the third day offers it; Set up opens Recurring filled in with a weekly Tuesday guess and the tag', async ({ page }) => {
+    await open129(page, { work });
+    await addTask(page, 'Check GZW drops #gzw');
+    await expect(toast(page)).toContainText('You\'ve added "Check GZW drops" on 2 other days. Make it recurring?');
+    await expect(toast(page).locator('button')).toHaveText(['Set up', 'Not now']);
+    await toast(page).locator('button', { hasText: 'Set up' }).click();
+    await expect(toast(page)).toHaveClass(/hidden/);
+    const modal = page.locator('#recurring-modal');
+    await expect(modal).not.toHaveClass(/hidden/);
+    const form = modal.locator('.recurring-add-form');
+    await expect(form.locator('.rich-editor')).toHaveText('Check GZW drops #gzw');
+    await expect(form.locator('.recurring-rule-select')).toHaveValue('weekly');
+    await expect(form.locator('.day-btn.active')).toHaveAttribute('title', 'Tue');
+    await expect(form.locator('.recurring-prefill-hint')).toHaveText('Filled in from your repeats (Nov 24, Dec 1, Dec 8). Check the schedule, then Add.');
+    await form.locator('.recurring-add-btn').click();
+    const templates = await page.evaluate(() => JSON.parse(localStorage.getItem('work-desk-recurring-work') || '{}').templates);
+    expect(templates).toHaveLength(1);
+    expect(templates[0]).toMatchObject({ content: 'Check GZW drops', rule: 'weekly', days: [2], tags: ['gzw'] });
+    await expect(page.locator('.board-column .item-card', { hasText: 'Check GZW drops' })).toHaveCount(1);
+  });
+
+  test('Not now remembers the text and never asks again; one other day is not enough', async ({ page }) => {
+    await open129(page, { work });
+    await addTask(page, 'Water plants');
+    await expect(toast(page)).toHaveClass(/hidden/);
+
+    await addTask(page, 'Check GZW drops');
+    await toast(page).locator('button', { hasText: 'Not now' }).click();
+    await expect(toast(page)).toHaveClass(/hidden/);
+    await expect(page.locator('#recurring-modal')).toHaveClass(/hidden/);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('work-desk-suggest-recurring-dismissed') || '[]'))).toEqual(['check gzw drops']);
+
+    await page.locator('#sidebar-calendar .cal-day[aria-label^="December 9, 2026"]').click();
+    await addTask(page, 'check GZW drops');
+    await expect(toast(page)).toHaveClass(/hidden/);
+  });
+});
+
+test.describe('Insights: workload, planning, and check-ins', { tag: ['@insights'] }, () => {
+  const n = (day: string, count: number, prefix: string, extra: (i: number) => object = () => ({})) =>
+    Array.from({ length: count }, (_, i) => ({ id: `${prefix}${i}`, content: `${prefix} task ${i}`, completed: true, ...extra(i) }));
+  const work: SeedDays = {
+    '2026-11-30': n('2026-11-30', 4, 'a'),
+    '2026-12-01': n('2026-12-01', 8, 'b'),
+    '2026-12-04': n('2026-12-04', 2, 'c'),
+    '2026-12-07': n('2026-12-07', 6, 'd'),
+    '2026-12-08': n('2026-12-08', 8, 'e', (i) => (i < 2 ? { createdAt: '2026-12-06T09:00:00' } : i === 2 ? { createdAt: '2026-11-30T09:00:00' } : {})),
+  };
+  const personal: SeedDays = {
+    '2026-12-04': [{ id: 'p1', content: 'Renew registration' }],
+    '2026-12-08': [{ id: 'p2', content: 'Call the vet' }],
+  };
+  async function openInsights(page: Page, period = 'Month') {
+    await open129(page, { work, personal });
+    await page.locator('#tab-insights').click();
+    await page.locator('.period-tab', { hasText: period }).click();
+    await expect(page.locator('.insights-panel')).toBeVisible();
+  }
+
+  test('Summary leads with tasks per day and planned ahead; completion rate is the small line', async ({ page }) => {
+    await openInsights(page);
+    const card = page.locator('.productivity-metrics-card');
+    await expect(card.locator('[data-metric="per-day"] .metric-value')).toHaveText('6');
+    await expect(card.locator('[data-metric="planned-ahead"] .metric-value')).toHaveText('13%');
+    await expect(card.locator('.metric-label')).toHaveText(['Tasks per Day', 'Planned Ahead', 'Carry-Over Rate', 'Most Productive Day']);
+    await expect(card.locator('.metrics-small')).toContainText('Completion rate 100%');
+  });
+
+  test('Workload by Weekday: bars and average line; a bar lists its days, again closes, another switches, and a date opens the Desk', async ({ page }) => {
+    await openInsights(page);
+    const card = page.locator('.workload-card');
+    const bars = card.locator('.workload-bar');
+    await expect(bars.locator('.workload-bar-label')).toHaveText(['Mon', 'Tue', 'Fri']);
+    await expect(bars.locator('.workload-bar-value')).toHaveText(['6', '8', '2']);
+    await expect(card.locator('.workload-avg')).toHaveText('avg 6');
+    await expect(card.locator('.insight-callout')).toHaveText("Tue is your heaviest day (8 tasks on average) and Fri your lightest (2). That's about 4× the load of Fri. Click a bar to list those days.");
+    const list = card.locator('.workload-days');
+    await expect(list).toBeHidden();
+
+    await bars.nth(1).click();
+    await expect(page.locator('.insights-panel')).toBeVisible();
+    await expect(bars.nth(1)).toHaveAttribute('aria-expanded', 'true');
+    await expect(list.locator('.workload-days-title')).toHaveText('Tue · 2 days, newest first');
+    await expect(list.locator('.workload-day-chip')).toHaveText(['Dec 8 · 8', 'Dec 1 · 8']);
+    await bars.nth(1).click();
+    await expect(list).toBeHidden();
+    await expect(bars.nth(1)).toHaveAttribute('aria-expanded', 'false');
+
+    await bars.nth(2).click();
+    await bars.nth(0).click();
+    await expect(bars.nth(2)).toHaveAttribute('aria-expanded', 'false');
+    await expect(list.locator('.workload-day-chip')).toHaveText(['Dec 7 · 6']);
+    await list.locator('.workload-day-chip').click();
+    await expect(page.locator('#date-title')).toHaveText('Monday, December 7, 2026');
+  });
+
+  test('How You Plan splits same day, ahead, and after into a stacked bar with a legend', async ({ page }) => {
+    await openInsights(page);
+    const card = page.locator('.planning-card');
+    await expect(card.locator('.planning-seg')).toHaveCount(3);
+    await expect(card.locator('.planning-seg[data-plan="sameDay"]')).toHaveText('88%');
+    await expect(card.locator('.planning-seg[data-plan="soon"]')).toHaveAttribute('title', '1–3 days ahead: 2 (8%)');
+    await expect(card.locator('.planning-seg[data-plan="ahead"]')).toHaveAttribute('title', '4+ days ahead: 1 (4%)');
+    await expect(card.locator('.legend-item')).toHaveText(['Same day · 21', '1–3 days ahead · 2', '4+ days ahead · 1', 'Logged after · 0']);
+    await expect(card.locator('.insight-callout')).toContainText('88% of tasks are written the day you do them.');
+  });
+
+  test('Desk Check-ins: 90 days per desk with count, last active, and longest gap; stays in Week view; no cards with no data', async ({ page }) => {
+    await openInsights(page, 'Week');
+    const card = page.locator('.checkins-card');
+    await expect(card.locator('.checkins-row')).toHaveCount(2);
+    await expect(card.locator('.checkins-name')).toHaveText(['Work', 'Personal']);
+    await expect(card.locator('.checkins-row[data-desk="work"] .checkins-strip i')).toHaveCount(90);
+    await expect(card.locator('.checkins-row[data-desk="work"] .checkins-strip i.on')).toHaveCount(6);
+    await expect(card.locator('.checkins-row[data-desk="work"] .checkins-stat')).toHaveText(/^6 of 90 days · last active today · longest gap 81 days \(Sep 10 – Nov 29\)$/);
+    await expect(card.locator('.checkins-row[data-desk="personal"] .checkins-stat')).toHaveText('2 of 90 days · last active today · longest gap 85 days (Sep 10 – Dec 3)');
+    await expect(card.locator('.insight-callout')).toContainText('Personal went 85 days without a check-in');
+    await expect(page.locator('.workload-card .workload-bar-label')).toHaveText(['Mon', 'Tue']);
+  });
+
+  test('an empty desk shows no new cards', async ({ page }) => {
+    await open129(page, {});
+    await page.locator('#tab-insights').click();
+    await expect(page.locator('.insights-panel')).toBeVisible();
+    await expect(page.locator('.checkins-card, .workload-card, .planning-card')).toHaveCount(0);
   });
 });
