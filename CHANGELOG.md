@@ -6,6 +6,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) with semantic v
 
 ---
 
+## [1.29.1] — 2026-12-08
+
+### Fixed
+
+- The desk tab badge is a small bubble on the tab's corner in your sidebar's own colors, instead of red on some themes, and it no longer squeezes the tab names (with wide fonts like JetBrains Mono, Projects was pushed out)
+
 ## [1.29.0] — 2026-12-08
 
 ### Added
