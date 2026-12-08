@@ -6,6 +6,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) with semantic v
 
 ---
 
+## [1.29.0] — 2026-12-08
+
+### Added
+
+- The other desk's tab shows a count when it has tasks open today or left open on earlier days, so Personal doesn't get missed while you're on Work (and the other way around). Hover it for the breakdown, like "2 open today · 1 left open since Fri, Dec 4"
+- Recurring tasks can end: set Ends on when adding or editing one, and it stops landing after that day. Its row shows "until Dec 24". Handy for a run of dates, such as Monthly on the 12th, 14th, and 24th, ending Dec 24
+- Ended recurring tasks move into a collapsed Ended group at the bottom of the Recurring panel, with Delete all ended to clear them in one click
+- Type the same task by hand on a third day within 60 days and Work Desk offers to make it recurring. Set up opens Recurring filled in, with a schedule guess when the days line up (same weekday, every 2 weeks, or same date). Not now stops asking about that task
+- Insights: Workload by Weekday shows your average tasks per weekday against your overall average; click a bar to list those days. How You Plan shows how many tasks you write the same day, ahead, or after the fact
+- Insights: Desk Check-ins shows a 90-day strip for each desk, with how many days you used it, when you last did, and your longest gap
+
+### Improved
+
+- The Productivity Summary leads with tasks per day and planned ahead. Completion rate moves to a smaller line under them, since it tends to sit near 100%
+
 ## [1.28.1] — 2026-12-08
 
 ### Fixed
