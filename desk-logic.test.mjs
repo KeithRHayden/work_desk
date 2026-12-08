@@ -164,6 +164,7 @@ function bootAppInVm() {
     append(...children) { this.children.push(...children); }
     before() {}
     after() {}
+    remove() {}
     removeChild(child) {
       const idx = this.children.indexOf(child);
       if (idx >= 0) this.children.splice(idx, 1);
@@ -1791,10 +1792,10 @@ describe('1.23.1 Insights layout: tiles on top, Streak and breakdown as column c
     assert.ok(tiles < s.indexOf('panel.appendChild(cols)'));
   });
 
-  it('every summary card gets a reading-order slot: Summary, comparison, Streak, breakdown, Carry-Over, then the rest', () => {
+  it('every summary card gets a reading-order slot: Summary, Workload, How You Plan, comparison, Streak, breakdown, Carry-Over, then the rest', () => {
     const s = src();
-    assert.match(s, /const COLUMN_SLOTS = \{ metrics: 0, comparison: 1, streak: 2, chart: 3, carryover: 4, more: 5 \};/);
-    for (const [card, slot] of [['metricsCard', 'metrics'], ['compCard', 'comparison'], ['streakCard', 'streak'], ['chartSection', 'chart'], ['carryCard', 'carryover']]) {
+    assert.match(s, /const COLUMN_SLOTS = \{ metrics: 0, workload: 1, planning: 2, comparison: 3, streak: 4, chart: 5, carryover: 6, more: 7 \};/);
+    for (const [card, slot] of [['metricsCard', 'metrics'], ['workloadCard', 'workload'], ['planningCard', 'planning'], ['compCard', 'comparison'], ['streakCard', 'streak'], ['chartSection', 'chart'], ['carryCard', 'carryover']]) {
       assert.match(s, new RegExp(`addColumnCard\\(${card}, COLUMN_SLOTS\\.${slot}\\)`), card);
     }
     assert.match(s, /renderTagBreakdownCard\(range\),\s*renderLingeringCard\(todayKey\(\)\),\s*renderShelvedCard\(range, todayKey\(\)\),\s*renderRecurringCard\(range, todayKey\(\)\),\s*renderCarryChainsCard\(range, state\.insightsPeriod\),\s*renderTagTrendCard\(state\.insightsPeriod, state\.insightsAnchor, todayKey\(\)\),\s*\]\.forEach\(\(card, i\) => \{\s*if \(card\) addColumnCard\(card, COLUMN_SLOTS\.more \+ i\);/);
@@ -3292,9 +3293,10 @@ describe('Recurring templates (HTML invariants)', () => {
   });
 
   it('1.22.0 layout: a quick-add bar on top, then one row per template with schedule, next due, and a ⋮ menu', () => {
-    const panel = html.match(/function renderRecurringPanel\(\)\s*\{[\s\S]*?\n    \}/)[0];
+    const panel = html.match(/function renderRecurringPanel\(prefill = null\)\s*\{[\s\S]*?\n    \}/)[0];
     assert.match(panel, /quickRow\.append\(editorWrap, schedulePicker\.ruleSelect, addBtn\);/);
-    assert.match(panel, /form\.append\(quickRow, schedulePicker\.options, skip\.label\);/);
+    assert.match(panel, /extraRow\.append\(skip\.label, ends\.label\);/);
+    assert.match(panel, /form\.append\(quickRow, schedulePicker\.options, extraRow\);/);
     assert.match(panel, /toolbar\.remove\(\);/, 'no B / I / U toolbar');
     assert.match(panel, /buildRecurringRow\(t, today,/);
     assert.match(panel, /note\.textContent = '\* skips holidays and vacations';/);
@@ -3320,7 +3322,7 @@ describe('Recurring templates (HTML invariants)', () => {
     const fnBody = html.match(/function openRecurringEditForm[\s\S]*?hostEl\.appendChild\(editActions\)/);
     assert.ok(fnBody, 'openRecurringEditForm extractable');
     assert.match(fnBody[0], /createRecurringSchedulePicker\(template\)/);
-    assert.match(html, /function renderRecurringPanel\(\)[\s\S]*?createRecurringSchedulePicker\(\)/);
+    assert.match(html, /function renderRecurringPanel\(prefill = null\)[\s\S]*?createRecurringSchedulePicker\(prefill\?\.schedule \|\| \{\}\)/);
     const rules = html.match(/const RECURRING_RULES = \[[\s\S]*?\];/)[0];
     for (const r of ['daily', 'weekdays', 'weekly', 'custom', 'biweekly', 'monthly', 'quarterly']) assert.match(rules, new RegExp(`value: '${r}'`));
   });
@@ -8165,6 +8167,197 @@ describe('1.28.0 Print tasks and upcoming recurring', () => {
     assert.match(fnSource('printTasks'), /window\.addEventListener\('afterprint', cleanup\);\s*window\.print\(\);/);
     assert.match(fnSource('renderCalendar'), /upcomingRecurringOn\(dateKey, day, recurringTemplates, today\)\.length/);
     assert.match(fnSource('renderDesk'), /state\.selectedDate > today && state\.listContext !== 'projects'/);
+  });
+});
+
+describe('1.28.1 who box clears the complete edge', () => {
+  it('the awaiting entry is inset like the task text at every edge width', () => {
+    const inset = (sel, px) => assert.match(html, new RegExp(`${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{ padding-left: ${px}px; \\}`), `${sel} ${px}px`);
+    inset('html[data-complete-edge="on"] .item-card.task-card .awaiting-entry', 28);
+    inset('html[data-complete-edge="on"] #desk-view[data-density="compact"] .item-card.task-card .awaiting-entry', 26);
+    inset('html[data-complete-edge="on"] .item-card.task-card .awaiting-entry', 52);
+    inset('html[data-complete-edge="on"] .item-card.task-card .awaiting-entry', 40);
+    for (const px of [28, 52, 40]) {
+      assert.match(html, new RegExp(`html\\[data-complete-edge="on"\\] \\.item-card\\.task-card \\.item\\.task \\{ padding-left: ${px}px;`), `text inset ${px}px`);
+    }
+  });
+});
+
+describe('1.29.0 other-desk badge, recurring end dates and suggestions, new Insights', () => {
+  const TODAY = '2026-12-08';
+  const task = (id, content, extra = {}) => ({ id, type: 'task', content, completed: false, boardColumn: 'new', ...extra });
+  const load = (names) => appFns(names, { state: { ...appState, vacations: [] }, stripHtmlTags: stripTags, todayKey: () => TODAY });
+
+  it('badge count: open tasks today plus tasks left open on past days; done, shelved, waiting, notes, and future days do not count', () => {
+    const { countDeskAttention } = load(['countDeskAttention']);
+    const days = {
+      '2026-12-02': { items: [task('a', 'Old one'), task('b', 'Done', { completed: true })] },
+      '2026-12-04': { items: [task('c', 'Fri one'), task('d', 'Shelf', { shelved: true }), task('e', 'Wait', { awaiting: true })] },
+      [TODAY]: { items: [task('f', 'Today'), { id: 'n', type: 'note', content: 'note' }] },
+      '2026-12-09': { items: [task('g', 'Tomorrow')] },
+    };
+    const info = countDeskAttention(days, TODAY);
+    assert.equal(info.dueToday, 1);
+    assert.equal(info.leftOpen, 2);
+    assert.equal(info.total, 3);
+    assert.equal(info.oldest, '2026-12-02');
+    assert.equal(countDeskAttention({}, TODAY).total, 0);
+  });
+
+  it('badge text reads like the calendar: "N open today" and "N left open since <day>"', () => {
+    const { deskAttentionText } = load(['deskAttentionText']);
+    assert.deepEqual(deskAttentionText({ dueToday: 2, leftOpen: 3, oldest: '2026-12-04' }), ['2 open today', '3 left open since Fri, Dec 4']);
+    assert.deepEqual(deskAttentionText({ dueToday: 0, leftOpen: 1, oldest: '2026-12-07' }), ['1 left open since Mon, Dec 7']);
+    assert.deepEqual(deskAttentionText({ dueToday: 0, leftOpen: 0, oldest: null }), []);
+  });
+
+  it('badge markup: skips the desk you are on, caps at 9+, and the tab title gives the breakdown', () => {
+    const s = fnSource('syncDeskBadges');
+    assert.match(s, /state\.listContext === ctx \? null : deskAttention\(ctx, today\)/);
+    assert.match(s, /info\.total > 9 \? '9\+' : String\(info\.total\)/);
+    assert.match(s, /tab\.title = `\$\{label\}: \$\{parts\.join\(' · '\)\}`/);
+    assert.match(s, /badge\?\.remove\(\);\s*tab\.removeAttribute\('title'\);/);
+    assert.match(fnSource('renderSidebar'), /syncDeskBadges\(\);/);
+    assert.match(html, /\.context-tabs \{ --cal-open: \$\{marks\.open\}; \}/, 'the badge uses the calendar Left open color');
+  });
+
+  it('Ends on: a template stops landing after its end date, including on the end date itself it still lands', () => {
+    const { recurringDueOn, recurringNextDue, recurringHasEnded } = load(['recurringDueOn', 'recurringNextDue', 'recurringHasEnded']);
+    const gzw = { id: 'gzw', content: 'GZW drop', rule: 'monthly', monthBy: 'date', monthDays: [12, 14, 15, 17, 19, 21, 24], endDate: '2026-12-24' };
+    assert.equal(recurringDueOn(gzw, '2026-12-12'), true);
+    assert.equal(recurringDueOn(gzw, '2026-12-24'), true, 'the end date is the last day it lands');
+    assert.equal(recurringDueOn(gzw, '2027-01-12'), false, 'not after the end date');
+    assert.equal(recurringNextDue(gzw, '2026-12-22'), '2026-12-24');
+    assert.equal(recurringNextDue(gzw, '2026-12-25'), null);
+    assert.equal(recurringHasEnded(gzw, '2026-12-24'), false);
+    assert.equal(recurringHasEnded(gzw, '2026-12-25'), true);
+    assert.equal(recurringHasEnded({ ...gzw, endDate: null }, '2027-05-01'), false, 'no end date never ends');
+  });
+
+  it('Ends on: add form rejects a past date, edit stores null when cleared so the cloud copy cannot bring it back', () => {
+    const panel = fnSource('renderRecurringPanel');
+    assert.match(panel, /if \(endDate && endDate < todayKey\(\)\) \{ showToast\('Pick an end date of today or later'\); return; \}/);
+    assert.match(panel, /if \(endDate\) template\.endDate = endDate;/);
+    const edit = fnSource('openRecurringEditForm');
+    assert.match(edit, /buildRecurringEndsInput\(template\.endDate, ''\)/);
+    assert.match(edit, /if \(endDate \|\| templates\[idx\]\.endDate\) templates\[idx\]\.endDate = endDate;/);
+    const { mergeRecurringTemplates } = load(['mergeRecurringTemplates']);
+    const merged = mergeRecurringTemplates([{ id: 'x', content: 'A', rule: 'daily', endDate: null }], [{ id: 'x', content: 'A', rule: 'daily', endDate: '2026-12-24' }]);
+    assert.equal(merged.find(t => t.id === 'x').endDate, null);
+  });
+
+  it('Ended group: ended templates collapse into Ended (N) with one Delete all button', () => {
+    const panel = fnSource('renderRecurringPanel');
+    assert.match(panel, /const ended = templates\.filter\(t => recurringHasEnded\(t, today\)\);/);
+    assert.match(panel, /group\.className = 'recurring-ended';/);
+    assert.match(panel, /summary\.textContent = `Ended \(\$\{ended\.length\}\)`;/);
+    assert.match(panel, /ended\.forEach\(t => markRecurringTemplateDeleted\(t\.id\)\);/);
+    const row = fnSource('buildRecurringRow');
+    assert.match(row, /`\$\{ended \? 'ended' : 'until'\} \$\{formatRecurringEnd\(t\.endDate\)\}`/);
+  });
+
+  it('suggestion: fires on the third day with the same text in 60 days, not for recurring copies, existing templates, or dismissed text', () => {
+    const { findRecurringSuggestion } = load(['findRecurringSuggestion']);
+    const days = {
+      '2026-11-24': { items: [task('1', 'Check GZW drops')] },
+      '2026-12-01': { items: [task('2', '<b>check gzw</b>  drops')] },
+      '2026-12-02': { items: [task('3', 'Check GZW drops', { recurringTemplateId: 't' })] },
+      '2026-09-01': { items: [task('4', 'Check GZW drops')] },
+      [TODAY]: { items: [task('5', 'Check GZW drops')] },
+    };
+    const env = { days, dateKey: TODAY, templates: [], dismissed: [] };
+    const found = findRecurringSuggestion('Check GZW drops', env);
+    assert.equal(found.key, 'check gzw drops');
+    assert.equal(found.otherCount, 2, 'recurring copies and days over 60 days away do not count');
+    assert.deepEqual(found.dates, ['2026-11-24', '2026-12-01', TODAY]);
+    assert.equal(findRecurringSuggestion('Check GZW drops', { ...env, dismissed: ['check gzw drops'] }), null, 'Not now is remembered');
+    assert.equal(findRecurringSuggestion('Check GZW drops', { ...env, templates: [{ content: 'check GZW drops' }] }), null, 'already recurring');
+    const two = { ...days };
+    delete two['2026-11-24'];
+    assert.equal(findRecurringSuggestion('Check GZW drops', { ...env, days: two }), null, 'one other day is not enough');
+    assert.equal(findRecurringSuggestion('ok', env), null, 'too short to be meaningful');
+  });
+
+  it('suggestion schedule guess: same weekday is weekly, 14 days apart is every 2 weeks, same date is monthly, else none', () => {
+    const { guessRecurringSchedule } = load(['guessRecurringSchedule']);
+    assert.deepEqual(guessRecurringSchedule(['2026-11-24', '2026-12-01', '2026-12-08']), { rule: 'weekly', days: [2] });
+    assert.deepEqual(guessRecurringSchedule(['2026-11-10', '2026-11-24', '2026-12-08']), { rule: 'biweekly', startDate: '2026-12-08', days: [2] });
+    assert.deepEqual(guessRecurringSchedule(['2026-10-08', '2026-11-08', '2026-12-08']), { rule: 'monthly', monthBy: 'date', monthDays: [8] });
+    assert.equal(guessRecurringSchedule(['2026-07-14', '2026-11-05', '2026-11-17']), null, 'irregular, like the 1-1 with Sara');
+  });
+
+  it('suggestion toast: Set up opens the prefilled panel, Not now remembers the text', () => {
+    const s = fnSource('maybeSuggestRecurring');
+    assert.match(s, /You've added "\$\{label\}" on \$\{found\.otherCount\} other days\. Make it recurring\?/);
+    assert.match(s, /undoLabel: 'Set up'/);
+    assert.match(s, /openRecurringModal\(\{ content: item\.content, tags: item\.tags \|\| \[\], schedule: found\.schedule, dates: found\.dates \}\)/);
+    assert.match(s, /secondary: \{ label: 'Not now', onClick: \(\) => dismissRecurringSuggestion\(found\.key\) \}/);
+    assert.match(s, /if \(state\.listContext === 'projects'\) return;/);
+    assert.match(fnSource('addItem'), /if \(itemType === 'task'\) maybeSuggestRecurring\(item, state\.selectedDate\);/);
+    assert.match(fnSource('openRecurringModal'), /prefill && typeof prefill\.content === 'string' \? prefill : null/, 'a click event is not a prefill');
+  });
+
+  it('workload by weekday: averages hand-added tasks on active days through today, with a heaviest/lightest callout', () => {
+    const { computeWeekdayWorkload, workloadCallout } = load(['computeWeekdayWorkload', 'workloadCallout']);
+    const n = (count, extra = {}) => ({ items: Array.from({ length: count }, (_, i) => task(`t${i}`, `T${i}`, extra)) });
+    const days = {
+      '2026-11-30': n(4), '2026-12-07': n(6),
+      '2026-12-01': n(9), '2026-12-08': { items: [...n(9).items, task('r', 'R', { recurringTemplateId: 'x' })] },
+      '2026-12-04': n(2),
+      '2026-12-10': n(20),
+    };
+    const w = computeWeekdayWorkload(days, { startKey: '2026-11-30', endKey: '2026-12-13' }, TODAY);
+    assert.deepEqual(w.weekdays.map(d => [d.label, d.avg, d.days.length]), [['Mon', 5, 2], ['Tue', 9, 2], ['Fri', 2, 1]]);
+    assert.equal(w.activeDays, 5);
+    assert.equal(w.avg, 6, 'the future Thursday and the recurring task are left out');
+    assert.equal(workloadCallout(w), "Tue is your heaviest day (9 tasks on average) and Fri your lightest (2). That's about 4.5× the load of Fri.");
+  });
+
+  it('how you plan: same day, 1–3 days ahead, 4+ ahead, and logged after, skipping recurring and carried tasks', () => {
+    const { computePlanningMix, planningCallout } = load(['computePlanningMix', 'planningCallout']);
+    const c = (key) => `${key}T10:00:00`;
+    const days = {
+      '2026-12-08': { items: [
+        task('a', 'A', { createdAt: c('2026-12-08') }), task('b', 'B', { createdAt: c('2026-12-08') }),
+        task('c', 'C', { createdAt: c('2026-12-06') }), task('d', 'D', { createdAt: c('2026-12-01') }),
+        task('e', 'E', { createdAt: c('2026-12-09') }),
+        task('r', 'R', { createdAt: c('2026-12-01'), recurringTemplateId: 'x' }),
+        task('k', 'K', { createdAt: c('2026-12-01'), carriedFrom: '2026-12-01' }),
+        task('z', 'Z'),
+      ] },
+    };
+    const mix = computePlanningMix(days, { startKey: '2026-12-08', endKey: '2026-12-08' });
+    assert.deepEqual(mix, { sameDay: 2, soon: 1, ahead: 1, after: 1, total: 5 });
+    assert.equal(planningCallout(mix), '40% of tasks are planned at least a day ahead. 1 logged after the day.');
+    assert.equal(planningCallout({ sameDay: 5, soon: 2, ahead: 0, after: 3, total: 10 }), '50% are written the same day and 20% are planned ahead. 3 logged after the day.');
+    assert.match(planningCallout({ sameDay: 8, soon: 1, ahead: 1, after: 0, total: 10 }), /^80% of tasks are written the day you do them\./);
+  });
+
+  it('desk check-ins: days added, edited, or commented in the last 90, with the longest gap and last active day', () => {
+    const { computeDeskCheckins } = load(['computeDeskCheckins']);
+    const days = {
+      '2026-10-01': { items: [task('a', 'A', { createdAt: '2026-10-01T09:00:00', updatedAt: '2026-10-02T09:00:00' })] },
+      '2026-12-01': { items: [task('b', 'B', { createdAt: '2026-12-01T09:00:00', comments: [{ id: 'c', content: 'x', createdAt: '2026-12-03T09:00:00' }] })] },
+      '2026-01-05': { items: [task('old', 'Old', { createdAt: '2026-01-05T09:00:00' })] },
+    };
+    const r = computeDeskCheckins(days, TODAY);
+    assert.equal(r.cells.length, 90);
+    assert.equal(r.cells[0].dayKey, '2026-09-10');
+    assert.equal(r.cells[89].dayKey, TODAY);
+    assert.equal(r.count, 4, 'Oct 1, Oct 2 (edited), Dec 1, Dec 3 (commented)');
+    assert.deepEqual(r.longestGap, { from: '2026-10-03', to: '2026-11-30', days: 59 });
+    assert.equal(r.lastActive, '2026-12-03');
+    assert.equal(computeDeskCheckins({}, TODAY).count, 0);
+  });
+
+  it('Insights wiring: Check-ins sits under the tiles, completion rate becomes a small line, the new cards slot in after the Summary', () => {
+    const s = fnSource('renderInsights');
+    assert.match(s, /panel\.appendChild\(statGrid\);\s*const checkinsCard = renderCheckinsCard\(todayKey\(\)\);\s*if \(checkinsCard\) panel\.appendChild\(checkinsCard\);/);
+    assert.match(s, /<p class="metrics-small" data-metric="completion">Completion rate <b>/);
+    assert.match(s, /<div class="metric-label">Tasks per Day<\/div>/);
+    assert.match(s, /<div class="metric-label">Planned Ahead<\/div>/);
+    assert.doesNotMatch(s, /<div class="metric-label">Completion Rate<\/div>/);
+    assert.match(fnSource('renderWorkloadCard'), /chip\.dataset\.openDay = dayKey;/, 'day chips open the day on the Desk');
   });
 });
 
