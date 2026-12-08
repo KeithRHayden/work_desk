@@ -7775,6 +7775,7 @@
     html[data-complete-edge="on"] .item-card.task-card .item.task { padding-left: 28px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "content"; }
     html[data-complete-edge="on"] .item-card.task-card .item.task.has-tags:not(:has(.edit-wrap)) { grid-template-areas: "tags" "content"; }
     html[data-complete-edge="on"] .item-card.task-card .card-action-bar { padding-left: 24px; }
+    html[data-complete-edge="on"] .item-card.task-card .awaiting-entry { padding-left: 28px; }
     html[data-complete-edge="on"] .project-task-card .complete-edge { border-radius: calc(var(--radius) - 1px) 0 0 calc(var(--radius) - 1px); }
     html[data-complete-edge="on"] .project-task-check { display: none; }
     html[data-complete-edge="on"] .project-task-card { padding-left: 30px; }
@@ -7834,6 +7835,7 @@
     html[data-complete-style="label"] #desk-view[data-density="compact"] .complete-edge.is-done::before { content: '✓'; writing-mode: horizontal-tb; transform: none; letter-spacing: 0; font-size: 11px; }
     html[data-complete-edge="on"] #desk-view[data-density="compact"] .board-column .item-card.task-card .item.task:not(:has(.edit-wrap)) { padding-left: 26px; }
     html[data-complete-edge="on"] #desk-view[data-density="compact"] .item-card.task-card .card-action-bar { padding-left: 22px; }
+    html[data-complete-edge="on"] #desk-view[data-density="compact"] .item-card.task-card .awaiting-entry { padding-left: 26px; }
 
     /* Slim headroom: every task reserves a short tag row, so text starts at the same height with or without tags */
     html[data-complete-edge="on"][data-tag-position="slim"] #desk-view:not([data-density="compact"]) .item-card.task-card .item.task:not(:has(.edit-wrap)) {
@@ -7853,6 +7855,7 @@
       html[data-complete-edge="on"] .item-card.task-card .item.task { padding-left: 52px; }
       html[data-complete-edge="on"] .project-task-card { padding-left: 52px; }
       html[data-complete-edge="on"] .item-card.task-card .card-action-bar { padding-left: 48px; }
+      html[data-complete-edge="on"] .item-card.task-card .awaiting-entry { padding-left: 52px; }
       .complete-edge::before { width: 16px; height: 16px; border-width: 2px; }
       .complete-edge.is-done::before { font-size: 16px; }
       html[data-complete-style="diamond"] .complete-edge:not(.is-done)::before { width: 12px; height: 12px; }
@@ -7870,6 +7873,7 @@
       html[data-complete-edge="on"] .item-card.task-card .item.task { padding-left: 40px; }
       html[data-complete-edge="on"] .project-task-card { padding-left: 40px; }
       html[data-complete-edge="on"] .item-card.task-card .card-action-bar { padding-left: 36px; }
+      html[data-complete-edge="on"] .item-card.task-card .awaiting-entry { padding-left: 40px; }
     }
     .tag-chip {
       --tag-fg: var(--accent);
@@ -9726,12 +9730,21 @@
     ];
     const LAST_SEEN_VERSION_KEY = 'work-desk-last-seen-version';
 
-    const APP_VERSION = '1.28.0';
+    const APP_VERSION = '1.28.1';
     const CHANGELOG = [
+      {
+        version: '1.28.1',
+        date: 'Dec 8, 2026',
+        tag: 'latest',
+        sections: [
+          { label: 'Fixed', items: [
+            'Typing who you\'re waiting on no longer runs the box under the card\'s complete edge (the DONE strip); it lines up with the task text',
+          ] },
+        ],
+      },
       {
         version: '1.28.0',
         date: 'Dec 1, 2026',
-        tag: 'latest',
         sections: [
           { label: 'Added', items: [
             'Print your tasks: choose Print… in the account menu (or the phone menu), pick Day, Week, or Month, and use the arrows to step back or ahead. A day prints as a checklist with room to write in; a week or month prints as a record of each day, with what\'s coming up after today',
