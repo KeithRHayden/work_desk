@@ -5046,11 +5046,15 @@
       color: var(--sidebar-text);
     }
     .app-tab:hover { color: var(--sidebar-active); background: var(--sidebar-hover); }
+    /* A corner bubble takes no width, so the three tabs never squeeze, whatever the font */
+    .context-tabs .app-tab:has(.desk-tab-badge) { position: relative; }
     .desk-tab-badge {
-      display: inline-block; min-width: 15px; height: 15px; margin-left: 5px; padding: 0 4px; border-radius: 8px;
-      font-size: 0.6rem; font-weight: 700; line-height: 15px; text-align: center; vertical-align: 1px;
-      background: color-mix(in srgb, var(--cal-open, var(--carried)) 24%, transparent);
-      color: var(--cal-open, var(--carried-ink));
+      position: absolute; top: -5px; right: -3px; z-index: 1;
+      min-width: 14px; height: 14px; padding: 0 3px; border-radius: 7px; box-sizing: border-box;
+      font-family: system-ui, sans-serif; font-size: 0.58rem; font-weight: 700; line-height: 14px; text-align: center;
+      background: var(--sidebar-active); color: var(--sidebar);
+      box-shadow: 0 0 0 2px var(--sidebar);
+      pointer-events: none;
     }
     .app-tab.active {
       background: var(--sidebar-tab-active-bg);
@@ -9827,12 +9831,21 @@
     ];
     const LAST_SEEN_VERSION_KEY = 'work-desk-last-seen-version';
 
-    const APP_VERSION = '1.29.0';
+    const APP_VERSION = '1.29.1';
     const CHANGELOG = [
+      {
+        version: '1.29.1',
+        date: 'Dec 8, 2026',
+        tag: 'latest',
+        sections: [
+          { label: 'Fixed', items: [
+            'The desk tab badge is a small bubble on the tab\'s corner in your sidebar\'s own colors, instead of red on some themes, and it no longer squeezes the tab names (with wide fonts like JetBrains Mono, Projects was pushed out)',
+          ] },
+        ],
+      },
       {
         version: '1.29.0',
         date: 'Dec 8, 2026',
-        tag: 'latest',
         sections: [
           { label: 'Added', items: [
             'The other desk\'s tab shows a count when it has tasks open today or left open on earlier days, so Personal doesn\'t get missed while you\'re on Work (and the other way around). Hover it for the breakdown, like "2 open today · 1 left open since Fri, Dec 4"',
@@ -15381,7 +15394,6 @@
       }
       style.textContent = `#sidebar-calendar { --cal-items: ${marks.items}; --cal-open: ${marks.open}; --cal-holiday: ${marks.holiday}; `
         + `--cal-vacation: ${marks.vacation}; --cal-vacation-date: ${marks.vacationDate}; --cal-awaiting: ${marks.awaiting}; }`
-        + ` .context-tabs { --cal-open: ${marks.open}; }`
         + ` :root { --awaiting-ink: ${awaitingInk};${columnActive ? ` --active-ink: ${columnActive};` : ''}${marks.insightCarried ? ` --insight-carried: ${marks.insightCarried};` : ''} }`;
     }
 
