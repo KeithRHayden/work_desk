@@ -6,6 +6,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) with semantic v
 
 ---
 
+## [1.29.2] — 2026-12-09
+
+### Improved
+
+- The desk tab count is quieter: a small dimmed number after the tab name, like a footnote, instead of a filled bubble. Hover the tab for the breakdown as before
+
 ## [1.29.1] — 2026-12-08
 
 ### Fixed
