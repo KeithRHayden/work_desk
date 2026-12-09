@@ -10,7 +10,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) with semantic v
 
 ### Improved
 
-- The desk tab count is quieter: a small dimmed number after the tab name, like a footnote, instead of a filled bubble. Hover the tab for the breakdown as before
+- The desk tab count is quieter: a small dimmed number in the tab's top-right corner instead of a filled bubble. Hover the tab for the breakdown as before
 
 ## [1.29.1] — 2026-12-08
 
