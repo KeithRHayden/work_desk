@@ -5046,16 +5046,15 @@
       color: var(--sidebar-text);
     }
     .app-tab:hover { color: var(--sidebar-active); background: var(--sidebar-hover); }
-    /* A footnote-style number hung off the end of the name: a 1px box with -1px margin takes no room, so the three tabs never squeeze.
-       Only the number is positioned; a positioned name would sit over the next tab and block its clicks */
+    /* A small dimmed number in the tab's top-right corner, taking no room so the three tabs never squeeze.
+       Every desk tab is positioned, not just one, so later tabs still paint (and take clicks) over an earlier tab's overflow */
+    .context-tabs .app-tab { position: relative; }
     .desk-tab-badge {
-      display: inline-block; width: 1px; margin-right: -1px; overflow: visible; position: relative; top: -0.4em; margin-left: 0.5px;
-      font-family: system-ui, sans-serif; font-size: 0.55rem; font-weight: 600; line-height: 1; white-space: nowrap; letter-spacing: -0.03em;
-      color: color-mix(in srgb, var(--sidebar-active) 70%, transparent);
+      position: absolute; top: 0; right: 1px;
+      font-family: system-ui, sans-serif; font-size: 0.56rem; font-weight: 600; line-height: 1; white-space: nowrap; letter-spacing: -0.03em;
+      color: color-mix(in srgb, var(--sidebar-active) 65%, transparent);
       pointer-events: none;
     }
-    /* "9+" is twice as wide: tuck it back over the end of the name so it can't reach the next tab */
-    .desk-tab-badge.wide { left: -0.65em; top: -0.75em; }
     .app-tab.active {
       background: var(--sidebar-tab-active-bg);
       color: var(--sidebar-active);
@@ -8825,8 +8824,8 @@
             <button id="tab-insights" class="app-tab" type="button">Insights</button>
           </nav>
           <nav class="context-tabs" aria-label="List type">
-            <button id="tab-work" class="app-tab active" type="button"><span class="desk-tab-label">Work</span></button>
-            <button id="tab-personal" class="app-tab" type="button"><span class="desk-tab-label">Personal</span></button>
+            <button id="tab-work" class="app-tab active" type="button">Work</button>
+            <button id="tab-personal" class="app-tab" type="button">Personal</button>
             <button id="tab-projects" class="app-tab" type="button">Projects</button>
           </nav>
         </div>
@@ -9839,7 +9838,7 @@
         tag: 'latest',
         sections: [
           { label: 'Improved', items: [
-            'The desk tab count is quieter: a small dimmed number after the tab name, like a footnote, instead of a filled bubble. Hover the tab for the breakdown as before',
+            'The desk tab count is quieter: a small dimmed number in the tab\'s top-right corner instead of a filled bubble. Hover the tab for the breakdown as before',
           ] },
         ],
       },
@@ -25378,10 +25377,9 @@
           badge = document.createElement('span');
           badge.className = 'desk-tab-badge';
           badge.setAttribute('aria-hidden', 'true');
-          (tab.querySelector('.desk-tab-label') || tab).appendChild(badge);
+          tab.appendChild(badge);
         }
         badge.textContent = info.total > 9 ? '9+' : String(info.total);
-        badge.classList.toggle('wide', info.total > 9);
         const parts = deskAttentionText(info);
         tab.title = `${label}: ${parts.join(' · ')}`;
         tab.setAttribute('aria-label', `${label}, ${parts.join(', ')}`);
