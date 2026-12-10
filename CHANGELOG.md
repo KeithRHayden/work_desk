@@ -6,6 +6,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) with semantic v
 
 ---
 
+## [1.30.1] — 2026-12-10
+
+### Improved
+
+- The Recurring panel keeps your recurring tasks in their own Your recurring tasks section. It starts closed with a count and the next one due, and remembers whether you left it open
+- Switch the list between Lines and Tiles from the section header. Each row has a weekday strip (M T W T F) showing the days it runs, and a dashed day for every 2 weeks
+- An umbrella icon marks tasks that skip holidays, in place of the * footnote, and a thicker line sets off Close
+- A future day with recurring tasks coming up and nothing else shows the regular board, with Coming up at the top of New, instead of a small list above "Nothing here yet"
+
+### Fixed
+
+- A recurring task added while viewing a future day starts on that day. It no longer lands today first, and Every 2 weeks starts from that day. The row shows "from Jan 7" until then
+- A future day's Coming up box shows a newly added recurring task right away instead of after a refresh
+
 ## [1.30.0] — 2026-12-09
 
 ### Added
