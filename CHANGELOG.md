@@ -6,6 +6,29 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) with semantic v
 
 ---
 
+## [1.30.0] — 2026-12-09
+
+### Added
+
+- Up next in the sidebar, under Today's Progress: short lists of tasks awaiting a reply (with days waited) and tomorrow's tasks. Click one to jump to it. Options → Appearance → Layout turns it off or adds Left open and Recurring soon
+- Calendar rows in Options → Appearance → Layout: Compact (as before), Comfortable, or Tall makes each week of the sidebar calendar taller without widening it
+- Vacation look in Options → Appearance → Layout: keep the band, or switch to a soft tint or a thin outline so today and holidays stand out more
+- Options → Appearance → Board: pick where the status line sits (under or beside a thin progress bar), and turn compact empty sections, matching columns, and card actions on hover on or off. All three are on to start
+- Three new switches in Options → Appearance → Effects, all off to start: Card lift raises a card a little when the mouse is over it, Frosted panels blur a Background pattern behind the header and columns (with See-through and Blur sliders; columns keep their colors unless Matching columns is on), and Seasonal touch drifts snow, petals, fireflies, or leaves through the header for the time of year
+- 24 new themes, 8 in each tier. Light: Porcelain, Lagoon, Matcha, Apricot, Linen, Peony, Wisteria, Miami. Dim: Harbor, Slate Blue, Eucalyptus, Juniper, Cocoa, Copper, Orchid, Smoke. Dark: Abyss, Obsidian, Aurora, Jungle, Espresso, Crimson, Amethyst, Grid
+- Four new background patterns: Brick, Windowpane, Circuit, and Starfield
+
+### Improved
+
+- Finishing a task draws its strike-through like a pen stroke, and finishing the last task of the day gives the progress bar a soft glow with one shine across it
+- Cards glide to their new spot when you finish, move, or drag them instead of jumping, and the board slides left or right when you change days. Reduced motion settings turn all of this off
+- Work / Personal / Projects are plain text tabs with a short underline under the one you're on, so they read as a level below Desk / Insights
+- The day's counts, color key, and Carry button share one line next to a thinner progress bar
+- Empty board sections shrink to one short line, and New / Active / Done share one background with the color kept in each header
+- Card actions (edit, move, comment, tag, ⋮) appear when the mouse is over a card. A comment count stays visible, and touch screens always show them
+- The add bar is slimmer on tablets and computers: Task / Note / Recurring sit inside the input row
+- Awaiting reply cards read "Waiting on Dana · 2 days" in quiet text with a small dot, so you see how long it's been
+
 ## [1.29.2] — 2026-12-09
 
 ### Improved
