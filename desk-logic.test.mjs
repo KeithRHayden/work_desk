@@ -2702,6 +2702,29 @@ describe('recurring due dates and holidays', () => {
     assert.equal(recurringDueOn(t, '2026-08-15'), false); // Saturday
   });
 
+  it('startsOn holds a task back until its first day', () => {
+    const t = { id: 't1', content: 'x', rule: 'weekly', days: [4], startsOn: '2027-01-07' };
+    assert.equal(recurringDueOn(t, '2026-12-10'), false);
+    assert.equal(recurringDueOn(t, '2026-12-31'), false);
+    assert.equal(recurringDueOn(t, '2027-01-07'), true);
+    assert.equal(recurringDueOn(t, '2027-01-14'), true);
+  });
+
+  it('a recurring task added while viewing a future day starts that day; the board redraws on add and close', () => {
+    assert.match(fnSource('recurringDefaultStart'), /state\.selectedDate > today \? state\.selectedDate : today/);
+    assert.match(fnSource('createRecurringSchedulePicker'), /let startDate = initial\.startDate \|\| recurringDefaultStart\(\);/);
+    const panel = fnSource('renderRecurringPanel');
+    assert.match(panel, /if \(startsOn && template\.rule !== 'biweekly'\) template\.startsOn = startsOn;/);
+    assert.match(panel, /if \(injectDueTemplates\(\) > 0\) saveData\(\);\s*render\(\);/);
+    assert.match(fnSource('closeRecurringModal'), /render\(\);/);
+  });
+
+  it('a future day with only Coming up shows the full board, not the empty state', () => {
+    assert.match(html, /if \(tasks\.length === 0 && notes\.length === 0 && upcoming\.length === 0\) \{/);
+    assert.match(html, /if \(tasks\.length > 0 \|\| upcoming\.length > 0\) \{/);
+    assert.doesNotMatch(html, /upcoming-recurring\.standalone|renderUpcomingRecurring\(upcoming, true\)/);
+  });
+
   it('recurringDueOn is schedule only; isDueToday adds the holiday skip', () => {
     const t = { id: 't1', content: 'x', rule: 'daily', lastInjectedDate: null, skipHolidays: true };
     assert.equal(recurringDueOn(t, '2026-01-01'), true);
@@ -3300,15 +3323,52 @@ describe('Recurring templates (HTML invariants)', () => {
     assert.match(panel, /form\.append\(quickRow, schedulePicker\.options, extraRow\);/);
     assert.match(panel, /toolbar\.remove\(\);/, 'no B / I / U toolbar');
     assert.match(panel, /buildRecurringRow\(t, today,/);
-    assert.match(panel, /note\.textContent = '\* skips holidays and vacations';/);
+    assert.doesNotMatch(panel, /skips holidays and vacations';/, '1.30.1: an umbrella icon on the row replaces the * footnote');
     const row = html.match(/function buildRecurringRow\([\s\S]*?\n    \}/)[0];
-    assert.match(row, /item\.append\(main, schedule, next, moreWrap\);/);
+    assert.match(row, /item\.append\(buildRecurringStrip\(t, weekend\), main, schedule, moreWrap\);/);
     assert.match(row, /recurring-rule-badge/);
     assert.match(row, /recurringNextDue\(t, today\)/);
     for (const label of ["'Edit'", "'Add tag'", "'Delete'"]) assert.ok(row.includes(`addMenuItem(${label}`), label);
     assert.match(row, /openRecurringTagEntry\(main, t\)/);
     assert.doesNotMatch(html, /prompt\('Add tag/, 'tags use the tag picker, not a browser prompt');
-    assert.match(html, /\.recurring-template-item \{\s*display: grid;\s*grid-template-columns: minmax\(0, 1fr\) minmax\(0, 10rem\) 6\.5rem 28px;/);
+    assert.match(html, /\.recurring-template-item \{\s*display: grid;\s*grid-template-columns: auto minmax\(0, 1fr\) 28px;\s*grid-template-areas: "strip main more" "strip schedule more";/);
+  });
+
+  it('1.30.1: Your recurring tasks is an inset panel, closed to start, with a remembered Lines / Tiles switch', () => {
+    const panel = fnSource('renderRecurringPanel');
+    assert.match(panel, /const open = localStorage\.getItem\(RECURRING_LIST_OPEN_KEY\) === 'true';/, 'closed unless opened before');
+    assert.match(panel, /const view = localStorage\.getItem\(RECURRING_VIEW_KEY\) === 'tiles' \? 'tiles' : 'lines';/);
+    assert.match(panel, /sectionBody\.hidden = !open;/);
+    assert.match(panel, /undoLabel: 'Show'/, 'adding while closed offers Show');
+    assert.match(fnSource('setRecurringListOpen'), /localStorage\.setItem\(RECURRING_LIST_OPEN_KEY, open \? 'true' : 'false'\)/);
+    assert.match(fnSource('setRecurringView'), /localStorage\.setItem\(RECURRING_VIEW_KEY, next\)/);
+    assert.match(html, /\.recurring-section \{[^}]*border: 1px solid var\(--border\); border-radius: 10px;/);
+    assert.match(html, /--strip-ink: color-mix\(in oklab, var\(--accent\) 70%, lch\(from var\(--recurring-section-bg\) calc\(\(58 - l\) \* 1000\) 0 0\)\);/, 'strip marks push the accent away from the panel');
+    assert.match(html, /\.recurring-strip-day\.on \{ background: var\(--strip-ink\); color: lch\(from var\(--strip-ink\) calc\(\(58 - l\) \* 1000\) 0 0\); \}/, 'black or white letters on filled days');
+    assert.match(html, /\.recurring-section\[data-view="tiles"\] \.recurring-template-list \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+    assert.match(html, /\.recurring-modal-footer \{\s*padding: 16px 24px;\s*border-top: 2px solid/, 'thicker footer line');
+  });
+
+  it('1.30.1: the weekday strip, weekend columns, and the closed-section peek', () => {
+    const api = new Function('DAY_LABELS', 'recurringNextDue', 'formatNextDue', `
+      ${fnSource('recurringStripDays').replace(/^/, 'const STRIP_DAYS = [1, 2, 3, 4, 5, 6, 0];\n')}
+      ${fnSource('recurringStripNeedsWeekend')}
+      ${fnSource('recurringSectionPeek')}
+      return { recurringStripDays, recurringStripNeedsWeekend, recurringSectionPeek };`)(
+      ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+      (t) => t.next,
+      (k) => (k === '2026-12-11' ? 'Tomorrow' : `on ${k}`),
+    );
+    assert.deepEqual(api.recurringStripDays({ rule: 'weekdays' }), ['on', 'on', 'on', 'on', 'on', null, null]);
+    assert.deepEqual(api.recurringStripDays({ rule: 'custom', days: [1, 2, 3, 4] }), ['on', 'on', 'on', 'on', null, null, null]);
+    assert.deepEqual(api.recurringStripDays({ rule: 'biweekly', days: [4] }), [null, null, null, 'alt', null, null, null]);
+    assert.equal(api.recurringStripDays({ rule: 'monthly', monthBy: 'weekday', weeks: [1], days: [3] }), null, 'monthly shows a badge instead');
+    assert.equal(api.recurringStripNeedsWeekend([{ rule: 'weekdays' }, { rule: 'monthly' }]), false);
+    assert.equal(api.recurringStripNeedsWeekend([{ rule: 'weekly', days: [6] }]), true);
+    assert.equal(api.recurringStripNeedsWeekend([{ rule: 'daily' }]), true);
+    assert.equal(api.recurringSectionPeek([{ next: '2026-12-11' }, { next: '2026-12-11' }, { next: '2026-12-14' }], '2026-12-10'), 'next: 2 tomorrow');
+    assert.equal(api.recurringSectionPeek([{ next: '2026-12-15' }, { next: '2026-12-14' }], '2026-12-10'), 'next: on 2026-12-14');
+    assert.equal(api.recurringSectionPeek([{ next: null }], '2026-12-10'), '');
   });
 
   it('the schedule picker is a Repeats dropdown, not a row of buttons', () => {
