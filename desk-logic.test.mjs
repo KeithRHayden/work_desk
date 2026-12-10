@@ -990,21 +990,21 @@ describe('HTML invariants (work-desk.html stays aligned)', () => {
     assert.doesNotMatch(jumpFn[0], /state\.expandedTaskIds\.clear\(\)/);
   });
 
-  it('THEMES contains 108 core themes (36 light, 36 medium, 36 dark) plus 12 seasonal, with complete wireframe properties', () => {
+  it('THEMES contains 132 core themes (44 light, 44 medium, 44 dark) plus 12 seasonal, with complete wireframe properties', () => {
     const themesMatch = html.match(/const THEMES = (\[[\s\S]*?\n    \]);/);
     assert.ok(themesMatch, 'THEMES array not found in work-desk.html');
     const themes = new Function(`return ${themesMatch[1]}`)();
-    assert.equal(themes.length, 120);
-    assert.equal(new Set(themes.map((t) => t.id)).size, 120, 'theme ids must be unique');
-    assert.equal(new Set(themes.map((t) => `${t.name}|${t.dark}|${t.medium}`)).size, 120, 'no two themes share a name within a tier');
+    assert.equal(themes.length, 144);
+    assert.equal(new Set(themes.map((t) => t.id)).size, 144, 'theme ids must be unique');
+    assert.equal(new Set(themes.map((t) => `${t.name}|${t.dark}|${t.medium}`)).size, 144, 'no two themes share a name within a tier');
     const core = themes.filter((t) => !t.season);
     assert.equal(themes.length - core.length, 12, 'expected 12 seasonal themes');
     const light  = core.filter((t) => !t.dark && !t.medium);
     const medium = core.filter((t) => t.medium);
     const dark   = core.filter((t) => t.dark);
-    assert.equal(light.length, 36, 'expected 36 light themes');
-    assert.equal(medium.length, 36, 'expected 36 medium themes');
-    assert.equal(dark.length, 36, 'expected 36 dark themes');
+    assert.equal(light.length, 44, 'expected 44 light themes');
+    assert.equal(medium.length, 44, 'expected 44 medium themes');
+    assert.equal(dark.length, 44, 'expected 44 dark themes');
     for (const [tier, list] of [['light', light], ['medium', medium], ['dark', dark]]) {
       assert.equal(list.length % 4, 0, `${tier} themes should fill the 4-column theme grid (add themes in fours)`);
     }
@@ -1303,7 +1303,7 @@ describe('1.26.1 calendar marks are told apart on every theme', () => {
   });
 
   it('the marks are scoped to the sidebar calendar and every rule keeps the old color as a fallback', () => {
-    assert.match(fnSource('refreshCalendarMarks'), /style\.textContent = `#sidebar-calendar \{ --cal-items:/);
+    assert.match(fnSource('refreshCalendarMarks'), /style\.textContent = `#sidebar-calendar, #sidebar-up-next \{ --cal-items:/, 'Up next uses the same awaiting color');
     assert.match(fnSource('refreshCalendarMarks'), /const palette = THEME_TAG_PALETTES\[themeId\] \|\| null;\s*const marks = buildCalendarMarks\(\{ \.\.\.colors, palette \}\);/);
     for (const re of [
       /\.cal-day\.has-data:not\(\.selected\)::after \{[^}]*background: var\(--cal-items, var\(--sidebar-muted\)\);/,
@@ -1687,8 +1687,8 @@ describe('1.23.3 Phone Options: layout, week strip weekends, tap targets', () =>
     assert.match(layout, /<p class="sidebar-position-note phone-only">Layout settings apply on tablets and computers\. Phones always use the top bar, and the calendar legend and Today's Progress card only appear in the sidebar there\.<\/p>\s*<div class="customize-select-row phone-hide">\s*<label for="sidebar-position-select">/);
     assert.match(layout, /<label class="customize-toggle phone-hide" title="The key under the sidebar calendar">\s*<input id="show-cal-legend-toggle"/);
     assert.match(layout, /<label class="customize-toggle phone-hide" title="The progress card in the sidebar">\s*<input id="show-today-progress-toggle"/);
-    assert.equal((layout.match(/phone-hide/g) || []).length, 3);
-    assert.ok(html.includes('<span class="options-row-desc"><span class="phone-hide">Sidebar side, calendar legend, progress</span><span class="phone-only">Tablets and computers</span></span>'));
+    assert.equal((layout.match(/phone-hide/g) || []).length, 7, 'position, legend, progress, Up next and its lists, calendar rows, vacation look');
+    assert.ok(html.includes('<span class="options-row-desc"><span class="phone-hide">Sidebar side, calendar, progress, Up next</span><span class="phone-only">Tablets and computers</span></span>'));
   });
 
   it('the Layout tooltip says it applies on tablets and computers on a phone', () => {
@@ -2763,7 +2763,7 @@ describe('Holiday-aware recurring in work-desk.html (HTML invariants)', () => {
 });
 
 describe('Medium themes (HTML invariants)', () => {
-  it('all 36 medium themes have CSS [data-theme] rules with color-scheme: dark', () => {
+  it('all 44 medium themes have CSS [data-theme] rules with color-scheme: dark', () => {
     const mediumIds = [
       'fog','overcast','steel','fjord','nimbus','pewter','horizon','denim',
       'lichen','fern','tundra','moss','basalt','dot-matrix',
@@ -2772,8 +2772,9 @@ describe('Medium themes (HTML invariants)', () => {
       'ash','graphite','concrete',
       'unit-zero-mid','unit-one-mid','unit-two-mid','unit-eight-mid',
       'catppuccin-frappe','gruvbox-mid','solarized-mid','rosewood',
+      'harbor','slate-blue','eucalyptus','juniper','cocoa','copper','orchid','smoke',
     ];
-    assert.equal(mediumIds.length, 36);
+    assert.equal(mediumIds.length, 44);
     for (const id of mediumIds) {
       const block = html.match(new RegExp(`\\[data-theme="${id}"\\] \\{([^}]*)\\}`));
       assert.ok(block, `CSS rule for medium theme "${id}" not found`);
@@ -3884,7 +3885,7 @@ describe('View separation and streak preference (HTML invariants)', () => {
 
   it('render() skips desk/insights rendering while in Projects', () => {
     const body = fnSource('render');
-    assert.match(body, /if \(state\.listContext === 'projects'\)\s*\{\s*return;/);
+    assert.match(body, /if \(state\.listContext === 'projects'\)\s*\{\s*motionView = null;\s*return;/);
   });
 
   it('streak toggle lives in the Behavior pane and defaults on', () => {
@@ -4485,13 +4486,14 @@ describe('v1.16.1 patterned backgrounds', () => {
   const build = (ls) => new Function('localStorage', `${consts}\n${block}\n${fnSource('normalizeBgPattern')}\n${fnSource('normalizeBgPatternStrength')}\n${fnSource('readBgPatternState')}\n${fnSource('bgPatternTileUrl')}
     return { BG_PATTERNS, normalizeBgPattern, normalizeBgPatternStrength, readBgPatternState, bgPatternTileUrl };`)(ls);
 
-  it('ships the 16 chosen patterns with unique ids, each a single SVG using the INK placeholder', () => {
+  it('ships the 20 chosen patterns with unique ids, each a single SVG using the INK placeholder', () => {
     const { BG_PATTERNS } = build(store());
     assert.deepEqual(BG_PATTERNS.map(p => p.name), ['Graph paper', 'Plus grid', 'Isometric', 'Diagonal', 'Pinstripe', 'Crosshatch',
       'Hexagon', 'Herringbone', 'Basketweave', 'Chevron', 'Greek key', 'Dot grid',
+      'Brick', 'Windowpane', 'Circuit', 'Starfield',
       'Snow crystals', 'Cherry petals', 'Water ripples', 'Maple leaves']);
-    assert.deepEqual(BG_PATTERNS.slice(12).map(p => p.id), ['snow-crystals', 'cherry-petals', 'ripples', 'maple-leaves']);
-    assert.equal(new Set(BG_PATTERNS.map(p => p.id)).size, 16);
+    assert.deepEqual(BG_PATTERNS.slice(16).map(p => p.id), ['snow-crystals', 'cherry-petals', 'ripples', 'maple-leaves']);
+    assert.equal(new Set(BG_PATTERNS.map(p => p.id)).size, 20);
     assert.equal(BG_PATTERNS.length % 4, 0, 'patterns fill the 4-wide grid');
     for (const p of BG_PATTERNS) {
       assert.match(p.svg, /^<svg xmlns='http:\/\/www\.w3\.org\/2000\/svg' width='[\d.]+' height='[\d.]+'>[\s\S]*<\/svg>$/, p.id);
@@ -5249,9 +5251,9 @@ describe('Phone menu (1.13.0)', () => {
     ]);
   });
 
-  it('phone block hides the moved rows, Today card, version, and gear, and keeps a collapsed sidebar open', () => {
+  it('phone block hides the moved rows, Today card, Up next, version, and gear, and keeps a collapsed sidebar open', () => {
     const phone = phoneBlocks().map(([s, e]) => css.slice(s, e)).join('\n');
-    assert.match(phone, /\.sidebar \.sidebar-backup,\s*\.sidebar \.sidebar-account,\s*#sidebar-today-glance,\s*\.sidebar-version,\s*#whats-new-link,\s*#density-toggle \{ display: none; \}/);
+    assert.match(phone, /\.sidebar \.sidebar-backup,\s*\.sidebar \.sidebar-account,\s*#sidebar-today-glance,\s*#sidebar-up-next,\s*\.sidebar-version,\s*#whats-new-link,\s*#density-toggle \{ display: none; \}/);
     assert.match(phone, /\.sidebar\.collapsed \{ width: 100%;/);
     assert.match(phone, /\.mobile-menu-sheet:not\(\.hidden\) \{[^}]*position: fixed;[^}]*z-index: 91;/);
     assert.match(phone, /\.density-popout \{[^}]*position: fixed;[^}]*bottom: 0;/);
@@ -5314,7 +5316,7 @@ describe('v1.17.0 Options summary list', () => {
 
   it('each row opens a matching section with a back button, and Reset stays on the list', () => {
     const rows = (pane) => [...pane.matchAll(/data-options-open="([\w-]+)"/g)].map(m => m[1]);
-    assert.deepEqual(rows(appearance), ['card-layout', 'typography', 'layout', 'effects', 'background', 'tags']);
+    assert.deepEqual(rows(appearance), ['card-layout', 'board', 'typography', 'layout', 'effects', 'background', 'tags']);
     assert.deepEqual(rows(behavior), ['general', 'tasks', 'projects', 'insights', 'holidays']);
     for (const pane of [appearance, behavior]) {
       for (const id of rows(pane)) {
@@ -5671,7 +5673,7 @@ describe('v1.18.2 Options list descriptions, Back, and spacing', () => {
   const popout = html.slice(html.indexOf('id="density-popout"'), html.indexOf('<!-- Behavior Tab Pane -->') + 20000);
   const DESC = {
     'card-layout': 'Density, complete button, tag spot', typography: 'Text size and font',
-    layout: '<span class="phone-hide">Sidebar side, calendar legend, progress</span><span class="phone-only">Tablets and computers</span>', effects: 'Card glow, gradient header',
+    layout: '<span class="phone-hide">Sidebar side, calendar, progress, Up next</span><span class="phone-only">Tablets and computers</span>', effects: 'Glow, lift, frosted, seasonal',
     background: 'Board pattern and strength', tags: 'Tag colors',
     general: 'Start desk, launch view, week start, weekends, full screen', tasks: 'Delete, carry-forward, collapse, confetti',
     projects: 'Long project notes', insights: 'Streak rules', holidays: 'US and custom holidays, vacations',
@@ -5691,7 +5693,7 @@ describe('v1.18.2 Options list descriptions, Back, and spacing', () => {
     assert.match(fn, /row\.title = `Current: \$\{text\}`/);
   });
   it('every back link reads ‹ Back', () => {
-    assert.equal((html.match(/data-options-back>‹ Back<\/button>/g) || []).length, 11);
+    assert.equal((html.match(/data-options-back>‹ Back<\/button>/g) || []).length, 12);
     assert.doesNotMatch(html, /data-options-back>‹ (Appearance|Behavior)</);
   });
   it('settings after the first get a little space and a faint divider', () => {
@@ -7327,7 +7329,7 @@ describe('1.25.0 theme picker logic', () => {
     const ids = (q) => fns.searchThemes(THEMES, q).map((t) => t.id);
     for (const id of ['rose-pine-dawn', 'rose-pine', 'rose-pine-moon']) assert.ok(ids('ROSE').includes(id), id);
     assert.deepEqual(ids('warm').sort(), THEMES.filter((t) => t.family === 'Warm').map((t) => t.id).sort());
-    assert.equal(ids('dim').length, 36);
+    assert.equal(ids('dim').length, 44);
     assert.deepEqual(ids('dim'), ids('medium'));
     assert.equal(ids('season').length, 12);
     assert.ok(ids('winter').includes('frost'), 'season names count as the family');
@@ -8218,7 +8220,13 @@ describe('1.29.0 other-desk badge, recurring end dates and suggestions, new Insi
     assert.match(s, /tab\.title = `\$\{label\}: \$\{parts\.join\(' · '\)\}`/);
     assert.match(s, /badge\?\.remove\(\);\s*tab\.removeAttribute\('title'\);/);
     assert.match(fnSource('renderSidebar'), /syncDeskBadges\(\);/);
-    assert.match(html, /\.context-tabs \{ --cal-open: \$\{marks\.open\}; \}/, 'the badge uses the calendar Left open color');
+    assert.doesNotMatch(html, /\.context-tabs \{ --cal-open/, 'not the calendar Left open color, which is red on some themes');
+    assert.match(html, /\.desk-tab-badge \{[^}]*color: color-mix\(in srgb, var\(--sidebar-active\) 65%, transparent\);/, 'a dimmed number in the sidebar text color');
+    assert.doesNotMatch(html, /\.desk-tab-badge \{[^}]*background:/, 'no filled bubble (1.29.2)');
+    assert.match(html, /\.desk-tab-badge \{\s*position: absolute; top: 0; right: 1px;/, 'pinned to the tab\'s top-right corner, taking no width');
+    assert.match(html, /\.context-tabs \.app-tab \{ position: relative; \}/, 'all three desk tabs positioned, so DOM order still decides which tab takes the click');
+    assert.match(html, /<button id="tab-personal" class="app-tab" type="button">Personal<\/button>/);
+    assert.match(s, /tab\.appendChild\(badge\);/);
   });
 
   it('Ends on: a template stops landing after its end date, including on the end date itself it still lands', () => {
@@ -8358,6 +8366,378 @@ describe('1.29.0 other-desk badge, recurring end dates and suggestions, new Insi
     assert.match(s, /<div class="metric-label">Planned Ahead<\/div>/);
     assert.doesNotMatch(s, /<div class="metric-label">Completion Rate<\/div>/);
     assert.match(fnSource('renderWorkloadCard'), /chip\.dataset\.openDay = dayKey;/, 'day chips open the day on the Desk');
+  });
+});
+
+describe('1.30.0 sidebar: Up next, calendar rows, vacation look, desk tabs', () => {
+  const TODAY = '2026-12-09';
+  const task = (id, content, extra = {}) => ({ id, type: 'task', content, completed: false, boardColumn: 'new', ...extra });
+  const load = (names) => appFns(names, { state: { ...appState, vacations: [] }, todayKey: () => TODAY, isDayOff: () => false });
+  const ALL = ['awaiting', 'tomorrow', 'leftOpen', 'recurring'];
+  const days = {
+    '2026-12-01': { items: [task('old', 'Left on Dec 1'), task('w1', 'Waiting since Dec 1', { awaiting: true, awaitingSince: '2026-12-01' })] },
+    '2026-12-07': { items: [task('mon', 'Left Monday'), task('done', 'Done', { completed: true }), task('shelf', 'Shelved', { shelved: true }), { id: 'n', type: 'note', content: 'note' }] },
+    '2026-12-08': { items: [task('w2', 'Waiting since yesterday', { awaiting: true, awaitingSince: '2026-12-08' })] },
+    [TODAY]: { items: [task('today', 'Today'), task('w3', 'Waiting today', { awaiting: true })] },
+    '2026-12-10': { items: [task('t1', 'Tomorrow one'), task('t2', 'Tomorrow done', { completed: true }), task('t3', 'Tomorrow wait', { awaiting: true })] },
+    '2026-12-11': { items: [task('fri', 'Friday')] },
+  };
+  const templates = [
+    { id: 'r-fri', content: 'Weekly status', rule: 'weekly', days: [5] },
+    { id: 'r-daily', content: 'Standup', rule: 'daily' },
+    { id: 'r-wkd', content: 'Inbox zero', rule: 'weekdays' },
+    { id: 'r-mon', content: 'Plan the week', rule: 'weekly', days: [1] },
+    { id: 'r-far', content: 'Quarterly review', rule: 'monthly', monthBy: 'date', monthDays: [28] },
+    { id: 'r-ended', content: 'Ended', rule: 'weekly', days: [5], endDate: '2026-12-01' },
+  ];
+
+  it('Awaiting reply: every waiting task up to today, longest wait first, days counted from when it started waiting', () => {
+    const { computeUpNext } = load(['computeUpNext']);
+    const { lists } = computeUpNext(days, templates, TODAY, ['awaiting']);
+    assert.deepEqual(lists.awaiting.map(r => [r.id, r.waited, r.date]), [['w1', 8, '2026-12-01'], ['w2', 1, '2026-12-08'], ['w3', 0, TODAY]]);
+    assert.equal('tomorrow' in lists, false, 'lists that are turned off are not computed');
+  });
+
+  it('Tomorrow: open tasks on the next day only; done and waiting ones stay out', () => {
+    const { computeUpNext } = load(['computeUpNext']);
+    const r = computeUpNext(days, templates, TODAY, ['tomorrow']);
+    assert.equal(r.tomorrow, '2026-12-10');
+    assert.deepEqual(r.lists.tomorrow.map(x => x.id), ['t1']);
+    assert.deepEqual(computeUpNext({}, [], TODAY, ['tomorrow']).lists.tomorrow, []);
+  });
+
+  it('Left open: open tasks from earlier days, oldest first, with days since; today, done, shelved, waiting and notes are left out', () => {
+    const { computeUpNext } = load(['computeUpNext']);
+    const { lists } = computeUpNext(days, templates, TODAY, ['leftOpen']);
+    assert.deepEqual(lists.leftOpen.map(r => [r.id, r.waited]), [['old', 8], ['mon', 2]]);
+  });
+
+  it('Recurring soon: each template\'s next date in the coming week, soonest first, daily and weekday ones included; ended and far-off ones are left out', () => {
+    const { computeUpNext } = load(['computeUpNext', 'recurringNextDue', 'recurringDueOn', 'recurringHasEnded']);
+    const { lists } = computeUpNext(days, templates, TODAY, ['recurring']);
+    assert.deepEqual(lists.recurring.map(r => [r.id, r.date]), [['r-daily', '2026-12-10'], ['r-wkd', '2026-12-10'], ['r-fri', '2026-12-11'], ['r-mon', '2026-12-14']]);
+  });
+
+  it('taller rows move only the band\'s top and bottom, so the first and last vacation days keep their rounded 2px inset', () => {
+    assert.match(html, /\[data-cal-rows="comfortable"\] #sidebar-calendar \.cal-day\.vacation::before \{ top: 5px; bottom: 5px; \}/);
+    assert.match(html, /\[data-cal-rows="tall"\] #sidebar-calendar \.cal-day\.vacation::before \{ top: 7px; bottom: 7px; \}/);
+    assert.doesNotMatch(html, /\[data-cal-rows="[a-z]+"\] #sidebar-calendar \.cal-day\.vacation::before \{ inset:/);
+  });
+
+  it('settings: missing or broken values fall back to the defaults (Up next on with Awaiting reply and Tomorrow; band; compact)', () => {
+    const { normalizeUpNext, normalizeVacationStyle, normalizeCalRows } = load(['normalizeUpNext', 'normalizeVacationStyle', 'normalizeCalRows']);
+    assert.deepEqual(normalizeUpNext(null), { on: true, sections: ['awaiting', 'tomorrow'] });
+    assert.deepEqual(normalizeUpNext('{bad json'), { on: true, sections: ['awaiting', 'tomorrow'] });
+    assert.deepEqual(normalizeUpNext('{"on":false,"sections":["recurring","bogus","awaiting"]}'), { on: false, sections: ['awaiting', 'recurring'] }, 'unknown lists dropped, display order kept');
+    assert.deepEqual(normalizeUpNext({ on: true, sections: [] }), { on: true, sections: [] }, 'every list off is allowed');
+    assert.deepEqual(normalizeUpNext({ sections: ALL }).sections, ALL);
+    assert.equal(normalizeVacationStyle('outline'), 'outline');
+    assert.equal(normalizeVacationStyle('neon'), 'band');
+    assert.equal(normalizeCalRows('tall'), 'tall');
+    assert.equal(normalizeCalRows(null), 'compact');
+  });
+
+  it('settings sync: the three new settings ride along with prefs and apply from the cloud', () => {
+    const store = new Map([['work-desk-prefs-updated-at', '2026-11-01T00:00:00Z']]);
+    const applied = [];
+    const state = { ...appState, vacations: [], customHolidays: [], upNext: { on: true, sections: ['awaiting', 'tomorrow'] } };
+    const { applyCloudPrefs } = appFns(['applyCloudPrefs'], {
+      state,
+      localStorage: { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) },
+      mergeRemoteTagShadeSlots: () => {},
+      applyUpNext: (v) => applied.push(['upNext', v]),
+      applyCalRows: (v) => applied.push(['calRows', v]),
+      applyVacationStyle: (v) => applied.push(['vacationStyle', v]),
+    });
+    const changed = applyCloudPrefs({ updatedAt: '2026-12-09T12:00:00Z', upNext: { on: false, sections: ['leftOpen'] }, calRows: 'tall', vacationStyle: 'tint' });
+    assert.equal(changed, true);
+    assert.deepEqual(applied, [['upNext', { on: false, sections: ['leftOpen'] }], ['calRows', 'tall'], ['vacationStyle', 'tint']]);
+    applied.length = 0;
+    applyCloudPrefs({ updatedAt: '2026-12-09T13:00:00Z', upNext: { ...state.upNext }, calRows: 'bogus', vacationStyle: 'neon' });
+    assert.deepEqual(applied, [], 'unchanged or unknown values do nothing');
+    const prefs = fnSource('readLocalPrefs');
+    assert.match(prefs, /upNext: normalizeUpNext\(localStorage\.getItem\(UP_NEXT_KEY\)\),/);
+    assert.match(prefs, /calRows: normalizeCalRows\(localStorage\.getItem\(CAL_ROWS_KEY\)\),/);
+    assert.match(prefs, /vacationStyle: normalizeVacationStyle\(localStorage\.getItem\(VACATION_STYLE_KEY\)\),/);
+  });
+
+  it('Options → Layout: Up next switch with its four lists, Calendar rows, and Vacation look, all with reset defaults', () => {
+    for (const re of [
+      /<input id="show-up-next-toggle" type="checkbox" checked \/>/,
+      /<div id="up-next-sections" class="up-next-sections phone-hide" role="group" aria-label="Up next lists">/,
+      /<input id="up-next-leftOpen" type="checkbox" data-up-next="leftOpen" \/>Left open<\/label>/,
+      /<input id="up-next-recurring" type="checkbox" data-up-next="recurring" \/>Recurring soon<\/label>/,
+      /<select id="cal-rows-select" aria-label="Calendar rows">\s*<option value="compact">Compact<\/option>\s*<option value="comfortable">Comfortable<\/option>\s*<option value="tall">Tall<\/option>/,
+      /<select id="vacation-style-select" aria-label="Vacation look">\s*<option value="band">Band<\/option>\s*<option value="tint">Soft tint<\/option>\s*<option value="outline">Thin outline<\/option>/,
+    ]) assert.match(html, re);
+    assert.match(mainScript, /'show-up-next-toggle': true, 'up-next-awaiting': true, 'up-next-tomorrow': true, 'up-next-leftOpen': false, 'up-next-recurring': false,/);
+    assert.match(fnSource('applyUpNext'), /cb\.disabled = !state\.upNext\.on;/, 'the lists grey out while Up next is off');
+  });
+
+  it('CSS: underlined desk tabs, the two lighter vacation looks, and taller rows that keep the width', () => {
+    assert.match(html, /\.context-tabs \.app-tab\.active \{ background: none; box-shadow: none; color: var\(--sidebar-active\); font-weight: 600; \}/);
+    assert.match(html, /\.context-tabs \.app-tab\.active::after \{[^}]*bottom: 1px; height: 2px;[^}]*background: var\(--accent\); pointer-events: none;/);
+    assert.match(html, /\[data-vacation-style="tint"\] \.cal-day\.vacation::before,\s*\[data-vacation-style="tint"\] \.cal-legend-band \{ background: color-mix\(/);
+    assert.match(html, /\[data-vacation-style="outline"\] \.cal-day\.vacation::before,[^{]*\{[^}]*background: none;/);
+    assert.match(html, /\[data-cal-rows="comfortable"\] #sidebar-calendar \.cal-day \{ aspect-ratio: auto; height: 36px; max-height: none; \}/);
+    assert.match(html, /\[data-cal-rows="tall"\] #sidebar-calendar \.cal-day \{ aspect-ratio: auto; height: 40px; max-height: none; \}/);
+    assert.match(html, /\[data-sidebar-bar\] \.sidebar-up-next \{ display: none; \}/, 'no room for lists in the top or bottom bar');
+    assert.match(fnSource('renderSidebar'), /renderSidebarTodayGlance\(\);\s*renderSidebarUpNext\(\);/);
+  });
+});
+
+describe('1.30.0 main page: Board options, status line, slim add bar, awaiting line', () => {
+  it('awaiting line says how long: since today, 1 day, N days; future or missing dates stay quiet', () => {
+    const { awaitingWaitText } = appFns(['awaitingWaitText']);
+    assert.equal(awaitingWaitText('2026-12-09', '2026-12-09'), 'since today');
+    assert.equal(awaitingWaitText('2026-12-08', '2026-12-09'), '1 day');
+    assert.equal(awaitingWaitText('2026-11-30', '2026-12-09'), '9 days');
+    assert.equal(awaitingWaitText('2026-12-12', '2026-12-09'), 'since today', 'never negative');
+    assert.equal(awaitingWaitText('', '2026-12-09'), '');
+  });
+
+  it('the card writes "Waiting on <name> · <wait>", counting from when it started waiting or the card\'s day', () => {
+    const src = mainScript.slice(mainScript.indexOf("who.className = 'awaiting-from';"), mainScript.indexOf("who.className = 'awaiting-from';") + 400);
+    assert.match(src, /awaitingWaitText\(item\.awaitingSince \|\| state\.selectedDate, todayKey\(\)\)/);
+    assert.match(src, /who\.append\('Waiting on ', name, waited \? ` · \$\{waited\}` : ''\);/);
+    assert.match(html, /\.item\.task \.awaiting-from \{[^}]*color: var\(--text-muted\);/, 'quiet text');
+    assert.match(html, /\.item\.task \.awaiting-from::before \{[^}]*border-radius: 50%;\s*background: var\(--awaiting-ink, #0ea5e9\);/, 'dot in the awaiting color');
+  });
+
+  it('status line: missing or unknown values fall back to Under the bar', () => {
+    const { normalizeStatusLine } = appFns(['normalizeStatusLine']);
+    assert.equal(normalizeStatusLine('beside'), 'beside');
+    assert.equal(normalizeStatusLine('below'), 'below');
+    assert.equal(normalizeStatusLine(null), 'below');
+    assert.equal(normalizeStatusLine('left'), 'below');
+  });
+
+  it('board switches start on and effects switches start off; each writes a data- attribute and its key', () => {
+    const store = new Map();
+    const docEl = { dataset: {} };
+    let pushes = 0;
+    let seasonRenders = 0;
+    const { applyLookToggle, applyStatusLine, lookToggleValue, LOOK_TOGGLES } = appFns(['applyLookToggle', 'applyStatusLine', 'lookToggleValue', 'LOOK_TOGGLES'], {
+      document: { documentElement: docEl, getElementById: () => null },
+      localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)) },
+      schedulePrefsPush: () => { pushes++; },
+      renderSeasonLayer: () => { seasonRenders++; },
+    });
+    const byPref = Object.fromEntries(LOOK_TOGGLES.map(t => [t.pref, t]));
+    for (const p of ['compactEmpty', 'plainColumns', 'hoverActions']) assert.equal(lookToggleValue(byPref[p], null), true, p);
+    for (const p of ['cardLift', 'frosted', 'seasonal']) assert.equal(lookToggleValue(byPref[p], null), false, p);
+    assert.equal(lookToggleValue(byPref.seasonal, 'true'), true);
+    assert.equal(lookToggleValue(byPref.hoverActions, 'false'), false);
+    applyLookToggle('hoverActions', false);
+    assert.equal(docEl.dataset.hoverActions, 'off');
+    assert.equal(store.get('work-desk-hover-actions'), 'false');
+    applyLookToggle('compactEmpty', true, { fromSync: true });
+    assert.equal(docEl.dataset.compactEmpty, 'on');
+    assert.equal(pushes, 1, 'sync-applied values do not push back');
+    assert.equal(seasonRenders, 0);
+    applyLookToggle('seasonal', true);
+    assert.equal(docEl.dataset.seasonal, 'on');
+    assert.equal(seasonRenders, 1, 'turning Seasonal touch on or off redraws the header layer');
+    applyStatusLine('sideways');
+    assert.equal(docEl.dataset.statusLine, 'below');
+    applyStatusLine('beside');
+    assert.equal(store.get('work-desk-status-line'), 'beside');
+    assert.match(mainScript, /applyLookToggle\(toggle\.pref, lookToggleValue\(toggle, localStorage\.getItem\(toggle\.key\)\), \{ fromSync: true \}\);/);
+  });
+
+  it('settings sync: the board switches and status line ride along with prefs and apply from the cloud', () => {
+    const store = new Map([['work-desk-prefs-updated-at', '2026-11-01T00:00:00Z']]);
+    const applied = [];
+    const { applyCloudPrefs } = appFns(['applyCloudPrefs'], {
+      state: { ...appState, vacations: [], customHolidays: [], upNext: { on: true, sections: ['awaiting', 'tomorrow'] } },
+      localStorage: { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) },
+      mergeRemoteTagShadeSlots: () => {},
+      applyLookToggle: (p, v) => applied.push([p, v]),
+      applyStatusLine: (v) => applied.push(['statusLine', v]),
+    });
+    assert.equal(applyCloudPrefs({ updatedAt: '2026-12-09T12:00:00Z', plainColumns: false, hoverActions: true, frosted: false, seasonal: true, statusLine: 'beside' }), true);
+    assert.deepEqual(applied, [['plainColumns', false], ['seasonal', true], ['statusLine', 'beside']], 'hoverActions already on and frosted already off locally, so only real changes apply');
+    applied.length = 0;
+    applyCloudPrefs({ updatedAt: '2026-12-09T13:00:00Z', compactEmpty: 'yes', statusLine: 'left' });
+    assert.deepEqual(applied, [], 'non-boolean and unknown values do nothing');
+    const prefs = fnSource('readLocalPrefs');
+    assert.match(prefs, /\.\.\.Object\.fromEntries\(LOOK_TOGGLES\.map\(\(t\) => \[t\.pref, lookToggleValue\(t, localStorage\.getItem\(t\.key\)\)\]\)\),/);
+    assert.match(prefs, /statusLine: normalizeStatusLine\(localStorage\.getItem\(STATUS_LINE_KEY\)\),/);
+  });
+
+  it('Options → Appearance → Board: status line select and three switches, all reset to on / Under the bar', () => {
+    const at = html.indexOf('data-options-section="board"');
+    const section = html.slice(at, html.indexOf('</section>', at));
+    for (const re of [
+      /<select id="status-line-select" aria-label="Status line">\s*<option value="below">Under the bar<\/option>\s*<option value="beside">Beside the bar<\/option>/,
+      /<input id="compact-empty-toggle" type="checkbox" checked \/>/,
+      /<input id="plain-columns-toggle" type="checkbox" checked \/>/,
+      /<label class="customize-toggle phone-hide"[^>]*>\s*<input id="hover-actions-toggle" type="checkbox" checked \/>/,
+    ]) assert.match(section, re);
+    assert.equal((section.match(/data-new-in="1\.30\.0"/g) || []).length, 4);
+    assert.match(mainScript, /'compact-empty-toggle': true, 'plain-columns-toggle': true, 'hover-actions-toggle': true,/);
+    assert.match(mainScript, /'status-line-select': 'below',/);
+    const { optionsSummaryText } = appFns(['optionsSummaryText']);
+    assert.equal(optionsSummaryText('board', { statusLine: 'below', compactEmpty: true, plainColumns: true, hoverActions: true }), 'Status under bar · Actions on hover');
+    assert.equal(optionsSummaryText('board', { statusLine: 'beside', compactEmpty: false, plainColumns: false, hoverActions: false }), 'Status beside bar · Full empty sections · Tinted columns');
+  });
+
+  it('CSS: hover actions only for a mouse, comment counts stay; matching columns keep the drag highlight; slim add bar skips phones', () => {
+    assert.match(html, /@media \(hover: hover\) and \(pointer: fine\) \{\s*\[data-hover-actions="on"\] \.item-card:not\(:hover, :focus-within\) :is\(\.card-action:not\(\.has-comments\), \.card-action-sep, \.card-overflow-btn\) \{\s*opacity: 0;/);
+    assert.match(html, /\[data-plain-columns="on"\] \.board-column:is\(\.new, \.active, \.done\):not\(\.drag-over\) \{ background: var\(--panel-bg\); \}/);
+    assert.match(html, /\[data-compact-empty="on"\] \.column-empty-icon \{ display: none; \}/);
+    assert.match(html, /\[data-compact-empty="on"\] \.col-subsection\.drop-zone \{ min-height: 0; \}/);
+    assert.match(html, /@media \(min-width: 769px\) \{\s*\.add-form \{ display: flex; flex-wrap: wrap;/);
+    assert.match(html, /\.add-form \.add-row \{ flex: 1 1 240px; min-width: 0; \}/, 'the input drops under the switch before it gets cramped');
+    assert.match(html, /\[data-status-line="below"\] \.progress-bar \{ order: 0; flex: 1 0 100%; \}/);
+    assert.match(html, /\[data-status-line="beside"\] \.progress-bar \{ order: 3; flex: 1 1 80px; min-width: 60px; \}/);
+    assert.match(html, /\[data-status-line\] \.stats-headline-row,\s*\[data-status-line\] \.stats-footer-row \{ display: contents; \}/);
+  });
+});
+
+describe('1.30.0 themes: 8 more per tier', () => {
+  const themes = new Function(`return ${html.match(/const THEMES = (\[[\s\S]*?\n    \]);/)[1]}`)();
+  const byId = Object.fromEntries(themes.map((t) => [t.id, t]));
+  const { contrastRatio } = appFns(['contrastRatio']);
+  const NEW = {
+    light: ['porcelain', 'lagoon', 'matcha', 'apricot', 'linen', 'peony', 'wisteria', 'miami'],
+    medium: ['harbor', 'slate-blue', 'eucalyptus', 'juniper', 'cocoa', 'copper', 'orchid', 'smoke'],
+    dark: ['abyss', 'obsidian', 'aurora', 'jungle', 'espresso', 'crimson', 'amethyst', 'grid'],
+  };
+  const cssBlock = (id) => [...html.matchAll(new RegExp(`\\[data-theme="${id}"\\] \\{([^}]*)\\}`, 'g'))].find((m) => /--accent:/.test(m[1]))?.[1];
+  const cssHex = (block, name) => block.match(new RegExp(`${name}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1].toLowerCase();
+  const favicons = html.match(/const FAVICONS = \{[\s\S]*?\n\s*\};/)[0];
+  const shared = html.match(/Shared semantics for all non-default dark themes[\s\S]*?\{/)[0];
+
+  it('each sits in its tier with a full CSS block matching its tile, a favicon, and the right color-scheme', () => {
+    for (const [tier, ids] of Object.entries(NEW)) {
+      for (const id of ids) {
+        const t = byId[id];
+        assert.ok(t, `${id} missing from THEMES`);
+        assert.equal(tier === 'dark' ? t.dark : tier === 'medium' ? t.medium === true && !t.dark : !t.dark && !t.medium, true, `${id} tier`);
+        const block = cssBlock(id);
+        assert.ok(block, `CSS block for ${id} missing`);
+        for (const v of ['--bg', '--surface', '--sidebar', '--accent', '--text', '--text-muted', '--border']) assert.ok(cssHex(block, v), `${id} missing ${v}`);
+        for (const v of ['bg', 'surface', 'sidebar', 'accent']) assert.equal(cssHex(block, `--${v}`), t[v].toLowerCase(), `${id} ${v} drifted from its tile`);
+        assert.match(favicons, new RegExp(`'${id}':`), `${id} missing from FAVICONS`);
+        if (tier === 'light') assert.match(block, /color-scheme:\s*light/, id);
+        if (tier === 'medium') assert.match(block, /color-scheme:\s*dark/, id);
+        assert.equal(shared.includes(`[data-theme="${id}"]`), tier === 'dark', `${id} shared dark list`);
+      }
+    }
+  });
+
+  it('text, muted text, sidebar text, accent, and the Add button label all read', () => {
+    for (const id of Object.values(NEW).flat()) {
+      const block = cssBlock(id);
+      const [surface, text, muted, sidebar, sideText, accent] = ['--surface', '--text', '--text-muted', '--sidebar', '--sidebar-text', '--accent'].map((v) => cssHex(block, v));
+      assert.ok(contrastRatio(text, surface) >= 4.5, `${id} text`);
+      assert.ok(contrastRatio(muted, surface) >= 3, `${id} muted`);
+      assert.ok(contrastRatio(sideText, sidebar) >= 4.5, `${id} sidebar text`);
+      assert.ok(contrastRatio(accent, surface) >= 3, `${id} accent on cards`);
+      const override = html.match(new RegExp(`\\[data-theme="${id}"\\] \\.add-btn, \\[data-theme="${id}"\\] \\.modal-btn\\.primary \\{ color: (#[0-9a-f]{6}); \\}`));
+      assert.ok(contrastRatio(override ? override[1] : '#ffffff', accent) >= 4.5, `${id} Add button label`);
+    }
+  });
+});
+
+describe('1.30.0 effects: ink strike, all-done shine, smooth moves, day slide, card lift, frosted panels, seasonal touch', () => {
+  it('seasonal touch picks the season from the month: snow in winter, petals in spring, fireflies in summer, leaves in fall', () => {
+    const { seasonFor } = appFns(['seasonFor']);
+    assert.deepEqual(['2026-12-10', '2027-01-05', '2027-02-28'].map(seasonFor), ['snow', 'snow', 'snow']);
+    assert.deepEqual(['2027-03-01', '2027-05-31'].map(seasonFor), ['petal', 'petal']);
+    assert.deepEqual(['2027-06-01', '2027-08-31'].map(seasonFor), ['firefly', 'firefly']);
+    assert.deepEqual(['2027-09-01', '2027-11-30'].map(seasonFor), ['leaf', 'leaf']);
+  });
+
+  it('frosted sliders: See-through 10–65% (default 38) and Blur 0–16px (default 8) clamp, drive the CSS variables, sync, and reset', () => {
+    const { normalizeFrost } = appFns(['normalizeFrost']);
+    assert.equal(normalizeFrost('seeThrough', null), 38);
+    assert.equal(normalizeFrost('seeThrough', 'junk'), 38);
+    assert.equal(normalizeFrost('seeThrough', '5'), 10);
+    assert.equal(normalizeFrost('seeThrough', 90), 65);
+    assert.equal(normalizeFrost('blur', '20'), 16);
+    assert.equal(normalizeFrost('blur', '0'), 0);
+    assert.equal(normalizeFrost('blur', null), 8);
+    const apply = fnSource('applyFrost');
+    assert.match(apply, /setProperty\('--frost-solid', `\$\{100 - frost\.seeThrough\}%`\)/);
+    assert.match(apply, /setProperty\('--frost-blur', `\$\{frost\.blur\}px`\)/);
+    assert.match(mainScript, /return \{ frostSeeThrough: frost\.seeThrough, frostBlur: frost\.blur \};/);
+    assert.match(fnSource('applyCloudPrefs'), /applyFrost\(next, \{ fromSync: true \}\)/);
+    assert.match(fnSource('resetOptionsTab'), /applyFrost\(\{ seeThrough: FROST_LIMITS\.seeThrough\.def, blur: FROST_LIMITS\.blur\.def \}\)/);
+    assert.match(fnSource('applyLookToggle'), /getElementById\('frost-controls'\);\s*if \(controls\) controls\.hidden = !on;/);
+    assert.match(html, /id="frost-alpha" type="range" min="10" max="65" step="1" value="38"/);
+    assert.match(html, /id="frost-blur" type="range" min="0" max="16" step="1" value="8"/);
+  });
+
+  it('frosted columns keep the New / Active / Done tint unless Matching columns is on', () => {
+    for (const col of ['new', 'active', 'done']) {
+      assert.match(html, new RegExp(`\\[data-frosted="on"\\]:not\\(\\[data-plain-columns="on"\\]\\) body\\.has-desk-pattern \\.board-column\\.${col} \\{ --frost-tint:`));
+    }
+    assert.match(html, /backdrop-filter: blur\(var\(--frost-blur\)\) saturate\(1\.15\);/);
+    assert.doesNotMatch(html, /\[data-frosted="on"\] body\.has-desk-pattern \.board-column:not\(\.drag-over\) \{\s*background: color-mix/);
+  });
+
+  it('day slide cancels a slide still running, so quick arrow presses never stack', () => {
+    const src = fnSource('slideBoard');
+    assert.match(src, /getAnimations\(\)\.forEach\(\(a\) => a\.cancel\(\)\);\s*els\.itemLists\.animate\(/);
+  });
+
+  it('all-done shine sweeps only when the day turns done while you watch, never on load, a day change, or under reduced motion', () => {
+    const classes = new Set();
+    const bar = { classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c) }, offsetWidth: 1 };
+    const st = { listContext: 'work', selectedDate: '2026-12-10' };
+    let reduced = false;
+    const { shineIfJustDone } = appFns(['shineIfJustDone'], {
+      state: st, els: { progressBar: bar }, prefersReducedMotion: () => reduced, setTimeout: () => 0,
+    });
+    assert.equal(shineIfJustDone(true), false, 'already done on first draw: no sweep');
+    assert.equal(shineIfJustDone(false), false);
+    assert.equal(shineIfJustDone(true), true, 'finishing the last task sweeps');
+    assert.ok(classes.has('shine'));
+    assert.equal(shineIfJustDone(true), false, 'staying done does not sweep again');
+    shineIfJustDone(false);
+    st.selectedDate = '2026-12-11';
+    assert.equal(shineIfJustDone(true), false, 'moving to a day that is already done does not sweep');
+    shineIfJustDone(false);
+    reduced = true;
+    assert.equal(shineIfJustDone(true), false, 'reduced motion: no sweep');
+    assert.match(fnSource('renderProgressBar'), /const allDone = stats\.completedTasks > 0 && stats\.newTasks === 0 && stats\.activeTasks === 0;\s*els\.progressBar\.classList\.toggle\('all-done', allDone\);\s*shineIfJustDone\(allDone\);/);
+  });
+
+  it('ink strike: finishing a task (edge, checkbox, or drag to Completed) marks it once, and only its next draw animates the line', () => {
+    assert.match(fnSource('celebrateTaskComplete'), /^\s*function celebrateTaskComplete\(taskId\) \{\s*inkStrikeIds\.add\(taskId\);\s*if \(!state\.confetti\) return;/, 'marked before the confetti check, so it works with confetti off');
+    assert.match(fnSource('renderItem'), /if \(inkStrikeIds\.delete\(item\.id\) && item\.completed && state\.strikeCompleted && !prefersReducedMotion\(\)\) \{\s*wrapInkText\(content\);\s*content\.classList\.add\('ink-strike'\);/);
+    assert.match(html, /\.item\.completed \.item-content\.ink-strike,\s*\.item\.completed \.item-content\.ink-strike \* \{ text-decoration: none; \}/);
+    assert.match(html, /@keyframes ink-draw \{ from \{ background-size: 0% 1\.5px; \} \}/);
+  });
+
+  it('smooth moves and day slide: the same day glides cards, another day slides the board, other desks and views just draw', () => {
+    const body = fnSource('render');
+    assert.match(body, /const sameView = motionView\?\.date === view\.date && motionView\?\.context === view\.context;\s*const before = sameView \? captureCardRects\(\) : null;\s*renderDesk\(\);\s*if \(sameView\) glideCards\(before\);\s*else if \(motionView\?\.context === view\.context\) slideBoard\(view\.date > motionView\.date \? 1 : -1\);\s*motionView = view;/);
+    assert.match(body, /if \(state\.activeTab === 'insights'\) \{\s*motionView = null;/, 'coming back from Insights does not glide from hidden positions');
+    assert.match(fnSource('captureCardRects'), /if \(prefersReducedMotion\(\)\) return null;[\s\S]*cards\.length > 150\) return null;/, 'skipped under reduced motion and on very full days');
+    assert.match(fnSource('slideBoard'), /if \(!dir \|\| prefersReducedMotion\(\)/);
+  });
+
+  it('Options → Effects: card lift (mouse only), frosted panels, and seasonal touch start off and reset off', () => {
+    const at = html.indexOf('data-options-section="effects"');
+    const section = html.slice(at, html.indexOf('</section>', at));
+    assert.match(section, /<label class="customize-toggle phone-hide"[^>]*>\s*<input id="card-lift-toggle" type="checkbox" \/>/);
+    assert.match(section, /<input id="frosted-toggle" type="checkbox" \/>[\s\S]*Shows when a Background pattern is on/);
+    assert.match(section, /<input id="seasonal-toggle" type="checkbox" \/>/);
+    assert.match(mainScript, /'card-lift-toggle': false, 'frosted-toggle': false, 'seasonal-toggle': false,/);
+    const { optionsSummaryText } = appFns(['optionsSummaryText']);
+    assert.equal(optionsSummaryText('effects', {}), 'Off');
+    assert.equal(optionsSummaryText('effects', { cardGlow: true, cardLift: true, frosted: true, seasonal: true }), 'Glow · Lift · Frosted · Seasonal');
+  });
+
+  it('CSS: lift sits above neighbors, frosted needs a pattern, flakes stay behind the header content, and reduced motion stills everything', () => {
+    assert.match(html, /\[data-card-lift="on"\] \.item-card:hover \{ transform: translateY\(-2px\); z-index: 3;/);
+    assert.match(html, /\[data-frosted="on"\] body\.has-desk-pattern \.board-column:not\(\.drag-over\) \{[^}]*backdrop-filter: blur\(var\(--frost-blur\)\)/);
+    assert.match(fnSource('renderBgPattern'), /document\.body\.classList\.toggle\('has-desk-pattern', bg\.on\);/);
+    assert.match(html, /\.season-layer \{ position: absolute; inset: 0; z-index: -1; overflow: hidden;/);
+    assert.match(html, /@media \(prefers-reduced-motion: reduce\) \{\s*\.ink-strike \.ink, \.progress-bar\.shine::after \{ animation: none; \}\s*\.season-layer \{ display: none; \}/);
   });
 });
 
