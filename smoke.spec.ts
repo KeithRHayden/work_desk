@@ -12601,6 +12601,14 @@ test.describe('Effects 1.30.0: ink strike, all-done shine, smooth moves, day sli
     expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--frost-solid'))).toBe('40%');
     await expect(page.locator('#density-popout')).toBeVisible();
 
+    await page.locator('#frost-alpha').fill('100');
+    await expect(page.locator('#frost-alpha-val')).toHaveText('100%');
+    expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--frost-solid'))).toBe('0%');
+    const tints = await Promise.all(['new', 'active', 'done'].map(bg));
+    for (const t of tints) expect(t).toContain('gradient');
+    expect(new Set(tints).size, 'each column keeps its own color when fully see-through').toBe(3);
+    await page.locator('#frost-alpha').fill('60');
+
     await openOptionsSectionFor(page, '#plain-columns-toggle');
     await page.locator('#plain-columns-toggle').click({ force: true });
     await expect(page.locator('html')).toHaveAttribute('data-plain-columns', 'on');
@@ -12614,6 +12622,11 @@ test.describe('Effects 1.30.0: ink strike, all-done shine, smooth moves, day sli
     await openEffects(page);
     await expect(page.locator('#frost-alpha')).toHaveValue('60');
     await expect(page.locator('#frost-blur')).toHaveValue('14');
+    const solid = () => page.evaluate(() => document.documentElement.style.getPropertyValue('--frost-solid'));
+    expect(await solid()).toBe('40%');
+    await page.evaluate(() => (0, eval)('paintTheme')('dark'));
+    expect(await solid(), 'switching themes keeps the see-through setting').toBe('40%');
+    await expect.poll(blur).toContain('blur(14px)');
 
     await page.locator('[data-options-reset="appearance"]').click();
     if (await page.locator('#app-dialog').isVisible()) await answerAppDialog(page);
