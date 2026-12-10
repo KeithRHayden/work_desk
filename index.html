@@ -5090,9 +5090,7 @@
     .print-actions { display: flex; align-items: center; gap: 8px; }
     .print-actions .print-copy { margin-right: auto; padding-left: 4px; }
 
-    .upcoming-recurring { margin: 0 0 10px; padding: 8px 10px; border: 1px dashed var(--border); border-radius: 8px; }
-    .upcoming-recurring.standalone { max-width: 440px; margin: 0 auto 16px; }
-    .upcoming-head {
+    .upcoming-recurring { margin: 0 0 10px; padding: 8px 10px; border: 1px dashed var(--border); border-radius: 8px; }    .upcoming-head {
       display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px;
       font-size: 0.7rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted);
     }
@@ -6713,37 +6711,106 @@
     }
     .recurring-modal-footer {
       padding: 16px 24px;
-      border-top: 1px solid var(--border);
+      border-top: 2px solid color-mix(in srgb, var(--border), var(--text) 18%);
       display: flex;
       justify-content: flex-end;
       flex-shrink: 0;
     }
+    /* Your recurring tasks: an inset panel that opens and closes */
+    .recurring-section {
+      --recurring-section-bg: color-mix(in srgb, var(--bg) 55%, var(--surface));
+      /* Accent pushed 30% toward black or white (away from the panel) so strip marks read on low-contrast accents */
+      --strip-ink: color-mix(in oklab, var(--accent) 70%, lch(from var(--recurring-section-bg) calc((58 - l) * 1000) 0 0));
+      border: 1px solid var(--border); border-radius: 10px; padding: 2px 12px;
+      background: var(--recurring-section-bg);
+    }
+    .recurring-section-head { display: flex; align-items: center; gap: 10px; }
+    .recurring-section-toggle {
+      flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 10px 2px;
+      border: 0; background: none; color: var(--text); font: inherit; font-size: 0.88rem; font-weight: 600; text-align: left; cursor: pointer;
+    }
+    .recurring-section-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+    .recurring-section-caret { color: var(--text-muted); font-size: 0.7rem; transition: transform 0.15s; }
+    .recurring-section.open .recurring-section-caret { transform: rotate(90deg); }
+    .recurring-section-count {
+      padding: 0 7px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; line-height: 1.5;
+      background: color-mix(in srgb, var(--text) 10%, transparent); color: var(--text-muted);
+    }
+    .recurring-section-peek { margin-left: auto; font-size: 0.76rem; font-weight: 400; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .recurring-section.open .recurring-section-peek { display: none; }
+    .recurring-view-toggle { display: none; flex: none; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
+    .recurring-section.open .recurring-view-toggle { display: inline-flex; }
+    .recurring-view-btn {
+      padding: 3px 9px; border: 0; background: none; color: var(--text-muted); font: inherit; font-size: 0.74rem; white-space: nowrap; cursor: pointer;
+    }
+    .recurring-view-btn + .recurring-view-btn { border-left: 1px solid var(--border); }
+    .recurring-view-btn[aria-pressed="true"] { background: color-mix(in srgb, var(--text) 12%, transparent); color: var(--text); font-weight: 600; }
+    .recurring-view-btn:hover { color: var(--text); }
+    .recurring-section-body { border-top: 1px solid var(--border); padding-bottom: 6px; }
+    .recurring-section-body[hidden] { display: none; }
+    .recurring-section-empty { margin: 10px 2px; font-size: 0.8rem; color: var(--text-muted); }
+
     .recurring-template-list { display: flex; flex-direction: column; }
     .recurring-template-item {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 10rem) 6.5rem 28px;
-      grid-template-areas: "main schedule next more";
-      gap: 4px 12px;
+      grid-template-columns: auto minmax(0, 1fr) 28px;
+      grid-template-areas: "strip main more" "strip schedule more";
+      gap: 3px 12px;
       align-items: start;
       padding: 10px 2px;
       border-bottom: 1px solid var(--border);
     }
     .recurring-template-item:last-child { border-bottom: 0; }
+    .recurring-template-item > .recurring-more-wrap { align-self: center; }
     .recurring-template-item.editing {
-      display: flex; flex-direction: column; gap: 10px;
+      display: flex; flex-direction: column; gap: 10px; grid-column: 1 / -1;
       padding: 14px; margin: 4px 0;
       border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
     }
+    .recurring-strip { grid-area: strip; display: flex; gap: 3px; padding-top: 1px; width: 87px; }
+    .recurring-strip.week { width: 123px; }
+    .recurring-strip-day {
+      width: 15px; height: 18px; border-radius: 4px; display: grid; place-items: center;
+      font-size: 0.56rem; font-weight: 700; line-height: 1;
+      background: color-mix(in srgb, var(--text) 10%, transparent); color: color-mix(in srgb, var(--text-muted) 70%, transparent);
+    }
+    .recurring-strip-day.on { background: var(--strip-ink); color: lch(from var(--strip-ink) calc((58 - l) * 1000) 0 0); }
+    .recurring-strip-day.alt { background: transparent; border: 1.5px dashed var(--strip-ink); color: var(--strip-ink); }
+    .recurring-strip-badge {
+      max-width: 100%; padding: 0 5px; border-radius: 5px; box-shadow: inset 0 0 0 1.5px var(--strip-ink);
+      color: var(--strip-ink); font-size: 0.68rem; font-weight: 700; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
     .recurring-template-main { grid-area: main; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
-    .recurring-template-content { font-size: 0.88rem; line-height: 1.4; word-break: break-word; }
+    .recurring-template-content { font-size: 0.88rem; font-weight: 600; line-height: 1.4; word-break: break-word; }
     .recurring-template-tags { display: flex; flex-wrap: wrap; gap: 4px; }
     .recurring-template-tags .tag-chip { font-size: 0.66rem; }
-    .recurring-schedule-cell { grid-area: schedule; }
-    .recurring-next-due { grid-area: next; white-space: nowrap; }
-    .recurring-schedule-cell, .recurring-next-due { font-size: 0.78rem; line-height: 1.4; color: var(--text-muted); padding-top: 2px; }
-    .recurring-skip-mark { margin-left: 2px; color: var(--accent); cursor: help; }
-    .recurring-ends-mark { display: block; font-size: 0.72rem; }
+    .recurring-schedule-cell {
+      grid-area: schedule; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px;
+      font-size: 0.78rem; line-height: 1.4; color: var(--text-muted);
+    }
+    .recurring-next-wrap { white-space: nowrap; }
+    .recurring-next-due { white-space: nowrap; }
+    .recurring-skip-mark { display: inline-flex; color: var(--text-muted); cursor: help; }
+    .icon-umbrella { width: 0.95em; height: 0.95em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .recurring-ends-mark { font-size: 0.74rem; white-space: nowrap; }
+
+    /* Tiles: the same row as a small card, two across (one on phones) */
+    .recurring-section[data-view="tiles"] .recurring-template-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 10px 0; }
+    .recurring-section[data-view="tiles"] .recurring-template-item,
+    .recurring-section[data-view="tiles"] .recurring-template-item:last-child {
+      grid-template-columns: minmax(0, 1fr) 28px;
+      grid-template-areas: "strip more" "main main" "schedule schedule";
+      align-content: start; gap: 6px 8px; padding: 10px 8px 10px 12px;
+      border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+    }
+    .recurring-section[data-view="tiles"] .recurring-template-item > .recurring-more-wrap { align-self: start; }
+    .recurring-section[data-view="tiles"] .recurring-template-content { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    @media (max-width: 560px) {
+      .recurring-section[data-view="tiles"] .recurring-template-list { grid-template-columns: minmax(0, 1fr); }
+    }
     .recurring-extra-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+    .recurring-starts-hint { font-size: 0.8rem; color: var(--text-muted); }
+    .recurring-starts-hint[hidden] { display: none; }
     .recurring-ends { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--text-muted); }
     .recurring-ends-input {
       min-height: 30px; padding: 3px 8px; border: 1px solid var(--border); border-radius: 6px;
@@ -6784,7 +6851,6 @@
     .recurring-more-menu .recurring-action-link:hover { background: var(--panel-bg); color: var(--accent); text-decoration: none; }
     .recurring-more-menu .recurring-action-link.danger { color: var(--danger, #ef4444); }
     .recurring-dup-hint { font-size: 0.7rem; color: var(--danger, #ef4444); }
-    .recurring-footnote { margin: -10px 0 0; font-size: 0.72rem; color: var(--text-muted); }
     .recurring-prefill-hint { margin: 0; font-size: 0.78rem; color: var(--accent); }
     .recurring-template-main .tag-input-wrap { align-self: flex-start; }
     .recurring-add-form { display: flex; flex-direction: column; gap: 8px; }
@@ -6808,11 +6874,15 @@
     .recurring-edit-row .recurring-rule-select { min-height: 32px; }
     .recurring-rule-label { font-size: 0.8rem; color: var(--text-muted); }
     @media (max-width: 600px) {
-      .recurring-template-item {
-        grid-template-columns: minmax(0, 1fr) auto 28px;
-        grid-template-areas: "main main more" "schedule next next";
-      }
-      .recurring-next-due { justify-self: end; }
+      .recurring-section { padding: 2px 8px; }
+      .recurring-section-head { flex-wrap: wrap; row-gap: 0; }
+      .recurring-section-toggle { flex-wrap: wrap; row-gap: 2px; }
+      .recurring-section.open .recurring-section-toggle { flex: 1 0 auto; flex-wrap: nowrap; }
+      .recurring-view-toggle { margin-left: auto; margin-bottom: 6px; }
+      .recurring-section-title { white-space: nowrap; }
+      .recurring-section-peek { flex-basis: 100%; margin-left: 18px; }
+      .recurring-view-btn .recurring-view-label { display: none; }
+      .recurring-template-item { gap: 3px 10px; }
       .recurring-quick-row { flex-wrap: wrap; }
       .recurring-quick-row .rich-editor-wrap { flex: 1 0 100%; }
       .recurring-rule-select { flex: 1; max-width: none; }
@@ -10311,12 +10381,12 @@
         <details class="help-section" id="help-recurring" data-short="Recurring" open>
           <summary>Recurring tasks</summary>
           <ul>
-            <li>Open the <strong>Recurring</strong> tab next to Task and Note in the add form. Type the task, pick a schedule from <strong>Repeats</strong>, and press <strong>Add</strong></li>
-            <li>Each row shows the schedule and when it's <strong>next due</strong>; <strong>*</strong> marks one that skips holidays</li>
+            <li>Open <strong>Recurring</strong> next to Task and Note. Type the task, pick from <strong>Repeats</strong>, and press <strong>Add</strong></li>
+            <li><strong>Your recurring tasks</strong> opens from its header, as <strong>Lines</strong> or <strong>Tiles</strong>. Rows show run days, <strong>next due</strong>, and an umbrella if it skips holidays</li>
             <li>Schedules: <strong>Daily</strong>, <strong>Weekdays</strong>, <strong>Weekly</strong>, <strong>Custom</strong> days, <strong>Every 2 weeks</strong> (from a start date), <strong>Monthly</strong>, and <strong>Quarterly</strong></li>
             <li><strong>Monthly and Quarterly</strong> — <em>Day of month</em> picks dates (1st and 15th, or <em>Last</em>; 29th–31st use the last day in shorter months). <em>Day of week</em> picks a weekday (3rd Thursday, or 1st and 3rd Tuesday). Quarterly also asks which months</li>
-            <li><strong>When they appear</strong> — a due task is added to today when the app opens, syncs, or you switch desks, once per day, so deleting or completing it won't bring it back. Days the app wasn't opened aren't filled in afterward</li>
-            <li><strong>Coming up</strong> — a future day previews its recurring tasks at the top of New; they're added on the day</li>
+            <li><strong>When they appear</strong> — a due task is added to today once a day (on open, sync, or desk switch), so deleting or completing it won't bring it back. Missed days aren't filled in</li>
+            <li><strong>Coming up</strong> — a future day previews its recurring tasks at the top of New. One added while viewing a future day starts that day</li>
             <li>Recurring tasks show a <strong><svg class="icon-repeat" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></strong> badge. Tags on a template carry to every task, and <em>Skip holidays</em> skips federal and custom holidays and your vacation days</li>
             <li><strong>Edit, tag, or delete</strong> — use a row's <strong>⋮</strong> menu in the Recurring panel, or <em>Edit recurring</em> in a recurring task's ⋮ menu. The panel flags templates with the same text</li>
             <li><strong>Ends on</strong> — optional; the task stops after that day. Ended ones collapse into <em>Ended</em>, with <em>Delete all ended</em></li>
@@ -10564,6 +10634,8 @@
     const CARD_GLOW_KEY = 'work-desk-card-glow';
     const GRADIENT_HEADER_KEY = 'work-desk-gradient-header';
     const SHOW_CAL_LEGEND_KEY = 'work-desk-show-cal-legend';
+    const RECURRING_LIST_OPEN_KEY = 'work-desk-recurring-list-open';
+    const RECURRING_VIEW_KEY = 'work-desk-recurring-view';
     const FULLSCREEN_KEY = 'work-desk-fullscreen';
     const SHOW_TODAY_PROGRESS_KEY = 'work-desk-show-today-progress';
     const UP_NEXT_KEY = 'work-desk-up-next';
@@ -10653,12 +10725,28 @@
     ];
     const LAST_SEEN_VERSION_KEY = 'work-desk-last-seen-version';
 
-    const APP_VERSION = '1.30.0';
+    const APP_VERSION = '1.30.1';
     const CHANGELOG = [
+      {
+        version: '1.30.1',
+        date: 'Dec 10, 2026',
+        tag: 'latest',
+        sections: [
+          { label: 'Improved', items: [
+            'The Recurring panel keeps your recurring tasks in their own Your recurring tasks section. It starts closed with a count and the next one due, and remembers whether you left it open',
+            'Switch the list between Lines and Tiles from the section header. Each row has a weekday strip (M T W T F) showing the days it runs, and a dashed day for every 2 weeks',
+            'An umbrella icon marks tasks that skip holidays, in place of the * footnote, and a thicker line sets off Close',
+            'A future day with recurring tasks coming up and nothing else shows the regular board, with Coming up at the top of New, instead of a small list above "Nothing here yet"',
+          ] },
+          { label: 'Fixed', items: [
+            'A recurring task added while viewing a future day starts on that day. It no longer lands today first, and Every 2 weeks starts from that day. The row shows "from Jan 7" until then',
+            'A future day\'s Coming up box shows a newly added recurring task right away instead of after a refresh',
+          ] },
+        ],
+      },
       {
         version: '1.30.0',
         date: 'Dec 9, 2026',
-        tag: 'latest',
         sections: [
           { label: 'Added', items: [
             'Up next in the sidebar, under Today\'s Progress: short lists of tasks awaiting a reply (with days waited) and tomorrow\'s tasks. Click one to jump to it. Options → Appearance → Layout turns it off or adds Left open and Recurring soon',
@@ -19905,6 +19993,7 @@
 
     function recurringDueOn(template, dateKey) {
       if (template.endDate && dateKey > template.endDate) return false;
+      if (template.startsOn && dateKey < template.startsOn) return false;
       const d = new Date(dateKey + 'T12:00:00');
       const dow = d.getDay();
       const days = Array.isArray(template.days) ? template.days : [];
@@ -20200,10 +20289,16 @@
       { value: 'quarterly', label: 'Quarterly' },
     ];
 
+    // A recurring task added while viewing a future day starts on that day, not today
+    function recurringDefaultStart() {
+      const today = todayKey();
+      return state.selectedDate && state.selectedDate > today ? state.selectedDate : today;
+    }
+
     function createRecurringSchedulePicker(initial = {}) {
       let rule = RECURRING_RULES.some(r => r.value === initial.rule) ? initial.rule : 'weekdays';
       let days = Array.isArray(initial.days) ? [...initial.days] : [];
-      let startDate = initial.startDate || todayKey();
+      let startDate = initial.startDate || recurringDefaultStart();
       let monthBy = initial.monthBy === 'weekday' ? 'weekday' : 'date';
       let monthDays = Array.isArray(initial.monthDays) ? [...initial.monthDays] : [];
       let weeks = Array.isArray(initial.weeks) ? [...initial.weeks] : [];
@@ -20367,6 +20462,7 @@
 
     function closeRecurringModal() {
       els.recurringModal.classList.add('hidden');
+      render();
     }
 
     function closeRecurringMenus() {
@@ -20457,7 +20553,51 @@
       setTimeout(() => document.addEventListener('click', onOutside, true), 0);
     }
 
-    function buildRecurringRow(t, today, isDuplicate) {
+    const STRIP_DAYS = [1, 2, 3, 4, 5, 6, 0];
+
+    // Which weekdays a template lands on, for the M–F strip: 'on', 'alt' (every other week), or null. Monthly rules return null
+    function recurringStripDays(t) {
+      const days = Array.isArray(t.days) ? t.days : [];
+      switch (t.rule) {
+        case 'daily': return STRIP_DAYS.map(() => 'on');
+        case 'weekdays': return STRIP_DAYS.map(d => (d >= 1 && d <= 5 ? 'on' : null));
+        case 'weekly':
+        case 'custom': return STRIP_DAYS.map(d => (days.includes(d) ? 'on' : null));
+        case 'biweekly': return STRIP_DAYS.map(d => (days.includes(d) ? 'alt' : null));
+        default: return null;
+      }
+    }
+
+    function recurringStripNeedsWeekend(templates) {
+      return templates.some(t => {
+        const strip = recurringStripDays(t);
+        return !!strip && (strip[5] || strip[6]);
+      });
+    }
+
+    function buildRecurringStrip(t, weekend) {
+      const strip = recurringStripDays(t);
+      const el = document.createElement('div');
+      el.className = 'recurring-strip' + (weekend ? ' week' : '');
+      el.title = recurringRuleLabel(t);
+      if (!strip) {
+        const badge = document.createElement('span');
+        badge.className = 'recurring-strip-badge';
+        badge.textContent = (t.rule === 'quarterly' ? 'Qtr ' : '') + (recurringMonthlyWhen(t) || recurringRuleLabel(t));
+        el.appendChild(badge);
+        return el;
+      }
+      el.setAttribute('aria-hidden', 'true');
+      (weekend ? STRIP_DAYS : STRIP_DAYS.slice(0, 5)).forEach((d, i) => {
+        const day = document.createElement('span');
+        day.className = 'recurring-strip-day' + (strip[i] ? ` ${strip[i]}` : '');
+        day.textContent = DAY_LABELS[d].slice(0, 1);
+        el.appendChild(day);
+      });
+      return el;
+    }
+
+    function buildRecurringRow(t, today, isDuplicate, weekend = false) {
       const item = document.createElement('div');
       item.className = 'recurring-template-item';
       item.dataset.templateId = t.id;
@@ -20467,6 +20607,7 @@
       const content = document.createElement('div');
       content.className = 'recurring-template-content rich-content';
       content.innerHTML = sanitizeHtml(t.content);
+      content.title = printPlainText(t.content);
       main.appendChild(content);
 
       const tags = normalizeTagList(t.tags);
@@ -20504,29 +20645,39 @@
       const badge = document.createElement('span');
       badge.className = 'recurring-rule-badge';
       badge.textContent = recurringRuleLabel(t);
-      schedule.appendChild(badge);
+      const ended = recurringHasEnded(t, today);
+      const nextKey = ended ? null : recurringNextDue(t, today);
+      const nextWrap = document.createElement('span');
+      nextWrap.className = 'recurring-next-wrap';
+      const next = document.createElement('span');
+      next.className = 'recurring-next-due';
+      next.textContent = nextKey ? formatNextDue(nextKey, today) : '—';
+      next.title = nextKey
+        ? `Next on ${new Date(nextKey + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}`
+        : ended ? 'Ended' : t.endDate ? 'Not due again before it ends' : 'Not due in the next year';
+      if (nextKey) nextWrap.append('Next: ');
+      nextWrap.appendChild(next);
+      schedule.append(badge, nextWrap);
       if (t.skipHolidays) {
         const mark = document.createElement('span');
         mark.className = 'recurring-skip-mark';
-        mark.textContent = '*';
         mark.title = 'Skips holidays and vacations';
+        mark.setAttribute('aria-label', 'Skips holidays and vacations');
+        mark.innerHTML = '<svg class="icon-umbrella" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6.5a2.5 2.5 0 0 0 5 0"/></svg>';
         schedule.appendChild(mark);
       }
-      const ended = recurringHasEnded(t, today);
+      if (t.startsOn && t.startsOn > today) {
+        const starts = document.createElement('span');
+        starts.className = 'recurring-ends-mark recurring-starts-mark';
+        starts.textContent = `from ${formatRecurringEnd(t.startsOn)}`;
+        schedule.appendChild(starts);
+      }
       if (t.endDate) {
         const ends = document.createElement('span');
         ends.className = 'recurring-ends-mark';
         ends.textContent = `${ended ? 'ended' : 'until'} ${formatRecurringEnd(t.endDate)}`;
         schedule.appendChild(ends);
       }
-
-      const next = document.createElement('div');
-      next.className = 'recurring-next-due';
-      const nextKey = ended ? null : recurringNextDue(t, today);
-      next.textContent = nextKey ? formatNextDue(nextKey, today) : '—';
-      next.title = nextKey
-        ? `Next on ${new Date(nextKey + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}`
-        : ended ? 'Ended' : t.endDate ? 'Not due again before it ends' : 'Not due in the next year';
 
       const moreWrap = document.createElement('div');
       moreWrap.className = 'recurring-more-wrap';
@@ -20572,8 +20723,35 @@
       menu.addEventListener('keydown', (e) => { if (moveMenuFocus(menu, e.key)) e.preventDefault(); });
       moreWrap.append(moreBtn, menu);
 
-      item.append(main, schedule, next, moreWrap);
+      item.append(buildRecurringStrip(t, weekend), main, schedule, moreWrap);
       return item;
+    }
+
+    // "next: 2 tomorrow" or "next: Mon, Dec 14", shown on the section header while it's closed
+    function recurringSectionPeek(active, today) {
+      const keys = active.map(t => recurringNextDue(t, today)).filter(Boolean).sort();
+      if (!keys.length) return '';
+      const soon = keys.filter(k => formatNextDue(k, today) === 'Tomorrow').length;
+      if (soon) return `next: ${soon} tomorrow`;
+      return `next: ${formatNextDue(keys[0], today)}`;
+    }
+
+    function setRecurringListOpen(open) {
+      localStorage.setItem(RECURRING_LIST_OPEN_KEY, open ? 'true' : 'false');
+      const section = els.recurringModalBody.querySelector('.recurring-section');
+      if (!section) return;
+      section.classList.toggle('open', open);
+      section.querySelector('.recurring-section-toggle').setAttribute('aria-expanded', String(open));
+      section.querySelector('.recurring-section-body').hidden = !open;
+    }
+
+    function setRecurringView(view) {
+      const next = view === 'tiles' ? 'tiles' : 'lines';
+      localStorage.setItem(RECURRING_VIEW_KEY, next);
+      const section = els.recurringModalBody.querySelector('.recurring-section');
+      if (!section) return;
+      section.dataset.view = next;
+      section.querySelectorAll('.recurring-view-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === next)));
     }
 
     function renderRecurringPanel(prefill = null) {
@@ -20613,6 +20791,17 @@
       const extraRow = document.createElement('div');
       extraRow.className = 'recurring-extra-row';
       extraRow.append(skip.label, ends.label);
+      const startsOn = recurringDefaultStart() > todayKey() ? recurringDefaultStart() : null;
+      if (startsOn) {
+        const startsHint = document.createElement('span');
+        startsHint.className = 'recurring-starts-hint';
+        startsHint.textContent = `Starts ${new Date(startsOn + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}`;
+        startsHint.title = 'The day you\'re viewing';
+        const syncStartsHint = () => { startsHint.hidden = schedulePicker.ruleSelect.value === 'biweekly'; };
+        schedulePicker.ruleSelect.addEventListener('change', syncStartsHint);
+        syncStartsHint();
+        extraRow.appendChild(startsHint);
+      }
       form.append(quickRow, schedulePicker.options, extraRow);
 
       addBtn.addEventListener('click', () => {
@@ -20622,6 +20811,8 @@
         if (picked.error) { showToast(picked.error); return; }
         const endDate = ends.input.value || null;
         if (endDate && endDate < todayKey()) { showToast('Pick an end date of today or later'); return; }
+        const firstDay = picked.schedule.rule === 'biweekly' ? picked.schedule.startDate : startsOn;
+        if (endDate && firstDay && endDate < firstDay) { showToast('Pick an end date on or after the start'); return; }
         const extracted = extractHashtags(content);
         const tags = extracted.tags;
         if (tags.length && extracted.content) content = extracted.content;
@@ -20635,12 +20826,15 @@
         };
         if (tags.length) template.tags = tags;
         if (endDate) template.endDate = endDate;
+        if (startsOn && template.rule !== 'biweekly') template.startsOn = startsOn;
         const updated = [...loadRecurringTemplates(), template];
         saveRecurringTemplates(updated);
-        // Inject immediately if due today
-        const count = injectDueTemplates();
-        if (count > 0) { saveData(); render(); }
-        showToast(`Recurring task added (${recurringRuleLabel(template)})`);
+        // Inject immediately if due today; redraw either way so a future day's Coming up shows it
+        if (injectDueTemplates() > 0) saveData();
+        render();
+        const addedMsg = `Recurring task added (${recurringRuleLabel(template)})`;
+        if (localStorage.getItem(RECURRING_LIST_OPEN_KEY) === 'true') showToast(addedMsg);
+        else showToast(addedMsg, { undo: () => setRecurringListOpen(true), undoLabel: 'Show' });
         renderRecurringPanel();
       });
       editor.addEventListener('keydown', (e) => {
@@ -20662,11 +20856,64 @@
       const isDup = (t) => contentCounts.get(recurringContentKey(t.content)) > 1;
       const active = templates.filter(t => !recurringHasEnded(t, today));
       const ended = templates.filter(t => recurringHasEnded(t, today));
+      const weekend = recurringStripNeedsWeekend(templates);
+      const open = localStorage.getItem(RECURRING_LIST_OPEN_KEY) === 'true';
+      const view = localStorage.getItem(RECURRING_VIEW_KEY) === 'tiles' ? 'tiles' : 'lines';
+
+      // Your recurring tasks: an inset panel, closed until you open it; Lines / Tiles shows while it's open
+      const section = document.createElement('section');
+      section.className = 'recurring-section' + (open ? ' open' : '');
+      section.dataset.view = view;
+      const head = document.createElement('div');
+      head.className = 'recurring-section-head';
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'recurring-section-toggle';
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-controls', 'recurring-section-body');
+      toggle.innerHTML = '<span class="recurring-section-caret" aria-hidden="true">▸</span><span class="recurring-section-title">Your recurring tasks</span>';
+      const count = document.createElement('span');
+      count.className = 'recurring-section-count';
+      count.textContent = String(active.length);
+      const peek = document.createElement('span');
+      peek.className = 'recurring-section-peek';
+      peek.textContent = recurringSectionPeek(active, today);
+      toggle.append(count, peek);
+      toggle.addEventListener('click', () => setRecurringListOpen(!section.classList.contains('open')));
+      const views = document.createElement('div');
+      views.className = 'recurring-view-toggle';
+      views.setAttribute('role', 'group');
+      views.setAttribute('aria-label', 'List style');
+      [['lines', '☰', 'Lines'], ['tiles', '▦', 'Tiles']].forEach(([value, icon, label]) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'recurring-view-btn';
+        btn.dataset.view = value;
+        btn.title = label;
+        btn.setAttribute('aria-label', label);
+        btn.innerHTML = `<span aria-hidden="true">${icon}</span> <span class="recurring-view-label">${label}</span>`;
+        btn.setAttribute('aria-pressed', String(value === view));
+        btn.addEventListener('click', () => setRecurringView(value));
+        views.appendChild(btn);
+      });
+      head.append(toggle, views);
+      const sectionBody = document.createElement('div');
+      sectionBody.className = 'recurring-section-body';
+      sectionBody.id = 'recurring-section-body';
+      sectionBody.hidden = !open;
+      section.append(head, sectionBody);
+      body.appendChild(section);
+
       if (active.length) {
         const list = document.createElement('div');
         list.className = 'recurring-template-list';
-        active.forEach(t => list.appendChild(buildRecurringRow(t, today, isDup(t))));
-        body.appendChild(list);
+        active.forEach(t => list.appendChild(buildRecurringRow(t, today, isDup(t), weekend)));
+        sectionBody.appendChild(list);
+      } else {
+        const none = document.createElement('p');
+        none.className = 'recurring-section-empty';
+        none.textContent = 'None running right now. Ended ones are below.';
+        sectionBody.appendChild(none);
       }
       // Ended templates stay out of the way until you want them back or gone
       if (ended.length) {
@@ -20679,7 +20926,7 @@
         summary.textContent = `Ended (${ended.length})`;
         const list = document.createElement('div');
         list.className = 'recurring-template-list';
-        ended.forEach(t => list.appendChild(buildRecurringRow(t, today, isDup(t))));
+        ended.forEach(t => list.appendChild(buildRecurringRow(t, today, isDup(t), weekend)));
         const clearBtn = document.createElement('button');
         clearBtn.type = 'button';
         clearBtn.className = 'recurring-action-link danger recurring-ended-clear';
@@ -20691,13 +20938,7 @@
           renderRecurringPanel();
         });
         group.append(summary, list, clearBtn);
-        body.appendChild(group);
-      }
-      if (templates.some(t => t.skipHolidays)) {
-        const note = document.createElement('p');
-        note.className = 'recurring-footnote';
-        note.textContent = '* skips holidays and vacations';
-        body.appendChild(note);
+        sectionBody.appendChild(group);
       }
     }
 
@@ -27649,9 +27890,9 @@
     }
 
     // Projected recurring tasks on a future day; they become real tasks when the day comes
-    function renderUpcomingRecurring(templates, standalone) {
+    function renderUpcomingRecurring(templates) {
       const box = document.createElement('div');
-      box.className = `upcoming-recurring${standalone ? ' standalone' : ''}`;
+      box.className = 'upcoming-recurring';
       box.setAttribute('role', 'group');
       box.setAttribute('aria-label', `Coming up from Recurring: ${templates.length}`);
       const head = document.createElement('p');
@@ -27722,19 +27963,18 @@
         ? upcomingRecurringOn(state.selectedDate, day, loadRecurringTemplates(), today)
         : [];
 
-      if (tasks.length === 0 && notes.length === 0) {
-        if (upcoming.length) els.itemLists.appendChild(renderUpcomingRecurring(upcoming, true));
+      if (tasks.length === 0 && notes.length === 0 && upcoming.length === 0) {
         const empty = document.createElement('div');
         empty.className = 'empty-state';
         empty.innerHTML = '<p class="empty-title">Nothing here yet</p><p class="empty-hint">Add a task or note above to get started.</p>';
         els.itemLists.appendChild(empty);
       } else {
-        if (upcoming.length && tasks.length === 0) els.itemLists.appendChild(renderUpcomingRecurring(upcoming, true));
-        if (tasks.length > 0) {
+        // A day with recurring tasks coming up gets the full board, so it looks like any other day
+        if (tasks.length > 0 || upcoming.length > 0) {
           const board = document.createElement('div');
           board.className = 'sprint-board';
           const newColumn = renderBoardColumn('New', buckets.new, 'new');
-          if (upcoming.length) newColumn.querySelector('.board-column-header').after(renderUpcomingRecurring(upcoming, false));
+          if (upcoming.length) newColumn.querySelector('.board-column-header').after(renderUpcomingRecurring(upcoming));
           board.appendChild(newColumn);
           board.appendChild(renderActiveColumn(buckets.active, buckets.awaiting));
           board.appendChild(renderDoneColumn(buckets.completed, buckets.shelved));
