@@ -96,6 +96,31 @@
         'blossom': '🌸', 'spring-rain': '🌧️', 'orchard-night': '🌷',
         'sunlit': '☀️', 'sea-glass': '🌊', 'midsummer-night': '✨',
         'harvest': '🌾', 'red-maple': '🍁', 'bonfire': '🔥',
+        // 1.30.0 additions
+        'porcelain': '🏺',
+        'lagoon': '🏝️',
+        'matcha': '🍵',
+        'apricot': '🍑',
+        'linen': '🧵',
+        'peony': '🌺',
+        'wisteria': '🪻',
+        'miami': '🦩',
+        'harbor': '⚓',
+        'slate-blue': '🌊',
+        'eucalyptus': '🌱',
+        'juniper': '🌲',
+        'cocoa': '🍫',
+        'copper': '🥉',
+        'orchid': '🌷',
+        'smoke': '💨',
+        'abyss': '🐋',
+        'obsidian': '🖤',
+        'aurora': '🌌',
+        'jungle': '🦜',
+        'espresso': '☕',
+        'crimson': '🍷',
+        'amethyst': '🔮',
+        'grid': '🛸',
       };
       function setFavicon(themeId) {
         const emoji = FAVICONS[themeId] ?? FAVICONS[''];
@@ -998,6 +1023,14 @@
     [data-theme="unit-zero"],
     [data-theme="unit-one"],
     [data-theme="unit-two"],
+    [data-theme="abyss"],
+    [data-theme="obsidian"],
+    [data-theme="aurora"],
+    [data-theme="jungle"],
+    [data-theme="espresso"],
+    [data-theme="crimson"],
+    [data-theme="amethyst"],
+    [data-theme="grid"],
     [data-theme="unit-eight"] {
       --text: #e8ecf3; --text-muted: #919aad; --done: #6b7588;
       --note-bg: #252218; --note-border: #3d3628; --danger: #f07171;
@@ -2595,6 +2628,440 @@
     [data-theme="red-maple"] .add-btn, [data-theme="red-maple"] .modal-btn.primary { color: #2e1009; }
     [data-theme="bonfire"] .add-btn, [data-theme="bonfire"] .modal-btn.primary { color: #17171a; }
 
+    /* ── 1.30.0 themes: 8 light, 8 medium, 8 dark ── */
+    /* Porcelain (1.30.0) */
+    [data-theme="porcelain"] {
+      --bg: #f3f6fa; --surface: #ffffff; --panel-bg: #e9eef7; --input-bg: #ffffff;
+      --sidebar: #16233b; --sidebar-text: #a6b2ca; --sidebar-active: #f3f6fa;
+      --sidebar-muted: #6c7991; --sidebar-border: rgba(255,255,255,.08);
+      --sidebar-hover: rgba(255,255,255,.06); --sidebar-btn-border: rgba(255,255,255,.12);
+      --accent: #2457c5; --accent-hover: #1f4aa7; --accent-light: #e0e7f7;
+      --text: #111a2c; --text-muted: #6c727d;
+      --border: #d8dce1; --done: #8e939c;
+      --note-bg: #fff7e0; --note-border: #f5d78e;
+      --danger: #b91c1c; --danger-surface: #fdecea; --danger-surface-hover: #f9d4d0; --danger-border: #f0b0a8;
+      --shelved-border: #caced5; --shelved-label: #6c727d;
+      --move-hover-bg: #fff7e0; --delete-hover-bg: #fdecea; --shelf-hover-bg: #e5e9ee;
+      --shadow: 0 1px 4px rgba(22,35,59,.08); --modal-overlay: rgba(22,35,59,.45); --modal-shadow: 0 8px 32px rgba(22,35,59,.14);
+      --tooltip-bg: #16233b; --tooltip-text: #f3f6fa;
+      --sidebar-tab-active-bg: color-mix(in srgb, #2457c5 32%, transparent);
+      --sidebar-cal-selected-bg: color-mix(in srgb, #2457c5 24%, transparent);
+      --sidebar-cal-today-ring: color-mix(in srgb, #2457c5 65%, transparent);
+      color-scheme: light;
+    }
+    /* Lagoon (1.30.0) */
+    [data-theme="lagoon"] {
+      --bg: #eef9fa; --surface: #ffffff; --panel-bg: #e3f2f5; --input-bg: #ffffff;
+      --sidebar: #0c3440; --sidebar-text: #abc2c9; --sidebar-active: #eef9fa;
+      --sidebar-muted: #6b8992; --sidebar-border: rgba(255,255,255,.08);
+      --sidebar-hover: rgba(255,255,255,.06); --sidebar-btn-border: rgba(255,255,255,.12);
+      --accent: #0e7490; --accent-hover: #0c637a; --accent-light: #ddecef;
+      --text: #092730; --text-muted: #63767c;
+      --border: #d3e0e2; --done: #86979c;
+      --note-bg: #fff7e0; --note-border: #f5d78e;
+      --danger: #b91c1c; --danger-surface: #fdecea; --danger-surface-hover: #f9d4d0; --danger-border: #f0b0a8;
+      --shelved-border: #c5d3d6; --shelved-label: #63767c;
+      --move-hover-bg: #fff7e0; --delete-hover-bg: #fdecea; --shelf-hover-bg: #e0ecee;
+      --shadow: 0 1px 4px rgba(12,52,64,.08); --modal-overlay: rgba(12,52,64,.45); --modal-shadow: 0 8px 32px rgba(12,52,64,.14);
+      --tooltip-bg: #0c3440; --tooltip-text: #eef9fa;
+      --sidebar-tab-active-bg: color-mix(in srgb, #0e7490 32%, transparent);
+      --sidebar-cal-selected-bg: color-mix(in srgb, #0e7490 24%, transparent);
+      --sidebar-cal-today-ring: color-mix(in srgb, #0e7490 65%, transparent);
+      color-scheme: light;
+    }
+    /* Matcha (1.30.0) */
+    [data-theme="matcha"] {
+      --bg: #f2f6ea; --surface: #fbfdf6; --panel-bg: #eaf0e0; --input-bg: #fbfdf6;
+      --sidebar: #263620; --sidebar-text: #bac4b3; --sidebar-active: #f2f6ea;
+      --sidebar-muted: #7f8b78; --sidebar-border: rgba(255,255,255,.08);
+      --sidebar-hover: rgba(255,255,255,.06); --sidebar-btn-border: rgba(255,255,255,.12);
+      --accent: #4f7d26; --accent-hover: #436a20; --accent-light: #e3ebd9;
+      --text: #1d2918; --text-muted: #6b7466;
+      --border: #d8ddd1; --done: #8d9587;
+      --note-bg: #fff7e0; --note-border: #f5d78e;
+      --danger: #b91c1c; --danger-surface: #fdecea; --danger-surface-hover: #f9d4d0; --danger-border: #f0b0a8;
+      --shelved-border: #ccd1c4; --shelved-label: #6b7466;
+      --move-hover-bg: #fff7e0; --delete-hover-bg: #fdecea; --shelf-hover-bg: #e5eadd;
+      --shadow: 0 1px 4px rgba(38,54,32,.08); --modal-overlay: rgba(38,54,32,.45); --modal-shadow: 0 8px 32px rgba(38,54,32,.14);
+      --tooltip-bg: #263620; --tooltip-text: #f2f6ea;
+      --sidebar-tab-active-bg: color-mix(in srgb, #4f7d26 32%, transparent);
+      --sidebar-cal-selected-bg: color-mix(in srgb, #4f7d26 24%, transparent);
+      --sidebar-cal-today-ring: color-mix(in srgb, #4f7d26 65%, transparent);
+      color-scheme: light;
+    }
+    /* Apricot (1.30.0) */
+    [data-theme="apricot"] {
+      --bg: #fff5ea; --surface: #fffdf9; --panel-bg: #fcede0; --input-bg: #fffdf9;
+      --sidebar: #55290f; --sidebar-text: #d7bfb2; --sidebar-active: #fff5ea;
+      --sidebar-muted: #a38371; --sidebar-border: rgba(255,255,255,.08);
+      --sidebar-hover: rgba(255,255,255,.06); --sidebar-btn-border: rgba(255,255,255,.12);
+      --accent: #b04e12; --accent-hover: #96420f; --accent-light: #f5e4d9;
+      --text: #401f0b; --text-muted: #836d5f;
+      --border: #e8dbcf; --done: #a28f82;
+      --note-bg: #fff7e0; --note-border: #f5d78e;
+      --danger: #b91c1c; --danger-surface: #fdecea; --danger-surface-hover: #f9d4d0; --danger-border: #f0b0a8;
+      --shelved-border: #ddcec2; --shelved-label: #836d5f;
+      --move-hover-bg: #fff7e0; --delete-hover-bg: #fdecea; --shelf-hover-bg: #f4e8dd;
+      --shadow: 0 1px 4px rgba(85,41,15,.08); --modal-overlay: rgba(85,41,15,.45); --modal-shadow: 0 8px 32px rgba(85,41,15,.14);
+      --tooltip-bg: #55290f; --tooltip-text: #fff5ea;
+      --sidebar-tab-active-bg: color-mix(in srgb, #b04e12 32%, transparent);
+      --sidebar-cal-selected-bg: color-mix(in srgb, #b04e12 24%, transparent);
+      --sidebar-cal-today-ring: color-mix(in srgb, #b04e12 65%, transparent);
+      color-scheme: light;
+    }
+    /* Linen (1.30.0) */
+    [data-theme="linen"] {
+      --bg: #f6f3ee; --surface: #fffefb; --panel-bg: #eeece9; --input-bg: #fffefb;
+      --sidebar: #2e2c2a; --sidebar-text: #b6babf; --sidebar-active: #f6f3ee;
+      --sidebar-muted: #808183; --sidebar-border: rgba(255,255,255,.08);
+      --sidebar-hover: rgba(255,255,255,.06); --sidebar-btn-border: rgba(255,255,255,.12);
+      --accent: #4f6a8a; --accent-hover: #435a75; --accent-light: #e6e9eb;
+      --text: #232120; --text-muted: #747271;
+      --border: #dddad5; --done: #959290;
+      --note-bg: #fff7e0; --note-border: #f5d78e;
+      --danger: #b91c1c; --danger-surface: #fdecea; --danger-surface-hover: #f9d4d0; --danger-border: #f0b0a8;
+      --shelved-border: #d0cdc9; --shelved-label: #747271;
+      --move-hover-bg: #fff7e0; --delete-hover-bg: #fdecea; --shelf-hover-bg: #e9e6e2;
+      --shadow: 0 1px 4px rgba(46,44,42,.08); --modal-overlay: rgba(46,44,42,.45); --modal-shadow: 0 8px 32px rgba(46,44,42,.14);
+      --tooltip-bg: #2e2c2a; --tooltip-text: #f6f3ee;
+      --sidebar-tab-active-bg: color-mix(in srgb, #4f6a8a 32%, transparent);
+      --sidebar-cal-selected-bg: color-mix(in srgb, #4f6a8a 24%, transparent);
+      --sidebar-cal-today-ring: color-mix(in srgb, #4f6a8a 65%, transparent);
+      color-scheme: light;
+    }
+    /* Peony (1.30.0) */
+    [data-theme="peony"] {
+      --bg: #fdf1f5; --surface: #ffffff; --panel-bg: #fae7ee; --input-bg: #ffffff;
+      --sidebar: #47142d; --sidebar-text: #ceabba; --sidebar-active: #fdf1f5;
+      --sidebar-muted: #986f82; --sidebar-border: rgba(255,255,255,.08);
+      --sidebar-hover: rgba(255,255,255,.06); --sidebar-btn-border: rgba(255,255,255,.12);
+      --accent: #be2d6b; --accent-hover: #a2265b; --accent-light: #f6e2ea;
+      --text: #350f22; --text-muted: #836b76;
+      --border: #e5d6dc; --done: #a28d96;
+      --note-bg: #fff7e0; --note-border: #f5d78e;
+      --danger: #b91c1c; --danger-surface: #fdecea; --danger-surface-hover: #f9d4d0; --danger-border: #f0b0a8;
+      --shelved-border: #d9c8cf; --shelved-label: #836b76;
+      --move-hover-bg: #fff7e0; --delete-hover-bg: #fdecea; --shelf-hover-bg: #f1e3e8;
+      --shadow: 0 1px 4px rgba(71,20,45,.08); --modal-overlay: rgba(71,20,45,.45); --modal-shadow: 0 8px 32px rgba(71,20,45,.14);
+      --tooltip-bg: #47142d; --tooltip-text: #fdf1f5;
+      --sidebar-tab-active-bg: color-mix(in srgb, #be2d6b 32%, transparent);
+      --sidebar-cal-selected-bg: color-mix(in srgb, #be2d6b 24%, transparent);
+      --sidebar-cal-today-ring: color-mix(in srgb, #be2d6b 65%, transparent);
+      color-scheme: light;
+    }
+    /* Wisteria (1.30.0) */
+    [data-theme="wisteria"] {
+      --bg: #f5f2fb; --surface: #ffffff; --panel-bg: #eeeaf8; --input-bg: #ffffff;
+      --sidebar: #2c2150; --sidebar-text: #b8b1ce; --sidebar-active: #f5f2fb;
+      --sidebar-muted: #80779c; --sidebar-border: rgba(255,255,255,.08);
+      --sidebar-hover: rgba(255,255,255,.06); --sidebar-btn-border: rgba(255,255,255,.12);
+      --accent: #7150c0; --accent-hover: #6044a3; --accent-light: #ebe6f6;
+      --text: #21193c; --text-muted: #767187;
+      --border: #dcd8e4; --done: #9691a4;
+      --note-bg: #fff7e0; --note-border: #f5d78e;
+      --danger: #b91c1c; --danger-surface: #fdecea; --danger-surface-hover: #f9d4d0; --danger-border: #f0b0a8;
+      --shelved-border: #cfcbd9; --shelved-label: #767187;
+      --move-hover-bg: #fff7e0; --delete-hover-bg: #fdecea; --shelf-hover-bg: #e8e5f0;
+      --shadow: 0 1px 4px rgba(44,33,80,.08); --modal-overlay: rgba(44,33,80,.45); --modal-shadow: 0 8px 32px rgba(44,33,80,.14);
+      --tooltip-bg: #2c2150; --tooltip-text: #f5f2fb;
+      --sidebar-tab-active-bg: color-mix(in srgb, #7150c0 32%, transparent);
+      --sidebar-cal-selected-bg: color-mix(in srgb, #7150c0 24%, transparent);
+      --sidebar-cal-today-ring: color-mix(in srgb, #7150c0 65%, transparent);
+      color-scheme: light;
+    }
+    /* Miami (1.30.0) */
+    [data-theme="miami"] {
+      --bg: #e4f9fd; --surface: #f6feff; --panel-bg: #e4eef6; --input-bg: #f6feff;
+      --sidebar: #1d0b3d; --sidebar-text: #c8a2be; --sidebar-active: #e4f9fd;
+      --sidebar-muted: #84668a; --sidebar-border: rgba(255,255,255,.08);
+      --sidebar-hover: rgba(255,255,255,.06); --sidebar-btn-border: rgba(255,255,255,.12);
+      --accent: #e0187a; --accent-hover: #be1468; --accent-light: #f3deec;
+      --text: #16082e; --text-muted: #706a82;
+      --border: #cbdce4; --done: #8d8ea1;
+      --note-bg: #fff7e0; --note-border: #f5d78e;
+      --danger: #b91c1c; --danger-surface: #fdecea; --danger-surface-hover: #f9d4d0; --danger-border: #f0b0a8;
+      --shelved-border: #bfced8; --shelved-label: #706a82;
+      --move-hover-bg: #fff7e0; --delete-hover-bg: #fdecea; --shelf-hover-bg: #d8ebf1;
+      --shadow: 0 1px 4px rgba(29,11,61,.08); --modal-overlay: rgba(29,11,61,.45); --modal-shadow: 0 8px 32px rgba(29,11,61,.14);
+      --tooltip-bg: #1d0b3d; --tooltip-text: #e4f9fd;
+      --sidebar-tab-active-bg: color-mix(in srgb, #e0187a 32%, transparent);
+      --sidebar-cal-selected-bg: color-mix(in srgb, #e0187a 24%, transparent);
+      --sidebar-cal-today-ring: color-mix(in srgb, #e0187a 65%, transparent);
+      color-scheme: light;
+    }
+    /* Harbor (1.30.0) */
+    [data-theme="harbor"] {
+      --bg: #4f6273; --surface: #5d7183; --panel-bg: #495a6a; --input-bg: #6a7c8d;
+      --sidebar: #162332; --sidebar-text: #7fa4bd; --sidebar-active: #f4fbff;
+      --sidebar-muted: #567a94; --sidebar-border: rgba(255,255,255,.08);
+      --sidebar-hover: rgba(255,255,255,.06); --sidebar-btn-border: rgba(255,255,255,.10);
+      --accent: #8fd3ff; --accent-hover: #7ebae0; --accent-light: #2c4357;
+      --text: #fbfdff; --text-muted: #ccd3da;
+      --border: #445463; --done: #75a6c7;
+      --note-bg: #566a7b; --note-border: #445463;
+      --danger: #f87171; --danger-surface: #4a2828; --danger-surface-hover: #5a3232; --danger-border: #7a4040;
+      --shelved-border: #475868; --shelved-label: #ccd3da;
+      --shadow: 0 1px 4px rgba(0,0,0,.25);
+      --tooltip-bg: #162332; --tooltip-text: #fbfdff;
+      --modal-overlay: rgba(0,0,0,.48); --modal-shadow: 0 8px 32px rgba(0,0,0,.3);
+      --move-hover-bg: #637d92; --delete-hover-bg: #5a3a3a; --shelf-hover-bg: #4a5c6c;
+      --sidebar-tab-active-bg: color-mix(in srgb, var(--accent) 30%, transparent);
+      --sidebar-cal-selected-bg: color-mix(in srgb, var(--accent) 22%, transparent);
+      --sidebar-cal-today-ring: color-mix(in srgb, var(--accent) 60%, transparent);
+      color-scheme: dark;
+    }
+    /* Slate Blue (1.30.0) */
+    [data-theme="slate-blue"] {
+      --bg: #4d5878; --surface: #5b678a; --panel-bg: #47516e; --input-bg: #687393;
+      --sidebar: #171c30; --sidebar-text: #959dc2; --sidebar-active: #f6f8ff;
+      --sidebar-muted: #666f96; --sidebar-border: rgba(255,255,255,.08);
+      --sidebar-hover: rgba(255,255,255,.06); --sidebar-btn-border: rgba(255,255,255,.10);
+      --accent: #c7d2fe; --accent-hover: #afb9df; --accent-light: #34395a;
+      --text: #fbfcff; --text-muted: #cbcfdc;
+      --border: #424c67; --done: #828fc7;
+      --note-bg: #546081; --note-border: #424c67;
+      --danger: #f87171; --danger-surface: #4a2828; --danger-surface-hover: #5a3232; --danger-border: #7a4040;
+      --shelved-border: #454f6c; --shelved-label: #cbcfdc;
+      --shadow: 0 1px 4px rgba(0,0,0,.25);
+      --tooltip-bg: #171c30; --tooltip-text: #fbfcff;
+      --modal-overlay: rgba(0,0,0,.48); --modal-shadow: 0 8px 32px rgba(0,0,0,.3);
+      --move-hover-bg: #647098; --delete-hover-bg: #5a3a3a; --shelf-hover-bg: #485371;
+      --sidebar-tab-active-bg: color-mix(in srgb, var(--accent) 30%, transparent);
+      --sidebar-cal-selected-bg: color-mix(in srgb, var(--accent) 22%, transparent);
+      --sidebar-cal-today-ring: color-mix(in srgb, var(--accent) 60%, transparent);
+      color-scheme: dark;
+    }
+    /* Eucalyptus (1.30.0) */
+    [data-theme="eucalyptus"] {
+      --bg: #54685e; --surface: #62776c; --panel-bg: #4d6056; --input-bg: #6f8278;
+      --sidebar: #18241e; --sidebar-text: #74ae89; --sidebar-active: #f3fdf7;
+      --sidebar-muted: #4c7e5f; --sidebar-border: rgba(255,255,255,.08);
+      --sidebar-hover: rgba(255,255,255,.06); --sidebar-btn-border: rgba(255,255,255,.10);
+      --accent: #86efac; --accent-hover: #76d297; --accent-light: #2c4938;
+      --text: #ffffff; --text-muted: #d2d8d5;
+      --border: #485951; --done: #72b98d;
+      --note-bg: #5b7065; --note-border: #485951;
+      --danger: #f87171; --danger-surface: #4a2828; --danger-surface-hover: #5a3232; --danger-border: #7a4040;
+      --shelved-border: #4c5e55; --shelved-label: #d2d8d5;
+      --shadow: 0 1px 4px rgba(0,0,0,.25);
+      --tooltip-bg: #18241e; --tooltip-text: #ffffff;
+      --modal-overlay: rgba(0,0,0,.48); --modal-shadow: 0 8px 32px rgba(0,0,0,.3);
+      --move-hover-bg: #668574; --delete-hover-bg: #5a3a3a; --shelf-hover-bg: #4f6258;
+      --sidebar-tab-active-bg: color-mix(in srgb, var(--accent) 30%, transparent);
+      --sidebar-cal-selected-bg: color-mix(in srgb, var(--accent) 22%, transparent);
+      --sidebar-cal-today-ring: color-mix(in srgb, var(--accent) 60%, transparent);
+      color-scheme: dark;
+    }
+    /* Juniper (1.30.0) */
+    [data-theme="juniper"] {
+      --bg: #4a5a48; --surface: #586a56; --panel-bg: #445342; --input-bg: #657664;
+      --sidebar: #172116; --sidebar-text: #8ea460; --sidebar-active: #f9fdf0;
+      --sidebar-muted: #65793e; --sidebar-border: rgba(255,255,255,.08);
+      --sidebar-hover: rgba(255,255,255,.06); --sidebar-btn-border: rgba(255,255,255,.10);
+      --accent: #c5e86c; --accent-hover: #adcc5f; --accent-light: #364525;
+      --text: #fdfef9; --text-muted: #ccd2c8;
+      --border: #404d3e; --done: #94af5e;
+      --note-bg: #51624f; --note-border: #404d3e;
+      --danger: #f87171; --danger-surface: #4a2828; --danger-surface-hover: #5a3232; --danger-border: #7a4040;
+      --shelved-border: #435141; --shelved-label: #ccd2c8;
+      --shadow: 0 1px 4px rgba(0,0,0,.25);
+      --tooltip-bg: #172116; --tooltip-text: #fdfef9;
+      --modal-overlay: rgba(0,0,0,.48); --modal-shadow: 0 8px 32px rgba(0,0,0,.3);
+      --move-hover-bg: #657959; --delete-hover-bg: #5a3a3a; --shelf-hover-bg: #465544;
+      --sidebar-tab-active-bg: color-mix(in srgb, var(--accent) 30%, transparent);
+      --sidebar-cal-selected-bg: color-mix(in srgb, var(--accent) 22%, transparent);
+      --sidebar-cal-today-ring: color-mix(in srgb, var(--accent) 60%, transparent);
+      color-scheme: dark;
+    }
+    /* Cocoa (1.30.0) */
+    [data-theme="cocoa"] {
+      --bg: #6a5446; --surface: #7a6455; --panel-bg: #624d40; --input-bg: #857063;
+      --sidebar: #231711; --sidebar-text: #b0964d; --sidebar-active: #fffbed;
+      --sidebar-muted: #856c30; --sidebar-border: rgba(255,255,255,.08);
+      --sidebar-hover: rgba(255,255,255,.06); --sidebar-btn-border: rgba(255,255,255,.10);
+      --accent: #fcd34d; --accent-hover: #deba44; --accent-light: #4a391c;
+      --text: #fffdf8; --text-muted: #d7cfc7;
+      --border: #5b483c; --done: #c2a04a;
+      --note-bg: #725c4e; --note-border: #5b483c;
+      --danger: #f87171; --danger-surface: #4a2828; --danger-surface-hover: #5a3232; --danger-border: #7a4040;
+      --shelved-border: #5f4c3f; --shelved-label: #d7cfc7;
+      --shadow: 0 1px 4px rgba(0,0,0,.25);
+      --tooltip-bg: #231711; --tooltip-text: #fffdf8;
+      --modal-overlay: rgba(0,0,0,.48); --modal-shadow: 0 8px 32px rgba(0,0,0,.3);
+      --move-hover-bg: #8a7154; --delete-hover-bg: #5a3a3a; --shelf-hover-bg: #644f42;
+      --sidebar-tab-active-bg: color-mix(in srgb, var(--accent) 30%, transparent);
+      --sidebar-cal-selected-bg: color-mix(in srgb, var(--accent) 22%, transparent);
+      --sidebar-cal-today-ring: color-mix(in srgb, var(--accent) 60%, transparent);
+      color-scheme: dark;
+    }
+    /* Copper (1.30.0) */
+    [data-theme="copper"] {
+      --bg: #6e4e3e; --surface: #7e5d4c; --panel-bg: #654839; --input-bg: #886a5a;
+      --sidebar: #25140d; --sidebar-text: #b98f79; --sidebar-active: #fff7f3;
+      --sidebar-muted: #8d654f; --sidebar-border: rgba(255,255,255,.08);
+      --sidebar-hover: rgba(255,255,255,.06); --sidebar-btn-border: rgba(255,255,255,.10);
+      --accent: #ffb38a; --accent-hover: #e09e79; --accent-light: #4c3124;
+      --text: #fffcfa; --text-muted: #d8ccc6;
+      --border: #5f4335; --done: #c58b6c;
+      --note-bg: #765645; --note-border: #5f4335;
+      --danger: #f87171; --danger-surface: #4a2828; --danger-surface-hover: #5a3232; --danger-border: #7a4040;
+      --shelved-border: #634638; --shelved-label: #d8ccc6;
+      --shadow: 0 1px 4px rgba(0,0,0,.25);
+      --tooltip-bg: #25140d; --tooltip-text: #fffcfa;
+      --modal-overlay: rgba(0,0,0,.48); --modal-shadow: 0 8px 32px rgba(0,0,0,.3);
+      --move-hover-bg: #8d6753; --delete-hover-bg: #5a3a3a; --shelf-hover-bg: #67493a;
+      --sidebar-tab-active-bg: color-mix(in srgb, var(--accent) 30%, transparent);
+      --sidebar-cal-selected-bg: color-mix(in srgb, var(--accent) 22%, transparent);
+      --sidebar-cal-today-ring: color-mix(in srgb, var(--accent) 60%, transparent);
+      color-scheme: dark;
+    }
+    /* Orchid (1.30.0) */
+    [data-theme="orchid"] {
+      --bg: #5c4a6c; --surface: #6c5a7c; --panel-bg: #554463; --input-bg: #786786;
+      --sidebar: #1b1227; --sidebar-text: #af8bb9; --sidebar-active: #fef7ff;
+      --sidebar-muted: #82608d; --sidebar-border: rgba(255,255,255,.08);
+      --sidebar-hover: rgba(255,255,255,.06); --sidebar-btn-border: rgba(255,255,255,.10);
+      --accent: #f0abfc; --accent-hover: #d396de; --accent-light: #412e4d;
+      --text: #fefcff; --text-muted: #d2cbd8;
+      --border: #4f405d; --done: #b584c2;
+      --note-bg: #645274; --note-border: #4f405d;
+      --danger: #f87171; --danger-surface: #4a2828; --danger-surface-hover: #5a3232; --danger-border: #7a4040;
+      --shelved-border: #534361; --shelved-label: #d2cbd8;
+      --shadow: 0 1px 4px rgba(0,0,0,.25);
+      --tooltip-bg: #1b1227; --tooltip-text: #fefcff;
+      --modal-overlay: rgba(0,0,0,.48); --modal-shadow: 0 8px 32px rgba(0,0,0,.3);
+      --move-hover-bg: #7c648b; --delete-hover-bg: #5a3a3a; --shelf-hover-bg: #564666;
+      --sidebar-tab-active-bg: color-mix(in srgb, var(--accent) 30%, transparent);
+      --sidebar-cal-selected-bg: color-mix(in srgb, var(--accent) 22%, transparent);
+      --sidebar-cal-today-ring: color-mix(in srgb, var(--accent) 60%, transparent);
+      color-scheme: dark;
+    }
+    /* Smoke (1.30.0) */
+    [data-theme="smoke"] {
+      --bg: #5e6064; --surface: #6c6e72; --panel-bg: #56585c; --input-bg: #787a7d;
+      --sidebar: #1a1b1d; --sidebar-text: #61a89e; --sidebar-active: #effdfb;
+      --sidebar-muted: #3e7a71; --sidebar-border: rgba(255,255,255,.08);
+      --sidebar-hover: rgba(255,255,255,.06); --sidebar-btn-border: rgba(255,255,255,.10);
+      --accent: #5eead4; --accent-hover: #53cebb; --accent-light: #26403e;
+      --text: #f9fefd; --text-muted: #cfd3d3;
+      --border: #515356; --done: #5eb3a7;
+      --note-bg: #65676b; --note-border: #515356;
+      --danger: #f87171; --danger-surface: #4a2828; --danger-surface-hover: #5a3232; --danger-border: #7a4040;
+      --shelved-border: #55565a; --shelved-label: #cfd3d3;
+      --shadow: 0 1px 4px rgba(0,0,0,.25);
+      --tooltip-bg: #1a1b1d; --tooltip-text: #f9fefd;
+      --modal-overlay: rgba(0,0,0,.48); --modal-shadow: 0 8px 32px rgba(0,0,0,.3);
+      --move-hover-bg: #6a7d7e; --delete-hover-bg: #5a3a3a; --shelf-hover-bg: #585a5e;
+      --sidebar-tab-active-bg: color-mix(in srgb, var(--accent) 30%, transparent);
+      --sidebar-cal-selected-bg: color-mix(in srgb, var(--accent) 22%, transparent);
+      --sidebar-cal-today-ring: color-mix(in srgb, var(--accent) 60%, transparent);
+      color-scheme: dark;
+    }
+    /* Abyss (1.30.0) */
+    [data-theme="abyss"] {
+      --bg: #060d16; --surface: #0d1826; --panel-bg: #050a11; --input-bg: #0d1826;
+      --sidebar: #03080f; --sidebar-text: #5896b3; --sidebar-active: #cdeffd;
+      --sidebar-muted: #366d88; --sidebar-border: rgba(56,189,248,.1);
+      --sidebar-hover: rgba(56,189,248,.07); --sidebar-btn-border: rgba(56,189,248,.15);
+      --accent: #38bdf8; --accent-hover: #56c7f9; --accent-light: #15364c;
+      --text: #e8ecf3; --text-muted: #869eb6;
+      --border: #132f43; --tooltip-bg: #0d1826;
+      --done: #226e92; --shelved-label: #5faed7;
+    }
+    /* Obsidian (1.30.0) */
+    [data-theme="obsidian"] {
+      --bg: #0f1013; --surface: #18191d; --panel-bg: #0b0c0e; --input-bg: #18191d;
+      --sidebar: #08090b; --sidebar-text: #858db0; --sidebar-active: #e9ecfe;
+      --sidebar-muted: #5e6583; --sidebar-border: rgba(165,180,252,.1);
+      --sidebar-hover: rgba(165,180,252,.07); --sidebar-btn-border: rgba(165,180,252,.15);
+      --accent: #a5b4fc; --accent-hover: #b3bffc; --accent-light: #313545;
+      --text: #e8ecf3; --text-muted: #939db6;
+      --border: #2c2f3c; --tooltip-bg: #18191d;
+      --done: #626a93; --shelved-label: #9ca9d9;
+    }
+    /* Aurora (1.30.0) */
+    [data-theme="aurora"] {
+      --bg: #07151a; --surface: #0e2228; --panel-bg: #051014; --input-bg: #0e2228;
+      --sidebar: #040d10; --sidebar-text: #529f95; --sidebar-active: #d7faf4;
+      --sidebar-muted: #337069; --sidebar-border: rgba(94,234,212,.1);
+      --sidebar-hover: rgba(94,234,212,.07); --sidebar-btn-border: rgba(94,234,212,.15);
+      --accent: #5eead4; --accent-hover: #76edda; --accent-light: #1c4647;
+      --text: #e8ecf3; --text-muted: #8ba4b2;
+      --border: #193e40; --tooltip-bg: #0e2228;
+      --done: #378a80; --shelved-label: #75c7c3;
+    }
+    /* Jungle (1.30.0) */
+    [data-theme="jungle"] {
+      --bg: #0b190d; --surface: #142716; --panel-bg: #08130a; --input-bg: #142716;
+      --sidebar: #061008; --sidebar-text: #779d3d; --sidebar-active: #e8f9cd;
+      --sidebar-muted: #527325; --sidebar-border: rgba(163,230,53,.1);
+      --sidebar-hover: rgba(163,230,53,.07); --sidebar-btn-border: rgba(163,230,53,.15);
+      --accent: #a3e635; --accent-hover: #b1ea53; --accent-light: #2e491c;
+      --text: #e8ecf3; --text-muted: #93a39f;
+      --border: #28421a; --tooltip-bg: #142716;
+      --done: #5f8a23; --shelved-label: #9bc56a;
+    }
+    /* Espresso (1.30.0) */
+    [data-theme="espresso"] {
+      --bg: #16100c; --surface: #221912; --panel-bg: #110c09; --input-bg: #221912;
+      --sidebar: #0d0906; --sidebar-text: #a88d71; --sidebar-active: #f7eadb;
+      --sidebar-muted: #7b6249; --sidebar-border: rgba(224,169,109,.1);
+      --sidebar-hover: rgba(224,169,109,.07); --sidebar-btn-border: rgba(224,169,109,.15);
+      --accent: #e0a96d; --accent-hover: #e5b683; --accent-light: #443322;
+      --text: #e8ecf3; --text-muted: #9a9ca5;
+      --border: #3d2d1f; --tooltip-bg: #221912;
+      --done: #856441; --shelved-label: #bda389;
+    }
+    /* Crimson (1.30.0) */
+    [data-theme="crimson"] {
+      --bg: #17070a; --surface: #250d12; --panel-bg: #110508; --input-bg: #250d12;
+      --sidebar: #0e0405; --sidebar-text: #bc8189; --sidebar-active: #fedce1;
+      --sidebar-muted: #8d545c; --sidebar-border: rgba(251,113,133,.1);
+      --sidebar-hover: rgba(251,113,133,.07); --sidebar-btn-border: rgba(251,113,133,.15);
+      --accent: #fb7185; --accent-hover: #fc8697; --accent-light: #4c1f27;
+      --text: #e8ecf3; --text-muted: #9e95a8;
+      --border: #431b22; --tooltip-bg: #250d12;
+      --done: #94414e; --shelved-label: #cd8397;
+    }
+    /* Amethyst (1.30.0) */
+    [data-theme="amethyst"] {
+      --bg: #120a1e; --surface: #1e1330; --panel-bg: #0e0817; --input-bg: #1e1330;
+      --sidebar: #0a0612; --sidebar-text: #9d82b9; --sidebar-active: #efe0fe;
+      --sidebar-muted: #755c90; --sidebar-border: rgba(192,132,252,.1);
+      --sidebar-hover: rgba(192,132,252,.07); --sidebar-btn-border: rgba(192,132,252,.15);
+      --accent: #c084fc; --accent-hover: #c996fc; --accent-light: #3b2755;
+      --text: #e8ecf3; --text-muted: #9797b6;
+      --border: #35234d; --tooltip-bg: #1e1330;
+      --done: #724d98; --shelved-label: #ac8ed9;
+    }
+    /* Grid (1.30.0) */
+    [data-theme="grid"] {
+      --bg: #04080c; --surface: #0a1219; --panel-bg: #030609; --input-bg: #0a1219;
+      --sidebar: #020407; --sidebar-text: #1f99a8; --sidebar-active: #bff9ff;
+      --sidebar-muted: #0d6f7c; --sidebar-border: rgba(0,229,255,.1);
+      --sidebar-hover: rgba(0,229,255,.07); --sidebar-btn-border: rgba(0,229,255,.15);
+      --accent: #00e5ff; --accent-hover: #26e9ff; --accent-light: #083842;
+      --text: #e8ecf3; --text-muted: #80a3b7;
+      --border: #093039; --tooltip-bg: #0a1219;
+      --done: #028292; --shelved-label: #40c4db;
+    }
+    [data-theme="harbor"] .add-btn, [data-theme="harbor"] .modal-btn.primary { color: #162332; }
+    [data-theme="slate-blue"] .add-btn, [data-theme="slate-blue"] .modal-btn.primary { color: #171c30; }
+    [data-theme="eucalyptus"] .add-btn, [data-theme="eucalyptus"] .modal-btn.primary { color: #18241e; }
+    [data-theme="juniper"] .add-btn, [data-theme="juniper"] .modal-btn.primary { color: #172116; }
+    [data-theme="cocoa"] .add-btn, [data-theme="cocoa"] .modal-btn.primary { color: #231711; }
+    [data-theme="copper"] .add-btn, [data-theme="copper"] .modal-btn.primary { color: #25140d; }
+    [data-theme="orchid"] .add-btn, [data-theme="orchid"] .modal-btn.primary { color: #1b1227; }
+    [data-theme="smoke"] .add-btn, [data-theme="smoke"] .modal-btn.primary { color: #1a1b1d; }
+    [data-theme="abyss"] .add-btn, [data-theme="abyss"] .modal-btn.primary { color: #060d16; }
+    [data-theme="obsidian"] .add-btn, [data-theme="obsidian"] .modal-btn.primary { color: #0f1013; }
+    [data-theme="aurora"] .add-btn, [data-theme="aurora"] .modal-btn.primary { color: #07151a; }
+    [data-theme="jungle"] .add-btn, [data-theme="jungle"] .modal-btn.primary { color: #0b190d; }
+    [data-theme="espresso"] .add-btn, [data-theme="espresso"] .modal-btn.primary { color: #16100c; }
+    [data-theme="crimson"] .add-btn, [data-theme="crimson"] .modal-btn.primary { color: #17070a; }
+    [data-theme="amethyst"] .add-btn, [data-theme="amethyst"] .modal-btn.primary { color: #120a1e; }
+    [data-theme="grid"] .add-btn, [data-theme="grid"] .modal-btn.primary { color: #04080c; }
+
     /* Bright-accent themes need dark text on accent-filled buttons */
     [data-theme="dot-matrix"] .add-btn, [data-theme="dot-matrix"] .modal-btn.primary { color: #0f380f; }
     [data-theme="unit-zero-mid"] .add-btn, [data-theme="unit-zero-mid"] .modal-btn.primary,
@@ -2726,6 +3193,10 @@
     .bg-pattern-strength-row { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; color: var(--text); }
     .bg-pattern-strength-row input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
     .bg-pattern-strength-val { width: 34px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .frost-controls { display: grid; gap: 8px; padding: 2px 0 12px 4px; }
+    .frost-controls[hidden] { display: none; }
+    .frost-controls label { flex: 0 0 auto; min-width: 6.5em; }
+    .frost-controls .bg-pattern-strength-val { width: auto; min-width: 3em; }
 
     /* Sidebar position: top / bottom bar (desktop and tablet; phones keep their own layout) */
     @media (min-width: 769px) {
@@ -3529,6 +4000,26 @@
     .cal-day.vac-start::before { left: 2px; border-radius: 999px 0 0 999px; }
     .cal-day.vac-end::before { right: 2px; border-top-right-radius: 999px; border-bottom-right-radius: 999px; }
     .cal-day.vacation.selected::before { display: none; }
+    /* Vacation look (Options → Layout): a fainter band, or just its outline */
+    [data-vacation-style="tint"] .cal-day.vacation::before,
+    [data-vacation-style="tint"] .cal-legend-band { background: color-mix(in srgb, var(--cal-vacation, color-mix(in srgb, var(--accent) 22%, transparent)) 40%, transparent); }
+    [data-vacation-style="outline"] .cal-day.vacation::before,
+    [data-vacation-style="outline"] .cal-legend-band {
+      --vac-line: color-mix(in srgb, var(--accent) 50%, transparent);
+      background: none;
+      border-top: 1px solid var(--vac-line);
+      border-bottom: 1px solid var(--vac-line);
+    }
+    [data-vacation-style="outline"] .cal-legend-band { border: 1px solid var(--vac-line); box-sizing: border-box; }
+    [data-vacation-style="outline"] .cal-day.vac-start::before { border-left: 1px solid var(--vac-line); }
+    [data-vacation-style="outline"] .cal-day.vac-end::before { border-right: 1px solid var(--vac-line); }
+
+    /* Calendar rows (Options → Layout): taller weeks, same width */
+    [data-cal-rows="comfortable"] #sidebar-calendar .cal-day { aspect-ratio: auto; height: 36px; max-height: none; }
+    [data-cal-rows="tall"] #sidebar-calendar .cal-day { aspect-ratio: auto; height: 40px; max-height: none; }
+    /* Only top and bottom: the rounded first and last days keep their 2px side inset */
+    [data-cal-rows="comfortable"] #sidebar-calendar .cal-day.vacation::before { top: 5px; bottom: 5px; }
+    [data-cal-rows="tall"] #sidebar-calendar .cal-day.vacation::before { top: 7px; bottom: 7px; }
 
     .cal-day.holiday { color: var(--cal-holiday, var(--accent)); font-weight: 600; }
     .cal-day.holiday.has-data:not(.selected)::after { display: none; }
@@ -3551,6 +4042,39 @@
     }
     .date-item:hover { background: var(--sidebar-hover); color: var(--sidebar-active); }
     .date-item.active { background: var(--sidebar-cal-selected-bg); color: var(--sidebar-active); font-weight: 500; }
+
+    /* ── Sidebar Up next ─────────────────────────────────────── */
+    .sidebar-up-next { margin-top: 10px; flex-shrink: 0; }
+    .sidebar-up-next[hidden] { display: none; }
+    .up-next-group + .up-next-group { margin-top: 8px; }
+    .up-next-head {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+      padding: 0 4px 3px;
+      font-size: 0.64rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--sidebar-muted);
+    }
+    .up-next-meta { letter-spacing: 0; text-transform: none; font-weight: 500; white-space: nowrap; }
+    .sidebar-up-next ul { list-style: none; margin: 0; padding: 0; }
+    .up-next-row, .up-next-more {
+      display: flex; align-items: baseline; gap: 8px; width: 100%;
+      padding: 4px 4px; border: none; border-radius: 6px; background: none;
+      font: inherit; font-size: 0.74rem; text-align: left; color: var(--sidebar-text); cursor: pointer;
+    }
+    .up-next-row:hover, .up-next-more:hover { background: var(--sidebar-hover); }
+    .up-next-row:hover .up-next-text { color: var(--sidebar-active); }
+    .up-next-row:focus-visible, .up-next-more:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .up-next-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .up-next-when { flex: none; font-size: 0.66rem; color: var(--sidebar-muted); white-space: nowrap; }
+    .up-next-mark {
+      flex: none; align-self: center; width: 6px; height: 6px; border-radius: 50%;
+      border: 1.5px solid var(--sidebar-muted); box-sizing: border-box;
+    }
+    .up-next-mark.awaiting {
+      width: 0; height: 0; border-radius: 0; border-width: 7px 7px 0 0; border-style: solid;
+      border-color: var(--cal-awaiting, var(--sidebar-text)) transparent transparent transparent;
+    }
+    .up-next-more { padding-left: 18px; font-size: 0.68rem; color: var(--sidebar-muted); }
+    [data-sidebar-bar] .sidebar-up-next { display: none; }
 
     /* ── Sidebar Today at a Glance Card ─────────────────────────────────────── */
     .sidebar-glance-card {
@@ -5046,6 +5570,12 @@
       color: var(--sidebar-text);
     }
     .app-tab:hover { color: var(--sidebar-active); background: var(--sidebar-hover); }
+    /* The desk row is the second level under Desk / Insights: text tabs with a short accent underline, no pill */
+    .context-tabs .app-tab.active { background: none; box-shadow: none; color: var(--sidebar-active); font-weight: 600; }
+    .context-tabs .app-tab.active::after {
+      content: ''; position: absolute; left: 22%; right: 22%; bottom: 1px; height: 2px; border-radius: 2px;
+      background: var(--accent); pointer-events: none;
+    }
     /* A small dimmed number in the tab's top-right corner, taking no room so the three tabs never squeeze.
        Every desk tab is positioned, not just one, so later tabs still paint (and take clicks) over an earlier tab's overflow */
     .context-tabs .app-tab { position: relative; }
@@ -6644,6 +7174,10 @@
       color: var(--text-muted);
     }
     .customize-threshold-row label { cursor: pointer; }
+    .up-next-sections { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; padding: 0 6px 8px 14px; }
+    .up-next-option { display: flex; align-items: center; gap: 6px; padding: 3px 0; font-size: 0.76rem; color: var(--text); cursor: pointer; }
+    .up-next-option input { margin: 0; accent-color: var(--accent); }
+    .up-next-sections.is-off .up-next-option { opacity: 0.45; cursor: not-allowed; }
     .customize-threshold-row select {
       font-size: 0.78rem;
       padding: 4px 8px;
@@ -6922,6 +7456,22 @@
     .stats-done { font-size: 0.78rem; color: var(--text-muted); margin: 0; line-height: 1.4; }
     .stats-done strong { color: var(--text); font-weight: 600; }
 
+    /* Status line: counts on one line, under or beside a thin bar (Options → Board) */
+    [data-status-line] .stats-block { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; row-gap: 6px; }
+    [data-status-line] .stats-headline-row,
+    [data-status-line] .stats-footer-row { display: contents; }
+    [data-status-line] .progress-bar { height: 4px; margin: 0; }
+    [data-status-line] .stats-done { order: 1; }
+    [data-status-line] .stats-summary { order: 2; font-size: 0.78rem; margin-left: -6px; }
+    [data-status-line] .stats-summary:empty { display: none; }
+    [data-status-line] .stats-summary::before { content: '· '; }
+    [data-status-line] .progress-legend { order: 4; }
+    [data-status-line] .carry-forward-wrap { order: 5; }
+    [data-status-line="below"] .progress-bar { order: 0; flex: 1 0 100%; }
+    [data-status-line="below"] .progress-legend { margin-left: auto; }
+    [data-status-line="below"] .stats-block:not(:has(.progress-legend:not(.hidden))) .carry-forward-wrap { margin-left: auto; }
+    [data-status-line="beside"] .progress-bar { order: 3; flex: 1 1 80px; min-width: 60px; }
+
     .progress-legend {
       display: flex;
       flex-wrap: wrap;
@@ -7005,6 +7555,23 @@
 
     .add-row { display: flex; gap: 6px; align-items: center; }
     #add-editor-host { flex: 1; min-width: 0; }
+
+    /* Slim add bar: the type switch rides inside the input row (phones keep the stacked dock) */
+    @media (min-width: 769px) {
+      .add-form { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 8px; padding: 6px 8px; }
+      .add-form .type-toggle {
+        margin: 3px 0 0;
+        flex: none;
+        flex-wrap: nowrap;
+        gap: 2px;
+        padding: 2px;
+        border-radius: 7px;
+        background: var(--bg);
+      }
+      .add-form .type-btn { padding: 3px 8px; font-size: 0.74rem; white-space: nowrap; }
+      .add-form .type-toggle-divider { display: none; }
+      .add-form .add-row { flex: 1 1 240px; min-width: 0; }
+    }
 
     .format-toggle-btn {
       width: 32px;
@@ -7444,6 +8011,113 @@
       line-height: 1.4;
     }
 
+    /* ── Board look (Options → Appearance → Board) ─────────────────────── */
+    [data-compact-empty="on"] .column-empty {
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: baseline;
+      gap: 0 6px;
+      padding: 10px 8px;
+    }
+    [data-compact-empty="on"] .column-empty-icon { display: none; }
+    [data-compact-empty="on"] .column-empty-primary { font-weight: 500; }
+    [data-compact-empty="on"] .column-empty-hint::before { content: '· '; }
+    [data-compact-empty="on"] .col-subsection.drop-zone { min-height: 0; }
+    [data-compact-empty="on"] .board-column { min-height: 0; }
+    [data-plain-columns="on"] .board-column:is(.new, .active, .done):not(.drag-over) { background: var(--panel-bg); }
+
+    /* ── Effects ──────────────────────────────────────────────────────── */
+    /* Ink strike: a just-finished task's line draws across its words (the .ink spans are added at render) */
+    .item.completed .item-content.ink-strike,
+    .item.completed .item-content.ink-strike * { text-decoration: none; }
+    .ink-strike .ink {
+      background: linear-gradient(currentColor, currentColor) no-repeat 0 55% / 100% 1.5px;
+      animation: ink-draw 0.45s cubic-bezier(0.6, 0, 0.3, 1) both;
+    }
+    @keyframes ink-draw { from { background-size: 0% 1.5px; } }
+
+    /* All-done shine: one sweep when the last task is finished, then a faint glow while the day stays done */
+    .progress-bar.all-done {
+      position: relative;
+      box-shadow: 0 0 10px color-mix(in srgb, var(--progress-done, var(--accent)) 45%, transparent);
+      transition: box-shadow 0.8s ease;
+    }
+    .progress-bar.shine::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent 40%, rgba(255, 255, 255, 0.75) 50%, transparent 60%) no-repeat;
+      background-size: 250% 100%;
+      animation: done-sweep 1.2s ease-out 0.3s both;
+    }
+    @keyframes done-sweep { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+
+    /* Card lift (Effects): mouse only; the hovered card sits above its neighbors so its ⋮ menu isn't covered */
+    @media (hover: hover) and (pointer: fine) {
+      [data-card-lift="on"] .item-card { transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+      [data-card-lift="on"] .item-card:hover { transform: translateY(-2px); z-index: 3; box-shadow: 0 6px 16px color-mix(in srgb, #000 16%, transparent); }
+      [data-card-glow="true"][data-card-lift="on"] .item-card:hover {
+        box-shadow: 0 6px 16px color-mix(in srgb, #000 14%, transparent), 0 0 12px color-mix(in srgb, var(--accent) 25%, transparent);
+      }
+    }
+
+    /* Frosted panels (Effects): only with a Background pattern, which renderBgPattern flags on <body> */
+    /* --frost-solid is 100% minus the See-through slider; columns keep their tint unless Matching columns is on */
+    :root { --frost-solid: 62%; --frost-blur: 8px; }
+    [data-frosted="on"] body.has-desk-pattern .desk-sticky {
+      background-color: color-mix(in srgb, var(--panel-bg) var(--frost-solid), transparent);
+      backdrop-filter: blur(var(--frost-blur)) saturate(1.15);
+      -webkit-backdrop-filter: blur(var(--frost-blur)) saturate(1.15);
+    }
+    [data-frosted="on"] body.has-desk-pattern .board-column:not(.drag-over) {
+      --frost-tint: var(--panel-bg);
+      background: linear-gradient(to bottom,
+        color-mix(in srgb, var(--frost-tint) var(--frost-solid), transparent) 0%,
+        color-mix(in srgb, var(--panel-bg) var(--frost-solid), transparent) 100%);
+      backdrop-filter: blur(var(--frost-blur)) saturate(1.15);
+      -webkit-backdrop-filter: blur(var(--frost-blur)) saturate(1.15);
+    }
+    [data-frosted="on"]:not([data-plain-columns="on"]) body.has-desk-pattern .board-column.new { --frost-tint: color-mix(in srgb, var(--accent-light) 80%, var(--panel-bg)); }
+    [data-frosted="on"]:not([data-plain-columns="on"]) body.has-desk-pattern .board-column.active { --frost-tint: color-mix(in srgb, var(--accent) 18%, var(--panel-bg)); }
+    [data-frosted="on"]:not([data-plain-columns="on"]) body.has-desk-pattern .board-column.done { --frost-tint: color-mix(in srgb, var(--done) 16%, var(--panel-bg)); }
+
+    /* Seasonal touch (Effects): flakes drift behind the header's content, never over cards */
+    .season-layer { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
+    [data-seasonal="off"] .season-layer { display: none; }
+    .season-flake {
+      position: absolute;
+      top: -16px;
+      opacity: 0.55;
+      color: color-mix(in srgb, var(--text-muted) 75%, transparent);
+      animation: season-fall linear infinite;
+    }
+    .season-flake svg { display: block; }
+    [data-season="petal"] .season-flake { color: #f2a2b8; opacity: 0.7; }
+    [data-season="leaf"] .season-flake { color: #c8641e; }
+    [data-season="leaf"] .season-flake:nth-child(3n) { color: #a16207; }
+    [data-season="firefly"] .season-flake {
+      top: auto;
+      bottom: -10px;
+      color: #facc15;
+      filter: drop-shadow(0 0 4px #fde047);
+      animation-name: season-rise;
+    }
+    @keyframes season-fall { to { transform: translate(var(--drift, 20px), 260px) rotate(var(--spin, 180deg)); } }
+    @keyframes season-rise {
+      0% { transform: none; opacity: 0; }
+      20%, 80% { opacity: 0.85; }
+      100% { transform: translate(var(--drift, 20px), -220px); opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ink-strike .ink, .progress-bar.shine::after { animation: none; }
+      .season-layer { display: none; }
+      [data-card-lift="on"] .item-card:hover { transform: none; }
+    }
+
     .board-column .items { flex: 1; }
 
     .board-column .item {
@@ -7577,8 +8251,19 @@
       display: block;
       margin-top: 2px;
       font-size: 0.74rem;
-      color: var(--awaiting-ink, #0ea5e9);
+      color: var(--text-muted);
     }
+    .item.task .awaiting-from::before {
+      content: '';
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      margin: 0 6px 0 0;
+      vertical-align: 0.1em;
+      border-radius: 50%;
+      background: var(--awaiting-ink, #0ea5e9);
+    }
+    .item.task .awaiting-from strong { color: var(--text); font-weight: 600; }
     .awaiting-entry {
       display: flex;
       flex-direction: column;
@@ -7809,6 +8494,13 @@
 
     .card-action.has-comments { color: var(--accent); opacity: 0.8; }
     .card-action.has-comments:hover { opacity: 1; }
+
+    /* Touch has no hover, so the buttons stay; a comment count stays as a signal */
+    @media (hover: hover) and (pointer: fine) {
+      [data-hover-actions="on"] .item-card:not(:hover, :focus-within) :is(.card-action:not(.has-comments), .card-action-sep, .card-overflow-btn) {
+        opacity: 0;
+      }
+    }
 
     /* Tag chips — their own "tags" grid area in the card's top row (beside the
        checkbox / note icon), never beside the text, so tagging a card must not
@@ -8663,6 +9355,7 @@
       .sidebar .sidebar-backup,
       .sidebar .sidebar-account,
       #sidebar-today-glance,
+      #sidebar-up-next,
       .sidebar-version,
       #whats-new-link,
       #density-toggle { display: none; }
@@ -8862,6 +9555,8 @@
             </div>
             <div id="glance-stats-text" class="glance-stats-text">No tasks today</div>
           </div>
+
+          <section id="sidebar-up-next" class="sidebar-up-next desk-only" aria-label="Up next" hidden></section>
         </div>
 
         <div id="sidebar-projects" class="sidebar-projects hidden">
@@ -8997,9 +9692,10 @@
                   <div class="options-pane hidden" id="options-pane-appearance">
                     <div class="options-summary">
                       <button type="button" class="options-row" data-options-open="card-layout"><span class="options-row-icon" aria-hidden="true">≡</span><span class="options-row-text"><span class="options-row-name">Card layout<span class="options-new-tag" data-new-in="1.18.0">New</span></span><span class="options-row-desc">Density, complete button, tag spot</span></span><span class="options-row-chev" aria-hidden="true">›</span></button>
+                      <button type="button" class="options-row" data-options-open="board"><span class="options-row-icon" aria-hidden="true">▥</span><span class="options-row-text"><span class="options-row-name">Board<span class="options-new-tag" data-new-in="1.30.0">New</span></span><span class="options-row-desc">Status line, columns, card actions</span></span><span class="options-row-chev" aria-hidden="true">›</span></button>
                       <button type="button" class="options-row" data-options-open="typography"><span class="options-row-icon" aria-hidden="true">Aa</span><span class="options-row-text"><span class="options-row-name">Typography</span><span class="options-row-desc">Text size and font</span></span><span class="options-row-chev" aria-hidden="true">›</span></button>
-                      <button type="button" class="options-row" data-options-open="layout"><span class="options-row-icon" aria-hidden="true">▤</span><span class="options-row-text"><span class="options-row-name">Layout<span class="options-new-tag" data-new-in="1.17.2">New</span></span><span class="options-row-desc"><span class="phone-hide">Sidebar side, calendar legend, progress</span><span class="phone-only">Tablets and computers</span></span></span><span class="options-row-chev" aria-hidden="true">›</span></button>
-                      <button type="button" class="options-row" data-options-open="effects"><span class="options-row-icon" aria-hidden="true">✦</span><span class="options-row-text"><span class="options-row-name">Effects</span><span class="options-row-desc">Card glow, gradient header</span></span><span class="options-row-chev" aria-hidden="true">›</span></button>
+                      <button type="button" class="options-row" data-options-open="layout"><span class="options-row-icon" aria-hidden="true">▤</span><span class="options-row-text"><span class="options-row-name">Layout<span class="options-new-tag" data-new-in="1.30.0">New</span></span><span class="options-row-desc"><span class="phone-hide">Sidebar side, calendar, progress, Up next</span><span class="phone-only">Tablets and computers</span></span></span><span class="options-row-chev" aria-hidden="true">›</span></button>
+                      <button type="button" class="options-row" data-options-open="effects"><span class="options-row-icon" aria-hidden="true">✦</span><span class="options-row-text"><span class="options-row-name">Effects<span class="options-new-tag" data-new-in="1.30.0">New</span></span><span class="options-row-desc">Glow, lift, frosted, seasonal</span></span><span class="options-row-chev" aria-hidden="true">›</span></button>
                       <button type="button" class="options-row" data-options-open="background"><span class="options-row-icon" aria-hidden="true">▦</span><span class="options-row-text"><span class="options-row-name">Background<span class="options-new-tag" data-new-in="1.24.0">New</span></span><span class="options-row-desc">Board pattern and strength</span></span><span class="options-row-chev" aria-hidden="true">›</span></button>
                       <button type="button" class="options-row" data-options-open="tags"><span class="options-row-icon" aria-hidden="true">#</span><span class="options-row-text"><span class="options-row-name">Tags</span><span class="options-row-desc">Tag colors</span></span><span class="options-row-chev" aria-hidden="true">›</span></button>
                     </div>
@@ -9056,6 +9752,38 @@
 
                     </section>
 
+                    <section class="options-section" data-options-section="board" aria-label="Board" hidden>
+                    <div class="options-section-head"><button type="button" class="options-back-btn" data-options-back>‹ Back</button><h3 class="options-section-title">Board</h3></div>
+                    <div class="customize-select-row customize-select-row-sub">
+                      <label for="status-line-select"><span>Status line<span class="options-new-tag" data-new-in="1.30.0">New</span></span><span class="customize-toggle-sub">Where the counts sit by the progress bar</span></label>
+                      <select id="status-line-select" aria-label="Status line">
+                        <option value="below">Under the bar</option>
+                        <option value="beside">Beside the bar</option>
+                      </select>
+                    </div>
+                    <label class="customize-toggle" title="Empty sections shrink to one line">
+                      <input id="compact-empty-toggle" type="checkbox" checked />
+                      <span class="customize-toggle-text">
+                        <span>Compact empty sections<span class="options-new-tag" data-new-in="1.30.0">New</span></span>
+                        <span class="customize-toggle-sub">One short line instead of a tall box</span>
+                      </span>
+                    </label>
+                    <label class="customize-toggle" title="New, Active, and Done share one background">
+                      <input id="plain-columns-toggle" type="checkbox" checked />
+                      <span class="customize-toggle-text">
+                        <span>Matching columns<span class="options-new-tag" data-new-in="1.30.0">New</span></span>
+                        <span class="customize-toggle-sub">Same background; the color stays in each header</span>
+                      </span>
+                    </label>
+                    <label class="customize-toggle phone-hide" title="Card buttons appear when the mouse is over a card">
+                      <input id="hover-actions-toggle" type="checkbox" checked />
+                      <span class="customize-toggle-text">
+                        <span>Card actions on hover<span class="options-new-tag" data-new-in="1.30.0">New</span></span>
+                        <span class="customize-toggle-sub">Mouse only; touch screens always show them</span>
+                      </span>
+                    </label>
+                    </section>
+
                     <section class="options-section" data-options-section="typography" aria-label="Typography" hidden>
                     <div class="options-section-head"><button type="button" class="options-back-btn" data-options-back>‹ Back</button><h3 class="options-section-title">Typography</h3></div>
                     <div class="customize-select-row">
@@ -9109,6 +9837,35 @@
                         <span class="customize-toggle-sub">Progress card in the sidebar</span>
                       </span>
                     </label>
+                    <label class="customize-toggle phone-hide" title="Short lists under Today's Progress">
+                      <input id="show-up-next-toggle" type="checkbox" checked />
+                      <span class="customize-toggle-text">
+                        <span>Up next<span class="options-new-tag" data-new-in="1.30.0">New</span></span>
+                        <span class="customize-toggle-sub">Short lists under Today's Progress; pick which below</span>
+                      </span>
+                    </label>
+                    <div id="up-next-sections" class="up-next-sections phone-hide" role="group" aria-label="Up next lists">
+                      <label class="up-next-option"><input id="up-next-awaiting" type="checkbox" data-up-next="awaiting" />Awaiting reply</label>
+                      <label class="up-next-option"><input id="up-next-tomorrow" type="checkbox" data-up-next="tomorrow" />Tomorrow</label>
+                      <label class="up-next-option"><input id="up-next-leftOpen" type="checkbox" data-up-next="leftOpen" />Left open</label>
+                      <label class="up-next-option"><input id="up-next-recurring" type="checkbox" data-up-next="recurring" />Recurring soon</label>
+                    </div>
+                    <div class="customize-select-row customize-select-row-sub phone-hide">
+                      <label for="cal-rows-select"><span>Calendar rows<span class="options-new-tag" data-new-in="1.30.0">New</span></span><span class="customize-toggle-sub">Taller weeks in the sidebar calendar</span></label>
+                      <select id="cal-rows-select" aria-label="Calendar rows">
+                        <option value="compact">Compact</option>
+                        <option value="comfortable">Comfortable</option>
+                        <option value="tall">Tall</option>
+                      </select>
+                    </div>
+                    <div class="customize-select-row customize-select-row-sub phone-hide">
+                      <label for="vacation-style-select"><span>Vacation look<span class="options-new-tag" data-new-in="1.30.0">New</span></span><span class="customize-toggle-sub">How vacation days show on the calendar</span></label>
+                      <select id="vacation-style-select" aria-label="Vacation look">
+                        <option value="band">Band</option>
+                        <option value="tint">Soft tint</option>
+                        <option value="outline">Thin outline</option>
+                      </select>
+                    </div>
 
                     </section>
 
@@ -9121,11 +9878,44 @@
                         <span class="customize-toggle-sub">Subtle accent glow when hovering task cards</span>
                       </span>
                     </label>
+                    <label class="customize-toggle phone-hide" title="A hovered card rises a little with a softer shadow">
+                      <input id="card-lift-toggle" type="checkbox" />
+                      <span class="customize-toggle-text">
+                        <span>Card lift on hover<span class="options-new-tag" data-new-in="1.30.0">New</span></span>
+                        <span class="customize-toggle-sub">Works on its own or with the glow</span>
+                      </span>
+                    </label>
                     <label class="customize-toggle" title="Tint the top header with a subtle accent gradient">
                       <input id="gradient-header-toggle" type="checkbox" />
                       <span class="customize-toggle-text">
                         <span>Gradient header</span>
                         <span class="customize-toggle-sub">Accent-tinted gradient on the top header bar</span>
+                      </span>
+                    </label>
+                    <label class="customize-toggle" title="Header and columns let the background pattern show through, blurred">
+                      <input id="frosted-toggle" type="checkbox" />
+                      <span class="customize-toggle-text">
+                        <span>Frosted panels<span class="options-new-tag" data-new-in="1.30.0">New</span></span>
+                        <span class="customize-toggle-sub">Shows when a Background pattern is on</span>
+                      </span>
+                    </label>
+                    <div id="frost-controls" class="frost-controls" hidden>
+                      <div class="bg-pattern-strength-row">
+                        <label for="frost-alpha">See-through</label>
+                        <input id="frost-alpha" type="range" min="10" max="65" step="1" value="38" />
+                        <span id="frost-alpha-val" class="bg-pattern-strength-val">38%</span>
+                      </div>
+                      <div class="bg-pattern-strength-row">
+                        <label for="frost-blur">Blur</label>
+                        <input id="frost-blur" type="range" min="0" max="16" step="1" value="8" />
+                        <span id="frost-blur-val" class="bg-pattern-strength-val">8px</span>
+                      </div>
+                    </div>
+                    <label class="customize-toggle" title="A few flakes drift across the header: snow, petals, fireflies, or leaves by season">
+                      <input id="seasonal-toggle" type="checkbox" />
+                      <span class="customize-toggle-text">
+                        <span>Seasonal touch<span class="options-new-tag" data-new-in="1.30.0">New</span></span>
+                        <span class="customize-toggle-sub">Snow, petals, fireflies, or leaves in the header</span>
                       </span>
                     </label>
 
@@ -9551,10 +10341,11 @@
           <ul>
             <li><strong>Calendar</strong> — dots mark days with items, badges count tasks left open on past days, holidays are accent-colored, and a band marks <strong>vacations</strong>. Corner ticks mark awaiting reply days; <em>Awaiting reply · N</em> opens them in Insights. The <strong>Today chip</strong> jumps back</li>
             <li><strong>Desk tabs</strong> — the other desk's tab counts its tasks open today or left open earlier; hover for details</li>
+            <li><strong>Up next</strong> — awaiting replies and tomorrow's tasks under Today's Progress; click one to jump there</li>
             <li><strong>Arrows</strong> step a day at a time, and <strong>Back to today</strong> returns. On narrow screens, or with the sidebar at the top or bottom, a week strip replaces the calendar</li>
             <li><strong>On launch</strong> — the app reopens your last desk and day; change it with <em>Open desk</em> and <em>On launch</em> in Options → Behavior → General</li>
             <li><strong>Search</strong> — the sidebar box matches text, comments, and <code>#tags</code> on every day. The scope chip switches between Work, Personal, and All (All includes Projects). Click a result to jump to it</li>
-            <li><strong>What's new</strong> — a link under the subtitle means there's an update; the version in the account menu opens the changelog any time</li>
+            <li><strong>What's new</strong> — a link under the subtitle means an update; the account menu's version opens the changelog</li>
           </ul>
         </details>
 
@@ -9581,10 +10372,10 @@
           <summary>Options</summary>
           <ul>
             <li>Open from ⚙ beside the date or the account menu. Wide screens list sections beside the open one; narrower, click a row and use <strong>‹ Back</strong>. <strong>Esc</strong>, or Back on a phone, steps back, then closes. Phone tabs sit at the bottom</li>
-            <li><strong>Themes</strong> — 108 presets (36 light, 36 medium, 36 dark) under <strong>Light</strong>, <strong>Dim</strong>, and <strong>Dark</strong>, plus 12 <strong>Season</strong> themes. Search by name, color (warm, green), or tier. Hover a tile to preview and click to keep; on touch, tap to try</li>
+            <li><strong>Themes</strong> — 132 presets (44 light, 44 medium, 44 dark) under <strong>Light</strong>, <strong>Dim</strong>, and <strong>Dark</strong>, plus 12 <strong>Season</strong> themes. Search by name, color (warm, green), or tier. Hover a tile to preview and click to keep; on touch, tap to try</li>
             <li><strong>Pinned row</strong> — your current theme, ★ starred ones, and your last 3. Arrow keys move between tiles, Enter picks, and <kbd>S</kbd> stars</li>
             <li><strong>Custom</strong> — up to 5 themes from 5 colors. <em>+ New theme</em> starts from the one you're using, and the desk shows your colors as you edit</li>
-            <li><strong>Appearance</strong> — card layout, text size and font, layout (sidebar position, calendar legend, Today's Progress; phones always use the top bar), effects, a patterned background (snow crystals, cherry petals, water ripples, maple leaves, and more), and tag colors</li>
+            <li><strong>Appearance</strong> — card layout, board (status line, empty sections, columns, card actions on hover), text size and font, layout (sidebar, calendar, Up next; phones use the top bar), effects (glow, lift, frosted, seasonal), patterned backgrounds, and tag colors</li>
             <li><strong>Behavior</strong> — startup, week start, quieter weekends, full screen, comments, auto-collapse and auto carry, confetti, delete confirmation, strikethrough, long notes, and holidays (US federal plus your own dates and vacation ranges)</li>
             <li><strong>Reset to defaults</strong> at the bottom of a tab resets just that tab; your theme, pinned tag colors, custom holidays, and vacations stay. A <em>New</em> tag marks settings from the latest release</li>
           </ul>
@@ -9775,6 +10566,38 @@
     const SHOW_CAL_LEGEND_KEY = 'work-desk-show-cal-legend';
     const FULLSCREEN_KEY = 'work-desk-fullscreen';
     const SHOW_TODAY_PROGRESS_KEY = 'work-desk-show-today-progress';
+    const UP_NEXT_KEY = 'work-desk-up-next';
+    const UP_NEXT_SECTIONS = ['awaiting', 'tomorrow', 'leftOpen', 'recurring'];
+    const UP_NEXT_DEFAULT = { on: true, sections: ['awaiting', 'tomorrow'] };
+    const VACATION_STYLE_KEY = 'work-desk-vacation-style';
+    const VACATION_STYLE_VALUES = ['band', 'tint', 'outline'];
+    const CAL_ROWS_KEY = 'work-desk-cal-rows';
+    const CAL_ROWS_VALUES = ['compact', 'comfortable', 'tall'];
+    // Board look and Effects switches; each mirrors to an on/off data- attribute on <html>
+    const LOOK_TOGGLES = [
+      { pref: 'compactEmpty', key: 'work-desk-compact-empty', id: 'compact-empty-toggle', def: true },
+      { pref: 'plainColumns', key: 'work-desk-plain-columns', id: 'plain-columns-toggle', def: true },
+      { pref: 'hoverActions', key: 'work-desk-hover-actions', id: 'hover-actions-toggle', def: true },
+      { pref: 'cardLift', key: 'work-desk-card-lift', id: 'card-lift-toggle', def: false },
+      { pref: 'frosted', key: 'work-desk-frosted', id: 'frosted-toggle', def: false },
+      { pref: 'seasonal', key: 'work-desk-seasonal', id: 'seasonal-toggle', def: false },
+    ];
+    const FROST_SEE_THROUGH_KEY = 'work-desk-frost-see-through';
+    const FROST_BLUR_KEY = 'work-desk-frost-blur';
+    const FROST_LIMITS = { seeThrough: { min: 10, max: 65, def: 38 }, blur: { min: 0, max: 16, def: 8 } };
+    const STATUS_LINE_KEY = 'work-desk-status-line';
+    const STATUS_LINE_VALUES = ['below', 'beside'];
+    // Motion state: tasks whose strike should draw on next render, the last desk view drawn, and whether that day was all done
+    const inkStrikeIds = new Set();
+    let motionView = null;
+    let lastAllDone = null;
+    const SEASON_SHAPES = {
+      snow: '<svg viewBox="0 0 12 12" width="12" height="12"><path d="M6 1v10M1.7 3.5l8.6 5M1.7 8.5l8.6-5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>',
+      petal: '<svg viewBox="0 0 11 11" width="11" height="11"><ellipse cx="5.5" cy="5.5" rx="5" ry="3" fill="currentColor" transform="rotate(30 5.5 5.5)"/></svg>',
+      firefly: '<svg viewBox="0 0 8 8" width="8" height="8"><circle cx="4" cy="4" r="2.2" fill="currentColor"/></svg>',
+      leaf: '<svg viewBox="0 0 14 14" width="14" height="14"><path d="M2 12C2 6 6 2 12 2c0 6-4 10-10 10z" fill="currentColor"/></svg>',
+    };
+    const SEASON_FLAKES = 12;
     const LAUNCH_DESK_KEY = 'work-desk-launch-desk';
     const LAUNCH_DESK_VALUES = ['last', 'work', 'personal'];
     const BG_PATTERN_ON_KEY = 'work-desk-bg-pattern-on';
@@ -9830,12 +10653,37 @@
     ];
     const LAST_SEEN_VERSION_KEY = 'work-desk-last-seen-version';
 
-    const APP_VERSION = '1.29.2';
+    const APP_VERSION = '1.30.0';
     const CHANGELOG = [
+      {
+        version: '1.30.0',
+        date: 'Dec 9, 2026',
+        tag: 'latest',
+        sections: [
+          { label: 'Added', items: [
+            'Up next in the sidebar, under Today\'s Progress: short lists of tasks awaiting a reply (with days waited) and tomorrow\'s tasks. Click one to jump to it. Options → Appearance → Layout turns it off or adds Left open and Recurring soon',
+            'Calendar rows in Options → Appearance → Layout: Compact (as before), Comfortable, or Tall makes each week of the sidebar calendar taller without widening it',
+            'Vacation look in Options → Appearance → Layout: keep the band, or switch to a soft tint or a thin outline so today and holidays stand out more',
+            'Options → Appearance → Board: pick where the status line sits (under or beside a thin progress bar), and turn compact empty sections, matching columns, and card actions on hover on or off. All three are on to start',
+            'Three new switches in Options → Appearance → Effects, all off to start: Card lift raises a card a little when the mouse is over it, Frosted panels blur a Background pattern behind the header and columns (with See-through and Blur sliders; columns keep their colors unless Matching columns is on), and Seasonal touch drifts snow, petals, fireflies, or leaves through the header for the time of year',
+            '24 new themes, 8 in each tier. Light: Porcelain, Lagoon, Matcha, Apricot, Linen, Peony, Wisteria, Miami. Dim: Harbor, Slate Blue, Eucalyptus, Juniper, Cocoa, Copper, Orchid, Smoke. Dark: Abyss, Obsidian, Aurora, Jungle, Espresso, Crimson, Amethyst, Grid',
+            'Four new background patterns: Brick, Windowpane, Circuit, and Starfield',
+          ] },
+          { label: 'Improved', items: [
+            'Finishing a task draws its strike-through like a pen stroke, and finishing the last task of the day gives the progress bar a soft glow with one shine across it',
+            'Cards glide to their new spot when you finish, move, or drag them instead of jumping, and the board slides left or right when you change days. Reduced motion settings turn all of this off',
+            'Work / Personal / Projects are plain text tabs with a short underline under the one you\'re on, so they read as a level below Desk / Insights',
+            'The day\'s counts, color key, and Carry button share one line next to a thinner progress bar',
+            'Empty board sections shrink to one short line, and New / Active / Done share one background with the color kept in each header',
+            'Card actions (edit, move, comment, tag, ⋮) appear when the mouse is over a card. A comment count stays visible, and touch screens always show them',
+            'The add bar is slimmer on tablets and computers: Task / Note / Recurring sit inside the input row',
+            'Awaiting reply cards read "Waiting on Dana · 2 days" in quiet text with a small dot, so you see how long it\'s been',
+          ] },
+        ],
+      },
       {
         version: '1.29.2',
         date: 'Dec 9, 2026',
-        tag: 'latest',
         sections: [
           { label: 'Improved', items: [
             'The desk tab count is quieter: a small dimmed number in the tab\'s top-right corner instead of a filled bubble. Hover the tab for the breakdown as before',
@@ -11074,6 +11922,7 @@
       confetti: localStorage.getItem(CONFETTI_KEY) !== 'false',
       weekStart: localStorage.getItem(WEEK_START_KEY) || 'sunday',
       quietWeekends: normalizeQuietWeekends(localStorage.getItem(QUIET_WEEKENDS_KEY)),
+      upNext: normalizeUpNext(localStorage.getItem(UP_NEXT_KEY)),
       startupView: localStorage.getItem(STARTUP_VIEW_KEY) || 'last_viewed',
       strikeCompleted: localStorage.getItem(STRIKE_COMPLETED_KEY) !== 'false',
       truncateNotes: localStorage.getItem(TRUNCATE_NOTES_KEY) !== 'false',
@@ -11293,6 +12142,7 @@
     }
 
     function celebrateTaskComplete(taskId) {
+      inkStrikeIds.add(taskId);
       if (!state.confetti) return;
       const card = document.getElementById(`item-${taskId}`);
       let x = window.innerWidth * 0.5;
@@ -11350,6 +12200,15 @@
       { id: 'unit-one-light',  name: 'Unit One',  sidebar: '#24133f', bg: '#f4f1fa', surface: '#ffffff', accent: '#6b3fa0', dark: false, family: 'Unit series' },
       { id: 'unit-two-light',  name: 'Unit Two',  sidebar: '#3e0b12', bg: '#fdf2ef', surface: '#ffffff', accent: '#c81e32', dark: false, family: 'Unit series' },
       { id: 'unit-eight-light',name: 'Unit Eight',sidebar: '#3a1430', bg: '#fdf1f6', surface: '#ffffff', accent: '#c8377a', dark: false, family: 'Unit series' },
+      // Light — 1.30.0 additions
+      { id: 'porcelain', name: 'Porcelain', sidebar: '#16233b', bg: '#f3f6fa', surface: '#ffffff', accent: '#2457c5', dark: false, family: 'Cool' },
+      { id: 'lagoon', name: 'Lagoon', sidebar: '#0c3440', bg: '#eef9fa', surface: '#ffffff', accent: '#0e7490', dark: false, family: 'Cool' },
+      { id: 'matcha', name: 'Matcha', sidebar: '#263620', bg: '#f2f6ea', surface: '#fbfdf6', accent: '#4f7d26', dark: false, family: 'Green' },
+      { id: 'apricot', name: 'Apricot', sidebar: '#55290f', bg: '#fff5ea', surface: '#fffdf9', accent: '#b04e12', dark: false, family: 'Warm' },
+      { id: 'linen', name: 'Linen', sidebar: '#2e2c2a', bg: '#f6f3ee', surface: '#fffefb', accent: '#4f6a8a', dark: false, family: 'Purple & neutral' },
+      { id: 'peony', name: 'Peony', sidebar: '#47142d', bg: '#fdf1f5', surface: '#ffffff', accent: '#be2d6b', dark: false, family: 'Red & pink' },
+      { id: 'wisteria', name: 'Wisteria', sidebar: '#2c2150', bg: '#f5f2fb', surface: '#ffffff', accent: '#7150c0', dark: false, family: 'Purple & neutral' },
+      { id: 'miami', name: 'Miami', sidebar: '#1d0b3d', bg: '#e4f9fd', surface: '#f6feff', accent: '#e0187a', dark: false, family: 'Neon' },
       // Medium — Blue/cool
       { id: 'fog',             name: 'Fog',        sidebar: '#2a3040', bg: '#6b7280', surface: '#7d8594', accent: '#60a5fa', dark: false, medium: true, family: 'Cool' },
       { id: 'overcast',        name: 'Overcast',   sidebar: '#1e2838', bg: '#5c6878', surface: '#6a7688', accent: '#38bdf8', dark: false, medium: true, family: 'Cool' },
@@ -11392,6 +12251,15 @@
       { id: 'unit-one-mid',    name: 'Unit One',   sidebar: '#1a1028', bg: '#4e3f6a', surface: '#5d4d7c', accent: '#8be04e', dark: false, medium: true, family: 'Unit series' },
       { id: 'unit-two-mid',    name: 'Unit Two',   sidebar: '#2a0a0c', bg: '#7a3436', surface: '#8a4244', accent: '#ffa060', dark: false, medium: true, family: 'Unit series' },
       { id: 'unit-eight-mid',  name: 'Unit Eight', sidebar: '#26101f', bg: '#6e4560', surface: '#7e5470', accent: '#ff9cc8', dark: false, medium: true, family: 'Unit series' },
+      // Medium — 1.30.0 additions
+      { id: 'harbor', name: 'Harbor', sidebar: '#162332', bg: '#4f6273', surface: '#5d7183', accent: '#8fd3ff', dark: false, medium: true, family: 'Cool' },
+      { id: 'slate-blue', name: 'Slate Blue', sidebar: '#171c30', bg: '#4d5878', surface: '#5b678a', accent: '#c7d2fe', dark: false, medium: true, family: 'Cool' },
+      { id: 'eucalyptus', name: 'Eucalyptus', sidebar: '#18241e', bg: '#54685e', surface: '#62776c', accent: '#86efac', dark: false, medium: true, family: 'Green' },
+      { id: 'juniper', name: 'Juniper', sidebar: '#172116', bg: '#4a5a48', surface: '#586a56', accent: '#c5e86c', dark: false, medium: true, family: 'Green' },
+      { id: 'cocoa', name: 'Cocoa', sidebar: '#231711', bg: '#6a5446', surface: '#7a6455', accent: '#fcd34d', dark: false, medium: true, family: 'Warm' },
+      { id: 'copper', name: 'Copper', sidebar: '#25140d', bg: '#6e4e3e', surface: '#7e5d4c', accent: '#ffb38a', dark: false, medium: true, family: 'Warm' },
+      { id: 'orchid', name: 'Orchid', sidebar: '#1b1227', bg: '#5c4a6c', surface: '#6c5a7c', accent: '#f0abfc', dark: false, medium: true, family: 'Purple & pink' },
+      { id: 'smoke', name: 'Smoke', sidebar: '#1a1b1d', bg: '#5e6064', surface: '#6c6e72', accent: '#5eead4', dark: false, medium: true, family: 'Neutral' },
       // Dark — Blue/cool
       { id: 'dark',            name: 'Default',   sidebar: '#0d1017', bg: '#12151c', surface: '#1a1f2b', accent: '#5b8def', dark: true, family: 'Cool' },
       { id: 'oled',            name: 'OLED',      sidebar: '#000000', bg: '#000000', surface: '#0c0c0c', accent: '#3b82f6', dark: true, family: 'Cool' },
@@ -11435,6 +12303,15 @@
       { id: 'unit-one',        name: 'Unit One',  sidebar: '#08050f', bg: '#100a1c', surface: '#1a1229', accent: '#8be04e', dark: true, family: 'Unit series' },
       { id: 'unit-two',        name: 'Unit Two',  sidebar: '#0d0405', bg: '#160708', surface: '#241012', accent: '#ff4d4d', dark: true, family: 'Unit series' },
       { id: 'unit-eight',      name: 'Unit Eight',sidebar: '#0e050b', bg: '#160a12', surface: '#24101e', accent: '#ff79b0', dark: true, family: 'Unit series' },
+      // Dark — 1.30.0 additions
+      { id: 'abyss', name: 'Abyss', sidebar: '#03080f', bg: '#060d16', surface: '#0d1826', accent: '#38bdf8', dark: true, family: 'Cool' },
+      { id: 'obsidian', name: 'Obsidian', sidebar: '#08090b', bg: '#0f1013', surface: '#18191d', accent: '#a5b4fc', dark: true, family: 'Cool' },
+      { id: 'aurora', name: 'Aurora', sidebar: '#040d10', bg: '#07151a', surface: '#0e2228', accent: '#5eead4', dark: true, family: 'Green' },
+      { id: 'jungle', name: 'Jungle', sidebar: '#061008', bg: '#0b190d', surface: '#142716', accent: '#a3e635', dark: true, family: 'Green' },
+      { id: 'espresso', name: 'Espresso', sidebar: '#0d0906', bg: '#16100c', surface: '#221912', accent: '#e0a96d', dark: true, family: 'Warm' },
+      { id: 'crimson', name: 'Crimson', sidebar: '#0e0405', bg: '#17070a', surface: '#250d12', accent: '#fb7185', dark: true, family: 'Red & pink' },
+      { id: 'amethyst', name: 'Amethyst', sidebar: '#0a0612', bg: '#120a1e', surface: '#1e1330', accent: '#c084fc', dark: true, family: 'Purple' },
+      { id: 'grid', name: 'Grid', sidebar: '#020407', bg: '#04080c', surface: '#0a1219', accent: '#00e5ff', dark: true, family: 'Neon' },
       // Seasonal — shown under the Season tab, one row per season (light, medium, dark)
       { id: 'frost', name: 'Frost', sidebar: '#1e2a3a', bg: '#eef3f8', surface: '#ffffff', accent: '#3f74ad', dark: false, season: 'winter' },
       { id: 'winter-dusk', name: 'Winter Dusk', sidebar: '#1f2633', bg: '#505a68', surface: '#5c6675', accent: '#a5c8f0', dark: false, medium: true, season: 'winter' },
@@ -11624,10 +12501,19 @@
         gradientHeader: localStorage.getItem(GRADIENT_HEADER_KEY) === 'true',
         showCalLegend: localStorage.getItem(SHOW_CAL_LEGEND_KEY) !== 'false',
         showTodayProgress: localStorage.getItem(SHOW_TODAY_PROGRESS_KEY) !== 'false',
+        upNext: normalizeUpNext(localStorage.getItem(UP_NEXT_KEY)),
+        calRows: normalizeCalRows(localStorage.getItem(CAL_ROWS_KEY)),
+        vacationStyle: normalizeVacationStyle(localStorage.getItem(VACATION_STYLE_KEY)),
+        ...Object.fromEntries(LOOK_TOGGLES.map((t) => [t.pref, lookToggleValue(t, localStorage.getItem(t.key))])),
+        statusLine: normalizeStatusLine(localStorage.getItem(STATUS_LINE_KEY)),
         launchDesk: normalizeLaunchDesk(localStorage.getItem(LAUNCH_DESK_KEY)),
         ...(() => {
           const bg = readBgPatternState();
           return { bgPatternOn: bg.on, bgPattern: bg.pattern, bgPatternStrength: bg.strength };
+        })(),
+        ...(() => {
+          const frost = readFrostState();
+          return { frostSeeThrough: frost.seeThrough, frostBlur: frost.blur };
         })(),
         keepCommentsOpen: localStorage.getItem('work-desk-keep-comments-open') === 'true',
         autoCollapseCompleted: localStorage.getItem('work-desk-auto-collapse-completed') !== 'false',
@@ -11770,6 +12656,17 @@
         }
       }
 
+      {
+        const cur = readFrostState();
+        const next = {};
+        if (Number.isFinite(prefs.frostSeeThrough) && normalizeFrost('seeThrough', prefs.frostSeeThrough) !== cur.seeThrough) next.seeThrough = prefs.frostSeeThrough;
+        if (Number.isFinite(prefs.frostBlur) && normalizeFrost('blur', prefs.frostBlur) !== cur.blur) next.blur = prefs.frostBlur;
+        if (Object.keys(next).length) {
+          applyFrost(next, { fromSync: true });
+          changed = true;
+        }
+      }
+
       if (typeof prefs.showCalLegend === 'boolean' && (localStorage.getItem(SHOW_CAL_LEGEND_KEY) !== 'false') !== prefs.showCalLegend) {
         applyShowCalLegend(prefs.showCalLegend, { fromSync: true });
         changed = true;
@@ -11777,6 +12674,36 @@
 
       if (typeof prefs.showTodayProgress === 'boolean' && (localStorage.getItem(SHOW_TODAY_PROGRESS_KEY) !== 'false') !== prefs.showTodayProgress) {
         applyShowTodayProgress(prefs.showTodayProgress, { fromSync: true });
+        changed = true;
+      }
+
+      if (prefs.upNext && typeof prefs.upNext === 'object') {
+        const next = normalizeUpNext(prefs.upNext);
+        if (JSON.stringify(next) !== JSON.stringify(state.upNext)) {
+          applyUpNext(next, { fromSync: true });
+          changed = true;
+        }
+      }
+
+      if (CAL_ROWS_VALUES.includes(prefs.calRows) && normalizeCalRows(localStorage.getItem(CAL_ROWS_KEY)) !== prefs.calRows) {
+        applyCalRows(prefs.calRows, { fromSync: true });
+        changed = true;
+      }
+
+      if (VACATION_STYLE_VALUES.includes(prefs.vacationStyle) && normalizeVacationStyle(localStorage.getItem(VACATION_STYLE_KEY)) !== prefs.vacationStyle) {
+        applyVacationStyle(prefs.vacationStyle, { fromSync: true });
+        changed = true;
+      }
+
+      for (const t of LOOK_TOGGLES) {
+        if (typeof prefs[t.pref] === 'boolean' && lookToggleValue(t, localStorage.getItem(t.key)) !== prefs[t.pref]) {
+          applyLookToggle(t.pref, prefs[t.pref], { fromSync: true });
+          changed = true;
+        }
+      }
+
+      if (STATUS_LINE_VALUES.includes(prefs.statusLine) && normalizeStatusLine(localStorage.getItem(STATUS_LINE_KEY)) !== prefs.statusLine) {
+        applyStatusLine(prefs.statusLine, { fromSync: true });
         changed = true;
       }
 
@@ -13481,6 +14408,115 @@
       if (!fromSync) schedulePrefsPush();
     }
 
+    function applyUpNext(value, options = {}) {
+      const { fromSync = false } = options;
+      state.upNext = normalizeUpNext(value);
+      localStorage.setItem(UP_NEXT_KEY, JSON.stringify(state.upNext));
+      const toggle = document.getElementById('show-up-next-toggle');
+      if (toggle) toggle.checked = state.upNext.on;
+      document.querySelectorAll('#up-next-sections input[data-up-next]').forEach((cb) => {
+        cb.checked = state.upNext.sections.includes(cb.dataset.upNext);
+        cb.disabled = !state.upNext.on;
+      });
+      document.getElementById('up-next-sections')?.classList.toggle('is-off', !state.upNext.on);
+      renderSidebarUpNext();
+      if (!fromSync) schedulePrefsPush();
+    }
+
+    function readUpNextControls() {
+      return {
+        on: !!document.getElementById('show-up-next-toggle')?.checked,
+        sections: [...document.querySelectorAll('#up-next-sections input[data-up-next]:checked')].map(cb => cb.dataset.upNext),
+      };
+    }
+
+    function applyVacationStyle(value, options = {}) {
+      const { fromSync = false } = options;
+      const style = normalizeVacationStyle(value);
+      document.documentElement.dataset.vacationStyle = style;
+      localStorage.setItem(VACATION_STYLE_KEY, style);
+      const el = document.getElementById('vacation-style-select');
+      if (el) el.value = style;
+      if (!fromSync) schedulePrefsPush();
+    }
+
+    function applyCalRows(value, options = {}) {
+      const { fromSync = false } = options;
+      const rows = normalizeCalRows(value);
+      document.documentElement.dataset.calRows = rows;
+      localStorage.setItem(CAL_ROWS_KEY, rows);
+      const el = document.getElementById('cal-rows-select');
+      if (el) el.value = rows;
+      if (!fromSync) schedulePrefsPush();
+    }
+
+    function lookToggleValue(toggle, raw) {
+      return raw === null || raw === undefined ? toggle.def : raw !== 'false';
+    }
+
+    function applyLookToggle(pref, on, options = {}) {
+      const { fromSync = false } = options;
+      const toggle = LOOK_TOGGLES.find(t => t.pref === pref);
+      if (!toggle) return;
+      document.documentElement.dataset[pref] = on ? 'on' : 'off';
+      localStorage.setItem(toggle.key, on ? 'true' : 'false');
+      const el = document.getElementById(toggle.id);
+      if (el) el.checked = on;
+      if (pref === 'seasonal') renderSeasonLayer();
+      if (pref === 'frosted') {
+        const controls = document.getElementById('frost-controls');
+        if (controls) controls.hidden = !on;
+      }
+      if (!fromSync) schedulePrefsPush();
+    }
+
+    function normalizeFrost(name, value) {
+      const { min, max, def } = FROST_LIMITS[name];
+      const n = Math.round(Number(value));
+      if (value === null || value === '' || !Number.isFinite(n)) return def;
+      return Math.min(max, Math.max(min, n));
+    }
+
+    function readFrostState() {
+      return {
+        seeThrough: normalizeFrost('seeThrough', localStorage.getItem(FROST_SEE_THROUGH_KEY)),
+        blur: normalizeFrost('blur', localStorage.getItem(FROST_BLUR_KEY)),
+      };
+    }
+
+    function applyFrost(changes = {}, options = {}) {
+      const { fromSync = false } = options;
+      if ('seeThrough' in changes) localStorage.setItem(FROST_SEE_THROUGH_KEY, String(normalizeFrost('seeThrough', changes.seeThrough)));
+      if ('blur' in changes) localStorage.setItem(FROST_BLUR_KEY, String(normalizeFrost('blur', changes.blur)));
+      const frost = readFrostState();
+      const root = document.documentElement.style;
+      root.setProperty('--frost-solid', `${100 - frost.seeThrough}%`);
+      root.setProperty('--frost-blur', `${frost.blur}px`);
+      const alpha = document.getElementById('frost-alpha');
+      if (alpha) alpha.value = String(frost.seeThrough);
+      const alphaVal = document.getElementById('frost-alpha-val');
+      if (alphaVal) alphaVal.textContent = `${frost.seeThrough}%`;
+      const blur = document.getElementById('frost-blur');
+      if (blur) blur.value = String(frost.blur);
+      const blurVal = document.getElementById('frost-blur-val');
+      if (blurVal) blurVal.textContent = `${frost.blur}px`;
+      if (!fromSync && Object.keys(changes).length) schedulePrefsPush();
+    }
+
+    function normalizeStatusLine(value) {
+      return STATUS_LINE_VALUES.includes(value) ? value : 'below';
+    }
+
+    function applyStatusLine(value, options = {}) {
+      const { fromSync = false } = options;
+      const line = normalizeStatusLine(value);
+      document.documentElement.dataset.statusLine = line;
+      localStorage.setItem(STATUS_LINE_KEY, line);
+      const el = document.getElementById('status-line-select');
+      if (el) el.value = line;
+      if (!fromSync) schedulePrefsPush();
+    }
+
     function applyCardGlow(on, options = {}) {
       const { fromSync = false } = options;
       document.documentElement.dataset.cardGlow = on ? 'true' : 'false';
@@ -13513,6 +14549,10 @@
       { id: 'chevron', name: 'Chevron', svg: "<svg xmlns='http://www.w3.org/2000/svg' width='24' height='12'><path d='M0 10L12 2L24 10' fill='none' stroke='INK' stroke-width='.9'/></svg>" },
       { id: 'greek-key', name: 'Greek key', svg: "<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><path d='M0 21H21V3H3V15H15V9H9' fill='none' stroke='INK' stroke-width='1.2'/></svg>" },
       { id: 'dot-grid', name: 'Dot grid', svg: "<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12'><circle cx='6' cy='6' r='.8' fill='INK'/></svg>" },
+      { id: 'brick', name: 'Brick', svg: "<svg xmlns='http://www.w3.org/2000/svg' width='32' height='16'><path d='M0 .5H32M0 8.5H32M.5 0V8.5M16.5 8.5V16' fill='none' stroke='INK' stroke-width='.8'/></svg>" },
+      { id: 'windowpane', name: 'Windowpane', svg: "<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><path d='M0 1H40M0 4H40M1 0V40M4 0V40' fill='none' stroke='INK' stroke-width='.6'/><path d='M0 22H40M22 0V40' fill='none' stroke='INK' stroke-width='.35' opacity='.6'/></svg>" },
+      { id: 'circuit', name: 'Circuit', svg: "<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60'><g fill='none' stroke='INK' stroke-width='.8' stroke-linecap='round' stroke-linejoin='round'><path d='M0 10H20L28 18V30M46 10H60M40 0V14L48 22V40M40 52V60M0 46H14L22 54V60M22 0V4M54 46H60'/><circle cx='28' cy='32' r='1.8'/><circle cx='44' cy='10' r='1.8'/><circle cx='48' cy='42' r='1.8'/><circle cx='40' cy='50' r='1.8'/><circle cx='22' cy='6' r='1.8'/><circle cx='52' cy='46' r='1.8'/></g><circle cx='10' cy='30' r='1.1' fill='INK'/><circle cx='32' cy='46' r='1.1' fill='INK'/></svg>" },
+      { id: 'starfield', name: 'Starfield', svg: "<svg xmlns='http://www.w3.org/2000/svg' width='84' height='84'><path d='M18 10.5L19.54 14.46L23.5 16L19.54 17.54L18 21.5L16.46 17.54L12.5 16L16.46 14.46ZM62 30L63.12 32.88L66 34L63.12 35.12L62 38L60.88 35.12L58 34L60.88 32.88ZM34 57.4L35.29 60.71L38.6 62L35.29 63.29L34 66.6L32.71 63.29L29.4 62L32.71 60.71ZM72 69L72.84 71.16L75 72L72.84 72.84L72 75L71.16 72.84L69 72L71.16 71.16Z' fill='INK' fill-opacity='.75'/><circle cx='44' cy='10' r='1.3' fill='INK'/><circle cx='8' cy='44' r='1.4' fill='INK'/><circle cx='52' cy='52' r='1.1' fill='INK'/><circle cx='26' cy='36' r='1' fill='INK'/><circle cx='76' cy='12' r='1.1' fill='INK'/><circle cx='12' cy='74' r='1.1' fill='INK'/><circle cx='58' cy='78' r='1' fill='INK'/></svg>" },
       { id: 'snow-crystals', name: 'Snow crystals', svg: "<svg xmlns='http://www.w3.org/2000/svg' width='84' height='84'><g fill='none' stroke='INK' stroke-width='.75' stroke-linecap='round' stroke-linejoin='round'><path d='M24 24L37 24M28.42 24L30.37 20.62M28.42 24L30.37 27.38M31.54 24L33.23 21.07M31.54 24L33.23 26.93M34.4 24L35.38 22.31M34.4 24L35.38 25.69M24 24L30.5 35.26M26.21 27.83L30.11 27.83M26.21 27.83L24.26 31.21M27.77 30.53L31.15 30.53M27.77 30.53L26.08 33.46M29.2 33.01L31.15 33.01M29.2 33.01L28.23 34.7M24 24L17.5 35.26M21.79 27.83L23.74 31.21M21.79 27.83L17.89 27.83M20.23 30.53L21.92 33.46M20.23 30.53L16.85 30.53M18.8 33.01L19.78 34.7M18.8 33.01L16.85 33.01M24 24L11 24M19.58 24L17.63 27.38M19.58 24L17.63 20.62M16.46 24L14.77 26.93M16.46 24L14.77 21.07M13.6 24L12.63 25.69M13.6 24L12.62 22.31M24 24L17.5 12.74M21.79 20.17L17.89 20.17M21.79 20.17L23.74 16.79M20.23 17.47L16.85 17.47M20.23 17.47L21.92 14.54M18.8 14.99L16.85 14.99M18.8 14.99L19.77 13.3M24 24L30.5 12.74M26.21 20.17L24.26 16.79M26.21 20.17L30.11 20.17M27.77 17.47L26.08 14.54M27.77 17.47L31.15 17.47M29.2 14.99L28.23 13.3M29.2 14.99L31.15 14.99M25.46 24.84L24 25.69L22.54 24.84L22.54 23.16L24 22.31L25.46 23.15L25.46 24.84'/><path d='M62 60L69.83 61.66M64.66 60.57L66.27 58.78M64.66 60.57L65.4 62.85M66.54 60.96L67.93 59.42M66.54 60.96L67.18 62.94M68.26 61.33L69.06 60.44M68.26 61.33L68.63 62.47M62 60L64.47 67.61M62.84 62.59L65.19 63.09M62.84 62.59L61.23 64.37M63.43 64.41L65.47 64.85M63.43 64.41L62.04 65.96M63.98 66.09L65.15 66.34M63.98 66.09L63.17 66.98M62 60L56.65 65.95M60.18 62.02L60.92 64.3M60.18 62.02L57.83 61.52M58.9 63.45L59.54 65.43M58.9 63.45L56.86 63.02M57.72 64.76L58.09 65.9M57.72 64.76L56.54 64.51M62 60L54.17 58.34M59.34 59.43L57.73 61.22M59.34 59.43L58.6 57.15M57.46 59.04L56.07 60.58M57.46 59.04L56.82 57.06M55.74 58.67L54.94 59.56M55.74 58.67L55.37 57.53M62 60L59.53 52.39M61.16 57.41L58.81 56.91M61.16 57.41L62.77 55.63M60.57 55.59L58.53 55.15M60.57 55.59L61.96 54.04M60.02 53.91L58.85 53.66M60.02 53.91L60.83 53.02M62 60L67.35 54.05M63.82 57.98L63.08 55.7M63.82 57.98L66.17 58.48M65.1 56.55L64.46 54.57M65.1 56.55L67.14 56.98M66.28 55.24L65.91 54.1M66.28 55.24L67.46 55.49M62.77 60.7L61.78 61.02L61.01 60.32L61.23 59.3L62.22 58.98L62.99 59.68L62.77 60.7' stroke-width='.65'/><path d='M66 18L69.76 19.37M67.28 18.47L68.2 17.69M67.28 18.47L67.49 19.65M68.18 18.79L68.98 18.12M68.18 18.79L68.36 19.82M69.01 19.09L69.47 18.71M69.01 19.09L69.11 19.69M66 18L66.69 21.94M66.24 19.34L67.36 19.75M66.24 19.34L65.32 20.11M66.4 20.28L67.38 20.64M66.4 20.28L65.61 20.95M66.56 21.15L67.12 21.36M66.56 21.15L66.1 21.54M66 18L62.94 20.57M64.96 18.87L65.17 20.06M64.96 18.87L63.83 18.46M64.22 19.49L64.4 20.52M64.22 19.49L63.25 19.14M63.55 20.06L63.65 20.65M63.55 20.06L62.98 19.85M66 18L62.24 16.63M64.72 17.53L63.8 18.31M64.72 17.53L64.51 16.35M63.82 17.21L63.02 17.88M63.82 17.21L63.64 16.18M62.99 16.91L62.53 17.29M62.99 16.91L62.89 16.31M66 18L65.31 14.06M65.76 16.66L64.64 16.25M65.76 16.66L66.68 15.89M65.6 15.72L64.62 15.36M65.6 15.72L66.39 15.05M65.44 14.85L64.88 14.64M65.44 14.85L65.9 14.46M66 18L69.06 15.43M67.04 17.13L66.83 15.94M67.04 17.13L68.17 17.54M67.78 16.51L67.6 15.48M67.78 16.51L68.75 16.86M68.45 15.94L68.35 15.35M68.45 15.94L69.02 16.15M66.33 18.4L65.82 18.49L65.49 18.09L65.67 17.6L66.18 17.51L66.51 17.91L66.33 18.4' stroke-width='.55'/><path d='M18 66L21.17 66.45M19.08 66.15L19.67 65.39M19.08 66.15L19.44 67.04M19.84 66.26L20.35 65.6M19.84 66.26L20.15 67.03M20.54 66.36L20.83 65.98M20.54 66.36L20.71 66.8M18 66L19.2 68.97M18.41 67.01L19.36 67.14M18.41 67.01L17.82 67.77M18.7 67.72L19.52 67.84M18.7 67.72L18.18 68.38M18.96 68.37L19.43 68.44M18.96 68.37L18.66 68.75M18 66L16.03 68.52M17.33 66.86L17.69 67.75M17.33 66.86L16.38 66.72M16.86 67.46L17.17 68.23M16.86 67.46L16.03 67.35M16.42 68.02L16.6 68.46M16.42 68.02L15.95 67.95M18 66L14.83 65.55M16.92 65.85L16.33 66.61M16.92 65.85L16.56 64.96M16.16 65.74L15.65 66.4M16.16 65.74L15.85 64.97M15.46 65.64L15.17 66.02M15.46 65.64L15.29 65.2M18 66L16.8 63.03M17.59 64.99L16.64 64.86M17.59 64.99L18.18 64.23M17.3 64.28L16.48 64.16M17.3 64.28L17.82 63.62M17.04 63.63L16.57 63.56M17.04 63.63L17.34 63.25M18 66L19.97 63.48M18.67 65.14L18.31 64.25M18.67 65.14L19.62 65.28M19.14 64.54L18.83 63.77M19.14 64.54L19.97 64.65M19.58 63.98L19.4 63.54M19.58 63.98L20.05 64.05M18.33 66.26L17.94 66.41L17.61 66.16L17.67 65.74L18.06 65.59L18.39 65.84L18.33 66.26' stroke-width='.5'/></g></svg>" },
       { id: 'cherry-petals', name: 'Cherry petals', svg: "<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><g fill='none' stroke='INK' stroke-width='.75' stroke-linecap='round' stroke-linejoin='round'><g transform='translate(30 32) rotate(10) scale(1.05)'><g transform='rotate(0)'><path d='M0 0C-3.8-2.4-4.9-7.8-2-10.6C-1.2-11.3-.5-10.6 0-9.6C.5-10.6 1.2-11.3 2-10.6C4.9-7.8 3.8-2.4 0 0Z' transform='translate(0 -1.6)' fill='INK' fill-opacity='.45'/></g><g transform='rotate(72)'><path d='M0 0C-3.8-2.4-4.9-7.8-2-10.6C-1.2-11.3-.5-10.6 0-9.6C.5-10.6 1.2-11.3 2-10.6C4.9-7.8 3.8-2.4 0 0Z' transform='translate(0 -1.6)' fill='INK' fill-opacity='.45'/></g><g transform='rotate(144)'><path d='M0 0C-3.8-2.4-4.9-7.8-2-10.6C-1.2-11.3-.5-10.6 0-9.6C.5-10.6 1.2-11.3 2-10.6C4.9-7.8 3.8-2.4 0 0Z' transform='translate(0 -1.6)' fill='INK' fill-opacity='.45'/></g><g transform='rotate(216)'><path d='M0 0C-3.8-2.4-4.9-7.8-2-10.6C-1.2-11.3-.5-10.6 0-9.6C.5-10.6 1.2-11.3 2-10.6C4.9-7.8 3.8-2.4 0 0Z' transform='translate(0 -1.6)' fill='INK' fill-opacity='.45'/></g><g transform='rotate(288)'><path d='M0 0C-3.8-2.4-4.9-7.8-2-10.6C-1.2-11.3-.5-10.6 0-9.6C.5-10.6 1.2-11.3 2-10.6C4.9-7.8 3.8-2.4 0 0Z' transform='translate(0 -1.6)' fill='INK' fill-opacity='.45'/></g><path d='M0 0L0 -3.6' stroke-width='.45'/><circle cx='0' cy='-3.9' r='.55' fill='INK'/><path d='M0 0L2.81 -2.24' stroke-width='.45'/><circle cx='3.05' cy='-2.43' r='.55' fill='INK'/><path d='M0 0L3.51 0.8' stroke-width='.45'/><circle cx='3.8' cy='0.87' r='.55' fill='INK'/><path d='M0 0L1.56 3.24' stroke-width='.45'/><circle cx='1.69' cy='3.51' r='.55' fill='INK'/><path d='M0 0L-1.56 3.24' stroke-width='.45'/><circle cx='-1.69' cy='3.51' r='.55' fill='INK'/><path d='M0 0L-3.51 0.8' stroke-width='.45'/><circle cx='-3.8' cy='0.87' r='.55' fill='INK'/><path d='M0 0L-2.81 -2.24' stroke-width='.45'/><circle cx='-3.05' cy='-2.43' r='.55' fill='INK'/></g><g transform='translate(72 68) rotate(-55) scale(1.45)'><path d='M0 0C-3.8-2.4-4.9-7.8-2-10.6C-1.2-11.3-.5-10.6 0-9.6C.5-10.6 1.2-11.3 2-10.6C4.9-7.8 3.8-2.4 0 0Z' fill='INK' fill-opacity='.55'/><path d='M0-1.2V-8.4' stroke-width='.5' opacity='.7'/></g><g transform='translate(78 22) rotate(120) scale(1.15)'><path d='M0 0C-3.8-2.4-4.9-7.8-2-10.6C-1.2-11.3-.5-10.6 0-9.6C.5-10.6 1.2-11.3 2-10.6C4.9-7.8 3.8-2.4 0 0Z' fill='INK' fill-opacity='.55'/><path d='M0-1.2V-8.4' stroke-width='.5' opacity='.7'/></g><g transform='translate(24 82) rotate(-150) scale(1.05)'><path d='M0 0C-3.8-2.4-4.9-7.8-2-10.6C-1.2-11.3-.5-10.6 0-9.6C.5-10.6 1.2-11.3 2-10.6C4.9-7.8 3.8-2.4 0 0Z' fill='INK' fill-opacity='.55'/><path d='M0-1.2V-8.4' stroke-width='.5' opacity='.7'/></g></g></svg>" },
       { id: 'ripples', name: 'Water ripples', svg: "<svg xmlns='http://www.w3.org/2000/svg' width='120' height='48'><g fill='none' stroke='INK' stroke-width='.75' stroke-linecap='round' stroke-linejoin='round'><path d='M0 12C20 8.5 40 8.5 60 12S100 15.5 120 12'/><path d='M0 30C14 27.5 30 27 46 29.5S78 33 94 31S112 29 120 30' stroke-width='.6' opacity='.8'/><path d='M10 40.5C22 39 34 39 46 40.5' stroke-width='.5' opacity='.6'/><path d='M70 21C80 20 90 20 100 21' stroke-width='.5' opacity='.6'/></g></svg>" },
@@ -13560,6 +14600,7 @@
         ? getComputedStyle(document.body).getPropertyValue('--text').trim() : '') || '#1a1f2e';
       // Set on <body>: theme switches clear inline custom properties from <html>
       document.body.style.setProperty('--desk-pattern', bg.on ? bgPatternTileUrl(bg.pattern, ink, bg.strength / 100) : 'none');
+      document.body.classList.toggle('has-desk-pattern', bg.on);
       const toggle = document.getElementById('bg-pattern-toggle');
       if (toggle) toggle.checked = bg.on;
       const controls = document.getElementById('bg-pattern-controls');
@@ -13758,9 +14799,15 @@
           OPTIONS_COMPLETE_STYLE_LABELS[p.completeStyle] || OPTIONS_COMPLETE_STYLE_LABELS.label,
           OPTIONS_TAG_POSITION_LABELS[p.tagPosition],
         ].filter(Boolean).join(' · ');
+        case 'board': return [
+          p.statusLine === 'beside' ? 'Status beside bar' : 'Status under bar',
+          p.compactEmpty === false && 'Full empty sections',
+          p.plainColumns === false && 'Tinted columns',
+          p.hoverActions !== false && 'Actions on hover',
+        ].filter(Boolean).join(' · ');
         case 'typography': return `${capitalize(p.fontSize || 'default')} · ${OPTIONS_FONT_LABELS[p.fontFamily] || OPTIONS_FONT_LABELS.system}`;
-        case 'layout': return p.phone ? 'Applies on tablets and computers' : [`Sidebar ${p.sidebarPosition || 'left'}`, p.showCalLegend === false && 'No legend', p.showTodayProgress === false && 'No progress'].filter(Boolean).join(' · ');
-        case 'effects': return [p.cardGlow && 'Glow', p.gradientHeader && 'Gradient'].filter(Boolean).join(' · ') || 'Off';
+        case 'layout': return p.phone ? 'Applies on tablets and computers' : [`Sidebar ${p.sidebarPosition || 'left'}`, p.showCalLegend === false && 'No legend', p.showTodayProgress === false && 'No progress', p.showUpNext === false && 'No Up next', p.calRows && p.calRows !== 'compact' && `${capitalize(p.calRows)} rows`].filter(Boolean).join(' · ');
+        case 'effects': return [p.cardGlow && 'Glow', p.cardLift && 'Lift', p.gradientHeader && 'Gradient', p.frosted && 'Frosted', p.seasonal && 'Seasonal'].filter(Boolean).join(' · ') || 'Off';
         case 'background': return p.bgOn ? `${p.bgPatternName} · ${p.bgStrength}%` : 'Off';
         case 'tags': return (OPTIONS_TAG_MODE_LABELS[p.tagMode] || OPTIONS_TAG_MODE_LABELS.theme) + (p.pinnedTags ? ` · ${p.pinnedTags} pinned` : '');
         case 'general': return [
@@ -13824,7 +14871,16 @@
         phone: window.matchMedia('(max-width: 768px)').matches,
         showCalLegend: on('show-cal-legend-toggle'),
         showTodayProgress: on('show-today-progress-toggle'),
+        showUpNext: on('show-up-next-toggle'),
+        calRows: val('cal-rows-select', 'compact'),
+        compactEmpty: on('compact-empty-toggle'),
+        plainColumns: on('plain-columns-toggle'),
+        hoverActions: on('hover-actions-toggle'),
+        statusLine: val('status-line-select', 'below'),
         cardGlow: on('card-glow-toggle'),
+        cardLift: on('card-lift-toggle'),
+        frosted: on('frosted-toggle'),
+        seasonal: on('seasonal-toggle'),
         gradientHeader: on('gradient-header-toggle'),
         bgOn: bg.on,
         bgPatternName: BG_PATTERNS.find(p => p.id === bg.pattern)?.name || '',
@@ -13957,6 +15013,9 @@
         toggles: {
           'card-glow-toggle': false, 'gradient-header-toggle': false, 'bg-pattern-toggle': false,
           'show-cal-legend-toggle': true, 'show-today-progress-toggle': true,
+          'show-up-next-toggle': true, 'up-next-awaiting': true, 'up-next-tomorrow': true, 'up-next-leftOpen': false, 'up-next-recurring': false,
+          'compact-empty-toggle': true, 'plain-columns-toggle': true, 'hover-actions-toggle': true,
+          'card-lift-toggle': false, 'frosted-toggle': false, 'seasonal-toggle': false,
         },
         selects: {
           'font-size-select': 'default',
@@ -13965,6 +15024,9 @@
           'tag-color-mode-select': 'theme',
           'complete-style-select': 'label',
           'tag-position-select': 'row',
+          'cal-rows-select': 'compact',
+          'vacation-style-select': 'band',
+          'status-line-select': 'below',
         },
       },
       behavior: {
@@ -14017,6 +15079,11 @@
         const bg = readBgPatternState();
         if (bg.pattern !== BG_PATTERN_DEFAULT || bg.strength !== BG_PATTERN_STRENGTH_DEFAULT) {
           applyBgPattern({ pattern: BG_PATTERN_DEFAULT, strength: BG_PATTERN_STRENGTH_DEFAULT });
+          changed++;
+        }
+        const frost = readFrostState();
+        if (frost.seeThrough !== FROST_LIMITS.seeThrough.def || frost.blur !== FROST_LIMITS.blur.def) {
+          applyFrost({ seeThrough: FROST_LIMITS.seeThrough.def, blur: FROST_LIMITS.blur.def });
           changed++;
         }
       }
@@ -14074,6 +15141,22 @@
       document.getElementById('show-cal-legend-toggle')?.addEventListener('change', (e) => applyShowCalLegend(e.target.checked));
       applyShowTodayProgress(localStorage.getItem(SHOW_TODAY_PROGRESS_KEY) !== 'false', { fromSync: true });
       document.getElementById('show-today-progress-toggle')?.addEventListener('change', (e) => applyShowTodayProgress(e.target.checked));
+      applyUpNext(state.upNext, { fromSync: true });
+      document.getElementById('show-up-next-toggle')?.addEventListener('change', () => applyUpNext(readUpNextControls()));
+      document.querySelectorAll('#up-next-sections input[data-up-next]').forEach((cb) => cb.addEventListener('change', () => applyUpNext(readUpNextControls())));
+      applyCalRows(localStorage.getItem(CAL_ROWS_KEY), { fromSync: true });
+      document.getElementById('cal-rows-select')?.addEventListener('change', (e) => applyCalRows(e.target.value));
+      applyVacationStyle(localStorage.getItem(VACATION_STYLE_KEY), { fromSync: true });
+      document.getElementById('vacation-style-select')?.addEventListener('change', (e) => applyVacationStyle(e.target.value));
+      for (const toggle of LOOK_TOGGLES) {
+        applyLookToggle(toggle.pref, lookToggleValue(toggle, localStorage.getItem(toggle.key)), { fromSync: true });
+        document.getElementById(toggle.id)?.addEventListener('change', (e) => applyLookToggle(toggle.pref, e.target.checked));
+      }
+      applyFrost({}, { fromSync: true });
+      document.getElementById('frost-alpha')?.addEventListener('input', (e) => applyFrost({ seeThrough: e.target.value }));
+      document.getElementById('frost-blur')?.addEventListener('input', (e) => applyFrost({ blur: e.target.value }));
+      applyStatusLine(localStorage.getItem(STATUS_LINE_KEY), { fromSync: true });
+      document.getElementById('status-line-select')?.addEventListener('change', (e) => applyStatusLine(e.target.value));
 
       initBgPattern();
       initFullscreen();
@@ -14417,6 +15500,9 @@
         _vis[0].el.style.borderRadius = '4px 0 0 4px';
         _vis[_vis.length - 1].el.style.borderRadius = '0 4px 4px 0';
       }
+      const allDone = stats.completedTasks > 0 && stats.newTasks === 0 && stats.activeTasks === 0;
+      els.progressBar.classList.toggle('all-done', allDone);
+      shineIfJustDone(allDone);
       const donePct = taskTotal ? Math.round((stats.completedTasks / taskTotal) * 100) : 0;
       els.progressBar.setAttribute('role', 'progressbar');
       els.progressBar.setAttribute('aria-valuenow', String(donePct));
@@ -15400,7 +16486,7 @@
         style.id = 'cal-mark-vars';
         document.head.appendChild(style);
       }
-      style.textContent = `#sidebar-calendar { --cal-items: ${marks.items}; --cal-open: ${marks.open}; --cal-holiday: ${marks.holiday}; `
+      style.textContent = `#sidebar-calendar, #sidebar-up-next { --cal-items: ${marks.items}; --cal-open: ${marks.open}; --cal-holiday: ${marks.holiday}; `
         + `--cal-vacation: ${marks.vacation}; --cal-vacation-date: ${marks.vacationDate}; --cal-awaiting: ${marks.awaiting}; }`
         + ` :root { --awaiting-ink: ${awaitingInk};${columnActive ? ` --active-ink: ${columnActive};` : ''}${marks.insightCarried ? ` --insight-carried: ${marks.insightCarried};` : ''} }`;
     }
@@ -21967,6 +23053,10 @@
           content.innerHTML = '<p>' + parts.join('</p><p>') + '</p>';
         } else {
           content.innerHTML = sanitizeHtml(item.content);
+          if (inkStrikeIds.delete(item.id) && item.completed && state.strikeCompleted && !prefersReducedMotion()) {
+            wrapInkText(content);
+            content.classList.add('ink-strike');
+          }
         }
         content.title = 'Double-click to edit';
         content.addEventListener('dblclick', () => startEditItem(item.id));
@@ -21980,7 +23070,10 @@
         if (isAwaiting && item.awaitingFrom) {
           const who = document.createElement('span');
           who.className = 'awaiting-from';
-          who.textContent = `Waiting on ${item.awaitingFrom}`;
+          const name = document.createElement('strong');
+          name.textContent = item.awaitingFrom;
+          const waited = awaitingWaitText(item.awaitingSince || state.selectedDate, todayKey());
+          who.append('Waiting on ', name, waited ? ` · ${waited}` : '');
           content.appendChild(who);
         }
         row.appendChild(content);
@@ -25362,6 +26455,243 @@
       ].filter(Boolean);
     }
 
+    function normalizeUpNext(value) {
+      let v = value;
+      if (typeof v === 'string') { try { v = JSON.parse(v); } catch (_) { v = null; } }
+      if (!v || typeof v !== 'object') return { on: UP_NEXT_DEFAULT.on, sections: [...UP_NEXT_DEFAULT.sections] };
+      const sections = Array.isArray(v.sections) ? UP_NEXT_SECTIONS.filter(s => v.sections.includes(s)) : [...UP_NEXT_DEFAULT.sections];
+      return { on: v.on !== false, sections };
+    }
+
+    function normalizeVacationStyle(value) {
+      return VACATION_STYLE_VALUES.includes(value) ? value : 'band';
+    }
+
+    function normalizeCalRows(value) {
+      return CAL_ROWS_VALUES.includes(value) ? value : 'compact';
+    }
+
+    // Pure: what the sidebar's Up next lists show, oldest wait first; each list keeps its full count for the header
+    // Always-on motion (ink strike, all-done shine, smooth moves, day slide); all of it stands still under reduced motion
+    function prefersReducedMotion() {
+      return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+
+    // Each text run gets its own span so the drawn line follows wrapped lines and inline formatting
+    function wrapInkText(root) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const runs = [];
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) if (n.nodeValue.trim()) runs.push(n);
+      for (const run of runs) {
+        const span = document.createElement('span');
+        span.className = 'ink';
+        run.replaceWith(span);
+        span.appendChild(run);
+      }
+    }
+
+    function captureCardRects() {
+      if (prefersReducedMotion()) return null;
+      const cards = els.itemLists.querySelectorAll('li.item-card[id]');
+      if (!cards.length || cards.length > 150) return null;
+      const rects = new Map();
+      cards.forEach(card => {
+        const r = card.getBoundingClientRect();
+        if (r.width) rects.set(card.id, r);
+      });
+      return rects;
+    }
+
+    function glideCards(before) {
+      if (!before) return;
+      els.itemLists.querySelectorAll('li.item-card[id]').forEach(card => {
+        const from = before.get(card.id);
+        if (!from || typeof card.animate !== 'function') return;
+        const to = card.getBoundingClientRect();
+        const dx = from.left - to.left;
+        const dy = from.top - to.top;
+        if (!to.width || (Math.abs(dx) < 1 && Math.abs(dy) < 1)) return;
+        card.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+      });
+    }
+
+    function slideBoard(dir) {
+      if (!dir || prefersReducedMotion() || typeof els.itemLists.animate !== 'function') return;
+      els.itemLists.getAnimations().forEach((a) => a.cancel());
+      els.itemLists.animate([{ transform: `translateX(${dir * 28}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: 'ease-out' });
+    }
+
+    // Sweep only when the day goes from not done to done while you watch, not on load or when changing days
+    function shineIfJustDone(allDone) {
+      const key = `${state.listContext}|${state.selectedDate}`;
+      const justDone = allDone && lastAllDone && lastAllDone.key === key && !lastAllDone.done;
+      lastAllDone = { key, done: allDone };
+      if (!justDone || prefersReducedMotion()) return false;
+      const bar = els.progressBar;
+      bar.classList.remove('shine');
+      void bar.offsetWidth;
+      bar.classList.add('shine');
+      setTimeout(() => bar.classList.remove('shine'), 1700);
+      return true;
+    }
+
+    function seasonFor(dateKey) {
+      const month = Number(String(dateKey).slice(5, 7));
+      if (month === 12 || month <= 2) return 'snow';
+      if (month <= 5) return 'petal';
+      if (month <= 8) return 'firefly';
+      return 'leaf';
+    }
+
+    function renderSeasonLayer() {
+      const host = document.querySelector('#desk-view .desk-sticky');
+      if (!host) return;
+      host.querySelector('.season-layer')?.remove();
+      if (document.documentElement.dataset.seasonal !== 'on') return;
+      const season = seasonFor(todayKey());
+      const layer = document.createElement('div');
+      layer.className = 'season-layer';
+      layer.dataset.season = season;
+      layer.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < SEASON_FLAKES; i++) {
+        const flake = document.createElement('span');
+        flake.className = 'season-flake';
+        flake.innerHTML = SEASON_SHAPES[season];
+        // Evenly spread with a little jitter, so flakes never clump in one corner
+        flake.style.left = `${((i + 0.2 + Math.random() * 0.6) / SEASON_FLAKES) * 100}%`;
+        flake.style.animationDuration = `${9 + Math.random() * 7}s`;
+        flake.style.animationDelay = `${-Math.random() * 16}s`;
+        flake.style.setProperty('--drift', `${Math.round(Math.random() * 60 - 30)}px`);
+        flake.style.setProperty('--spin', `${Math.round(Math.random() * 360)}deg`);
+        layer.appendChild(flake);
+      }
+      host.prepend(layer);
+    }
+
+    function awaitingWaitText(since, today) {
+      if (!since || !today) return '';
+      const days = Math.max(0, daysBetweenKeys(since, today));
+      return days === 0 ? 'since today' : `${days} ${days === 1 ? 'day' : 'days'}`;
+    }
+
+    function computeUpNext(days, templates, today, sections) {
+      const want = new Set(sections);
+      const result = {};
+      const tomorrow = formatDateKey(new Date(dateFromKey(today).getTime() + 86400000));
+      const isOpen = (i) => i?.type === 'task' && !i.completed && !i.shelved;
+      const entries = Object.entries(days || {}).sort(([a], [b]) => a.localeCompare(b));
+      if (want.has('awaiting')) {
+        result.awaiting = entries.filter(([key]) => key <= today)
+          .flatMap(([key, day]) => (day?.items || []).filter(i => isOpen(i) && i.awaiting)
+            .map(i => ({ id: i.id, date: key, content: i.content, waited: Math.max(0, daysBetweenKeys(i.awaitingSince || key, today)) })))
+          .sort((a, b) => b.waited - a.waited);
+      }
+      if (want.has('tomorrow')) {
+        result.tomorrow = (days?.[tomorrow]?.items || []).filter(i => isOpen(i) && !i.awaiting)
+          .map(i => ({ id: i.id, date: tomorrow, content: i.content }));
+      }
+      if (want.has('leftOpen')) {
+        result.leftOpen = entries.filter(([key]) => key < today)
+          .flatMap(([key, day]) => (day?.items || []).filter(i => isOpen(i) && !i.awaiting)
+            .map(i => ({ id: i.id, date: key, content: i.content, waited: daysBetweenKeys(key, today) })));
+      }
+      if (want.has('recurring')) {
+        const weekOut = formatDateKey(new Date(dateFromKey(today).getTime() + 7 * 86400000));
+        result.recurring = (templates || [])
+          .filter(t => !recurringHasEnded(t, today))
+          .map(t => ({ id: t.id, content: t.content, date: recurringNextDue(t, tomorrow, 7) }))
+          .filter(t => t.date && t.date < weekOut)
+          .sort((a, b) => a.date.localeCompare(b.date));
+      }
+      return { tomorrow, lists: result };
+    }
+
+    function goToUpNextItem(date, itemId) {
+      state.selectedDate = date;
+      syncCalendarViewToSelected();
+      state.highlightItemId = itemId;
+      clearEditing();
+      render();
+      requestAnimationFrame(() => {
+        const el = document.getElementById(`item-${itemId}`);
+        if (!el) return;
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => {
+          state.highlightItemId = null;
+          el.classList.remove('search-highlight');
+        }, 2500);
+      });
+    }
+
+    const UP_NEXT_TITLES = { awaiting: 'Awaiting reply', tomorrow: 'Tomorrow', leftOpen: 'Left open', recurring: 'Recurring soon' };
+    const UP_NEXT_ROWS = 3;
+
+    function renderSidebarUpNext() {
+      const host = document.getElementById('sidebar-up-next');
+      if (!host) return;
+      const prefs = state.upNext;
+      const { tomorrow, lists } = prefs.on && state.listContext !== 'projects'
+        ? computeUpNext(state.data?.days, loadRecurringTemplates(), todayKey(), prefs.sections)
+        : { lists: {} };
+      host.innerHTML = '';
+      const shortDate = (key) => dateFromKey(key).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      for (const section of UP_NEXT_SECTIONS) {
+        const list = lists[section];
+        if (!list?.length) continue;
+        const group = document.createElement('div');
+        group.className = 'up-next-group';
+        group.dataset.section = section;
+        const head = document.createElement('div');
+        head.className = 'up-next-head';
+        const title = document.createElement('span');
+        title.textContent = UP_NEXT_TITLES[section];
+        const meta = document.createElement('span');
+        meta.className = 'up-next-meta';
+        meta.textContent = section === 'tomorrow' ? shortDate(tomorrow) : String(list.length);
+        head.append(title, meta);
+        const ul = document.createElement('ul');
+        const open = (row) => {
+          if (section === 'recurring') openRecurringModal();
+          else goToUpNextItem(row.date, row.id);
+        };
+        for (const row of list.slice(0, UP_NEXT_ROWS)) {
+          const li = document.createElement('li');
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'up-next-row';
+          const mark = document.createElement('i');
+          mark.className = section === 'awaiting' ? 'up-next-mark awaiting' : 'up-next-mark';
+          mark.setAttribute('aria-hidden', 'true');
+          const text = document.createElement('span');
+          text.className = 'up-next-text';
+          text.textContent = plainTextPreview(row.content, 90) || 'Untitled';
+          const when = document.createElement('span');
+          when.className = 'up-next-when';
+          if (section === 'awaiting') when.textContent = row.waited ? `${row.waited}d` : 'today';
+          else if (section === 'leftOpen') when.textContent = `${row.waited}d`;
+          else if (section === 'recurring') when.textContent = row.date === tomorrow ? 'Tomorrow' : dateFromKey(row.date).toLocaleDateString('en-US', { weekday: 'short' });
+          btn.title = section === 'recurring' ? `${text.textContent}: next on ${shortDate(row.date)}` : `${text.textContent} (${shortDate(row.date)})`;
+          btn.append(mark, text, when);
+          btn.addEventListener('click', () => open(row));
+          li.appendChild(btn);
+          ul.appendChild(li);
+        }
+        if (list.length > UP_NEXT_ROWS) {
+          const li = document.createElement('li');
+          const more = document.createElement('button');
+          more.type = 'button';
+          more.className = 'up-next-more';
+          more.textContent = `+${list.length - UP_NEXT_ROWS} more`;
+          more.addEventListener('click', () => open(list[UP_NEXT_ROWS]));
+          li.appendChild(more);
+          ul.appendChild(li);
+        }
+        group.append(head, ul);
+        host.appendChild(group);
+      }
+      host.hidden = !host.childElementCount;
+    }
+
     function syncDeskBadges() {
       const today = todayKey();
       for (const [ctx, tab, label] of [['work', els.tabWork, 'Work'], ['personal', els.tabPersonal, 'Personal']]) {
@@ -25430,6 +26760,7 @@
       } else {
         renderCalendar();
         renderSidebarTodayGlance();
+        renderSidebarUpNext();
       }
     }
 
@@ -26650,12 +27981,20 @@
       const draft = captureCommentDraft();
       renderSidebar();
       if (state.listContext === 'projects') {
+        motionView = null;
         return;
       }
       if (state.activeTab === 'insights') {
+        motionView = null;
         renderInsights();
       } else {
+        const view = { date: state.selectedDate, context: state.listContext };
+        const sameView = motionView?.date === view.date && motionView?.context === view.context;
+        const before = sameView ? captureCardRects() : null;
         renderDesk();
+        if (sameView) glideCards(before);
+        else if (motionView?.context === view.context) slideBoard(view.date > motionView.date ? 1 : -1);
+        motionView = view;
       }
       if (draft) restoreCommentDraft(draft);
     }
