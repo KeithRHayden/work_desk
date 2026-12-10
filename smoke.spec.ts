@@ -2961,6 +2961,187 @@ test.describe('Recurring schedules 1.21.0', { tag: ['@recurring'] }, () => {
   });
 });
 
+test.describe('Your recurring tasks section 1.30.1', { tag: ['@recurring'] }, () => {
+  test.use({ viewport: { width: 1280, height: 900 } });
+  const modal = (page: Page) => page.locator('#recurring-modal');
+  const section = (page: Page) => page.locator('#recurring-modal .recurring-section');
+  const toggle = (page: Page) => section(page).locator('.recurring-section-toggle');
+  const viewBtn = (page: Page, view: string) => section(page).locator(`.recurring-view-btn[data-view="${view}"]`);
+  const tpl = (id: string, content: string, extra: object = {}) =>
+    ({ id, content, rule: 'weekdays', days: null, createdAt: '2026-10-01T09:00:00', lastInjectedDate: '2026-10-22', ...extra });
+
+  async function openWith(page: Page, templates: object[], listOpen: string | null = 'false', view: string | null = null) {
+    await page.clock.setFixedTime(new Date('2026-10-22T10:00:00'));
+    await page.addInitScript(([list, open, v]) => {
+      if (localStorage.getItem('rec-seeded')) return;
+      localStorage.setItem('rec-seeded', '1');
+      localStorage.setItem('work-desk-recurring-work', JSON.stringify({ templates: list, deletedIds: {} }));
+      if (open !== null) localStorage.setItem('work-desk-recurring-list-open', open);
+      if (v) localStorage.setItem('work-desk-recurring-view', v);
+    }, [templates, listOpen, view] as const);
+    await openDesk(page);
+    await page.locator('#recurring-btn').click();
+    await expect(modal(page)).not.toHaveClass(/hidden/);
+  }
+
+  const three = [
+    tpl('a', 'Update the ACE Dashboard', { skipHolidays: true }),
+    tpl('b', 'Submit timesheet', { rule: 'weekly', days: [5] }),
+    tpl('c', 'Roadmap review', { rule: 'monthly', monthBy: 'weekday', weeks: [1], days: [3] }),
+  ];
+
+  test('starts closed with a count and a peek, opens and closes on click, and remembers it after a reload', async ({ page }) => {
+    await openWith(page, three);
+    await expect(section(page)).not.toHaveClass(/open/);
+    await expect(toggle(page)).toHaveAttribute('aria-expanded', 'false');
+    await expect(section(page).locator('.recurring-section-count')).toHaveText('3');
+    await expect(section(page).locator('.recurring-section-peek')).toHaveText('next: 2 tomorrow');
+    await expect(section(page).locator('.recurring-template-item').first()).toBeHidden();
+    await expect(section(page).locator('.recurring-view-toggle')).toBeHidden();
+
+    await toggle(page).click();
+    await expect(modal(page)).not.toHaveClass(/hidden/);
+    await expect(section(page)).toHaveClass(/open/);
+    await expect(toggle(page)).toHaveAttribute('aria-expanded', 'true');
+    await expect(section(page).locator('.recurring-template-item')).toHaveCount(3);
+    await expect(section(page).locator('.recurring-section-peek')).toBeHidden();
+    await expect(section(page).locator('.recurring-view-toggle')).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem('work-desk-recurring-list-open'))).toBe('true');
+
+    await page.reload();
+    await page.locator('#recurring-btn').click();
+    await expect(section(page)).toHaveClass(/open/);
+    await toggle(page).click();
+    await expect(section(page)).not.toHaveClass(/open/);
+    await expect(modal(page)).not.toHaveClass(/hidden/);
+    expect(await page.evaluate(() => localStorage.getItem('work-desk-recurring-list-open'))).toBe('false');
+  });
+
+  test('a first-time user (nothing saved) sees it closed', async ({ page }) => {
+    await page.addInitScript(() => localStorage.removeItem('work-desk-recurring-list-open'));
+    await openWith(page, three, null);
+    await expect(section(page)).not.toHaveClass(/open/);
+    await expect(section(page).locator('.recurring-section-body')).toBeHidden();
+  });
+
+  test('Lines and Tiles switch the layout, stay open, and are remembered', async ({ page }) => {
+    await openWith(page, three, 'true');
+    await expect(section(page)).toHaveAttribute('data-view', 'lines');
+    await expect(viewBtn(page, 'lines')).toHaveAttribute('aria-pressed', 'true');
+    const lineXs = await section(page).locator('.recurring-template-item').evaluateAll((els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().left))).size);
+    expect(lineXs).toBe(1);
+
+    await viewBtn(page, 'tiles').click();
+    await expect(modal(page)).not.toHaveClass(/hidden/);
+    await expect(section(page)).toHaveClass(/open/);
+    await expect(section(page)).toHaveAttribute('data-view', 'tiles');
+    await expect(viewBtn(page, 'tiles')).toHaveAttribute('aria-pressed', 'true');
+    await expect(viewBtn(page, 'lines')).toHaveAttribute('aria-pressed', 'false');
+    const tileXs = await section(page).locator('.recurring-template-item').evaluateAll((els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().left))).size);
+    expect(tileXs).toBe(2);
+    expect(await page.evaluate(() => localStorage.getItem('work-desk-recurring-view'))).toBe('tiles');
+
+    await page.reload();
+    await page.locator('#recurring-btn').click();
+    await expect(section(page)).toHaveAttribute('data-view', 'tiles');
+    await viewBtn(page, 'lines').click();
+    await expect(section(page)).toHaveAttribute('data-view', 'lines');
+    expect(await page.evaluate(() => localStorage.getItem('work-desk-recurring-view'))).toBe('lines');
+  });
+
+  test('editing a tile spans the full width and the ⋮ menu still opens in Tiles', async ({ page }) => {
+    await openWith(page, three, 'true', 'tiles');
+    const item = section(page).locator('.recurring-template-item', { hasText: 'Submit timesheet' });
+    await item.locator('.recurring-more-btn').click();
+    await expect(item.locator('.recurring-more-menu')).toBeVisible();
+    await item.locator('.recurring-more-menu').getByText('Edit', { exact: true }).click();
+    await expect(modal(page)).not.toHaveClass(/hidden/);
+    const editing = section(page).locator('.recurring-template-item.editing');
+    await expect(editing).toHaveCount(1);
+    const list = (await section(page).locator('.recurring-template-list').boundingBox())!;
+    const box = (await editing.boundingBox())!;
+    expect(box.width).toBeGreaterThan(list.width * 0.9);
+  });
+
+  test('each row shows a weekday strip, a badge for monthly, a dashed day for every-2-weeks, and an umbrella for skips', async ({ page }) => {
+    await openWith(page, [...three, tpl('d', 'Sprint prep', { rule: 'biweekly', startDate: '2026-10-13', days: [2] })], 'true');
+    const strip = (text: string) => section(page).locator('.recurring-template-item', { hasText: text }).locator('.recurring-strip');
+    await expect(strip('Update the ACE').locator('.recurring-strip-day')).toHaveText(['M', 'T', 'W', 'T', 'F']);
+    await expect(strip('Update the ACE').locator('.recurring-strip-day.on')).toHaveCount(5);
+    await expect(strip('Submit timesheet').locator('.recurring-strip-day.on')).toHaveText(['F']);
+    await expect(strip('Sprint prep').locator('.recurring-strip-day.alt')).toHaveText(['T']);
+    await expect(strip('Roadmap review').locator('.recurring-strip-badge')).toHaveText('1st Wed');
+    await expect(strip('Roadmap review').locator('.recurring-strip-day')).toHaveCount(0);
+    const textXs = await section(page).locator('.recurring-template-content').evaluateAll((els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().left))).size);
+    expect(textXs, 'a badge row lines its text up with the strip rows').toBe(1);
+    await expect(section(page).locator('.recurring-template-item', { hasText: 'Update the ACE' }).locator('.recurring-skip-mark .icon-umbrella')).toBeVisible();
+    await expect(section(page).locator('.recurring-template-item', { hasText: 'Submit timesheet' }).locator('.recurring-skip-mark')).toHaveCount(0);
+  });
+
+  test('weekend columns appear only when a task runs on a weekend', async ({ page }) => {
+    await openWith(page, [...three, tpl('e', 'Water the plants', { rule: 'weekly', days: [6] })], 'true');
+    await expect(section(page).locator('.recurring-template-item', { hasText: 'Update the ACE' }).locator('.recurring-strip-day')).toHaveCount(7);
+    await expect(section(page).locator('.recurring-template-item', { hasText: 'Water the plants' }).locator('.recurring-strip-day.on')).toHaveText(['S']);
+  });
+
+  test('adding while it is closed offers Show, which opens the list and keeps the modal open', async ({ page }) => {
+    await openWith(page, three);
+    const editor = modal(page).locator('.recurring-add-form .rich-editor');
+    await editor.click();
+    await page.keyboard.type('Brand new chore');
+    await modal(page).locator('.recurring-add-btn').click();
+    const show = page.locator('#toast').getByRole('button', { name: 'Show' });
+    await expect(show).toBeVisible();
+    await expect(section(page)).not.toHaveClass(/open/);
+    await expect(section(page).locator('.recurring-section-count')).toHaveText('4');
+    await show.click();
+    await expect(modal(page)).not.toHaveClass(/hidden/);
+    await expect(section(page)).toHaveClass(/open/);
+    await expect(section(page).locator('.recurring-template-item', { hasText: 'Brand new chore' })).toBeVisible();
+  });
+
+  test('with only ended tasks, the open section says none are running and still holds Ended', async ({ page }) => {
+    await openWith(page, [tpl('x', 'Old reminder', { endDate: '2026-10-01' })], 'true');
+    await expect(section(page).locator('.recurring-section-count')).toHaveText('0');
+    await expect(section(page).locator('.recurring-section-empty')).toHaveText('None running right now. Ended ones are below.');
+    await expect(section(page).locator('details.recurring-ended summary')).toHaveText('Ended (1)');
+  });
+
+  test('the footer line is 2px', async ({ page }) => {
+    await openWith(page, three);
+    await expect(modal(page).locator('.recurring-modal-footer')).toHaveCSS('border-top-width', '2px');
+  });
+
+  test('phone, JetBrains Mono Large: header, toggles, and tiles fit without overflow', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript(() => {
+      localStorage.setItem('work-desk-font-family', 'jetbrains');
+      localStorage.setItem('work-desk-font-size', 'large');
+    });
+    await openWith(page, three);
+    const overflow = () => section(page).evaluate((root) => {
+      const r = root.getBoundingClientRect();
+      return [...root.querySelectorAll('*')].filter((el) => {
+        const b = el.getBoundingClientRect();
+        if (!b.width || (el as HTMLElement).closest('[hidden]')) return false;
+        return b.right > r.right + 1 || b.left < r.left - 1;
+      }).map((el) => el.className);
+    });
+    expect(await overflow()).toEqual([]);
+    await toggle(page).click();
+    expect(await overflow()).toEqual([]);
+    await viewBtn(page, 'tiles').click();
+    await expect(section(page)).toHaveAttribute('data-view', 'tiles');
+    const tileXs = await section(page).locator('.recurring-template-item').evaluateAll((els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().left))).size);
+    expect(tileXs).toBe(1);
+    expect(await overflow()).toEqual([]);
+    const title = section(page).locator('.recurring-section-title');
+    const count = section(page).locator('.recurring-section-count');
+    const [tb, cb] = [(await title.boundingBox())!, (await count.boundingBox())!];
+    expect(Math.abs((tb.y + tb.height / 2) - (cb.y + cb.height / 2))).toBeLessThan(4);
+  });
+});
+
 test.describe('Recurring Tasks layout 1.22.0', { tag: ['@recurring'] }, () => {
   test.use({ viewport: { width: 1280, height: 900 } });
   const modal = (page: Page) => page.locator('#recurring-modal');
@@ -3002,9 +3183,9 @@ test.describe('Recurring Tasks layout 1.22.0', { tag: ['@recurring'] }, () => {
     await page.keyboard.type('Team sync #ace');
     await bar.locator('.recurring-add-btn').click();
     await expect(row(page, 'Team sync').locator('.recurring-rule-badge')).toHaveText('Tue');
-    await expect(row(page, 'Team sync').locator('.recurring-skip-mark')).toHaveText('*');
+    await expect(row(page, 'Team sync').locator('.recurring-skip-mark .icon-umbrella')).toBeVisible();
     await expect(row(page, 'Team sync').locator('.recurring-template-tags .tag-chip')).toHaveText(/ACE/);
-    await expect(modal(page).locator('.recurring-footnote')).toHaveText('* skips holidays and vacations');
+    await expect(modal(page).locator('.recurring-footnote')).toHaveCount(0);
   });
 
   test('each row shows its schedule and next due date in columns', async ({ page }) => {
@@ -3019,10 +3200,12 @@ test.describe('Recurring Tasks layout 1.22.0', { tag: ['@recurring'] }, () => {
     await expect(row(page, 'Sprint planning').locator('.recurring-next-due')).toHaveText('Tue, Oct 27');
     await expect(row(page, 'Sprint planning').locator('.recurring-next-due')).toHaveAttribute('title', 'Next on Tuesday, October 27, 2026');
     await expect(modal(page).locator('.recurring-next-due').last()).toHaveText(/Today|Tomorrow/);
-    const xs = await modal(page).locator('.recurring-next-due').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().left)));
-    expect(new Set(xs).size).toBe(1);
     const sched = await modal(page).locator('.recurring-schedule-cell').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().left)));
     expect(new Set(sched).size).toBe(1);
+    const label = (await row(page, 'Submit timesheet').locator('.recurring-rule-badge').boundingBox())!;
+    const due = (await row(page, 'Submit timesheet').locator('.recurring-next-due').boundingBox())!;
+    expect(due.x).toBeGreaterThan(label.x + label.width);
+    expect(Math.abs(due.y - label.y)).toBeLessThan(6);
     await expect(row(page, 'Update the ACE').locator('.recurring-skip-mark')).toHaveAttribute('title', 'Skips holidays and vacations');
     await expect(row(page, 'Submit timesheet').locator('.recurring-skip-mark')).toHaveCount(0);
   });
@@ -10903,7 +11086,7 @@ test.describe('Vacations 1.26.0', { tag: ['@options', '@calendar', '@recurring',
     const row = (text: string) => modal.locator('.recurring-template-item', { hasText: text });
     await expect(row('Standup notes').locator('.recurring-next-due')).toHaveText('Jan 5, 2027');
     await expect(row('Standup notes').locator('.recurring-skip-mark')).toHaveAttribute('title', 'Skips holidays and vacations');
-    await expect(modal.locator('.recurring-footnote')).toHaveText('* skips holidays and vacations');
+    await expect(row('Water the plant').locator('.recurring-skip-mark')).toHaveCount(0);
   });
 
   test('Insights: weekdays on vacation keep the streak, even with weekend skipping off', async ({ page }) => {
@@ -11638,14 +11821,55 @@ test.describe('Upcoming recurring tasks', { tag: ['@recurring', '@calendar'] }, 
     await expect(page.locator('#recurring-modal')).toHaveClass(/hidden/);
 
     await calDay(page, 'December 4, 2026').click();
-    const standalone = page.locator('#item-lists > .upcoming-recurring.standalone');
-    await expect(standalone).toBeVisible();
-    await expect(standalone.locator('.upcoming-head')).toContainText('Coming up (1)');
-    await expect(page.locator('#item-lists .empty-state')).toBeVisible();
+    const emptyDayBox = page.locator('.board-column.new .upcoming-recurring');
+    await expect(emptyDayBox).toBeVisible();
+    await expect(emptyDayBox.locator('.upcoming-head')).toContainText('Coming up (1)');
+    await expect(page.locator('.board-column.active')).toBeVisible();
+    await expect(page.locator('.board-column.done')).toBeVisible();
+    await expect(page.locator('#item-lists .empty-state')).toHaveCount(0);
 
     await calDay(page, 'December 5, 2026').click();
     await expect(page.locator('.upcoming-recurring')).toHaveCount(0);
     await expect(page.locator('#item-lists .empty-state')).toBeVisible();
+  });
+
+  test('added while viewing a future day: it starts that day, skips today, and Coming up shows it without a reload', async ({ page }) => {
+    await openSeeded(page);
+    await calDay(page, 'December 9, 2026').click();
+    const box = page.locator('.board-column.new .upcoming-recurring');
+    await expect(box.locator('.upcoming-head')).toContainText('Coming up (1)');
+    await box.locator('.upcoming-row').first().click();
+    const form = page.locator('#recurring-modal .recurring-add-form');
+    const hint = form.locator('.recurring-starts-hint');
+    await expect(hint).toHaveText('Starts Wed, Dec 9');
+
+    await form.locator('.recurring-editor').click();
+    await page.keyboard.type('Team retro');
+    await form.locator('.recurring-rule-select').selectOption('weekly');
+    await form.locator('.day-picker .day-btn[title="Wed"]').click();
+    await form.locator('.recurring-add-btn').click();
+    await expect(page.locator('.recurring-template-item', { hasText: 'Team retro' }).locator('.recurring-starts-mark')).toHaveText('from Dec 9');
+    await expect(box.locator('.upcoming-head')).toContainText('Coming up (2)');
+
+    const addForm2 = page.locator('#recurring-modal .recurring-add-form');
+    await addForm2.locator('.recurring-editor').click();
+    await page.keyboard.type('Biweekly sync');
+    await addForm2.locator('.recurring-rule-select').selectOption('biweekly');
+    await expect(addForm2.locator('.recurring-start-date')).toHaveValue('2026-12-09');
+    await expect(addForm2.locator('.recurring-starts-hint')).toBeHidden();
+    await addForm2.locator('.recurring-rule-select').selectOption('weekdays');
+    await expect(addForm2.locator('.recurring-starts-hint')).toBeVisible();
+    await addForm2.locator('.recurring-rule-select').selectOption('biweekly');
+    await addForm2.locator('.recurring-add-btn').click();
+    await expect(page.locator('#recurring-modal')).not.toHaveClass(/hidden/);
+    await page.locator('#recurring-close').click();
+    await expect(box.locator('.upcoming-head')).toContainText('Coming up (3)');
+
+    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('work-desk-recurring-work')!).templates);
+    expect(stored.find((t: { content: string }) => t.content.includes('Team retro'))).toMatchObject({ rule: 'weekly', startsOn: '2026-12-09' });
+    expect(stored.find((t: { content: string }) => t.content.includes('Biweekly sync'))).toMatchObject({ rule: 'biweekly', startDate: '2026-12-09' });
+    const today = await page.evaluate(() => (JSON.parse(localStorage.getItem('work-desk-data-work')!).days['2026-12-02']?.items || []).map((i: { content: string }) => i.content));
+    expect(today.join(' ')).not.toMatch(/Team retro|Biweekly sync/);
   });
 });
 
