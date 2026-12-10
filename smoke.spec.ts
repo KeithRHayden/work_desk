@@ -1953,14 +1953,14 @@ test.describe('Theme filter buttons', { tag: ['@options', '@themes'] }, () => {
     const swatches = page.locator('#customize-theme-grid .theme-swatch');
     await expect(swatches.first()).toBeVisible();
     const count = await swatches.count();
-    expect(count).toBe(36);
+    expect(count).toBe(44);
   });
 
-  test('Light and Dark filters each show 36 swatches, the same as Medium, filling the 4-column grid', async ({ page }) => {
+  test('Light and Dark filters each show 44 swatches, the same as Medium, filling the 4-column grid', async ({ page }) => {
     await openThemesTab(page);
-    await expect(page.locator('#customize-theme-grid .theme-swatch')).toHaveCount(36);
+    await expect(page.locator('#customize-theme-grid .theme-swatch')).toHaveCount(44);
     await page.locator('.theme-filter-btn[data-theme-filter="dark"]').click();
-    await expect(page.locator('#customize-theme-grid .theme-swatch')).toHaveCount(36);
+    await expect(page.locator('#customize-theme-grid .theme-swatch')).toHaveCount(44);
   });
 
   test('each new v1.21.0 theme swatch applies, persists across reload, and reads well', async ({ page }) => {
@@ -1988,6 +1988,42 @@ test.describe('Theme filter buttons', { tag: ['@options', '@themes'] }, () => {
     // Light-accent themes put dark text on the Add button
     const addBtn = page.locator('.add-btn').first();
     await expect.poll(() => addBtn.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(45, 53, 59)');
+  });
+
+  test('each new 1.30.0 theme swatch applies, persists, and keeps the Add button label readable', async ({ page }) => {
+    await openDesk(page);
+    const NEW_130: Record<'light' | 'medium' | 'dark', string[]> = {
+      light: ['porcelain', 'lagoon', 'matcha', 'apricot', 'linen', 'peony', 'wisteria', 'miami'],
+      medium: ['harbor', 'slate-blue', 'eucalyptus', 'juniper', 'cocoa', 'copper', 'orchid', 'smoke'],
+      dark: ['abyss', 'obsidian', 'aurora', 'jungle', 'espresso', 'crimson', 'amethyst', 'grid'],
+    };
+    const ratio = (page: Page) => page.locator('.add-btn').first().evaluate((el) => {
+      const rgb = (s: string) => (s.match(/\d+(\.\d+)?/g) || []).slice(0, 3).map(Number);
+      const lum = (c: number[]) => {
+        const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const s = getComputedStyle(el);
+      const [a, b] = [lum(rgb(s.color)), lum(rgb(s.backgroundColor))].sort((x, y) => y - x);
+      return (a + 0.05) / (b + 0.05);
+    });
+    for (const [tier, ids] of Object.entries(NEW_130)) {
+      for (const id of ids) {
+        await page.locator('#density-toggle').click();
+        await expect(page.locator('#options-pane-themes')).toBeVisible();
+        await page.locator(`.theme-filter-btn[data-theme-filter="${tier}"]`).click();
+        const swatch = page.locator(`#customize-theme-grid .theme-swatch[data-theme-id="${id}"]`);
+        await expect(swatch).toBeVisible();
+        await swatch.click();
+        await expect(page.locator('html')).toHaveAttribute('data-theme', id);
+        await expect(page.locator('#density-popout')).toBeHidden();
+        expect(await page.evaluate(() => localStorage.getItem('work-desk-theme'))).toBe(id);
+        await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe(tier === 'light' ? 'light' : 'dark');
+        await expect.poll(() => ratio(page), id).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'grid');
   });
 
   const NEW_THEMES: Array<[string, 'light' | 'medium' | 'dark']> = [
@@ -2029,7 +2065,7 @@ test.describe('Theme filter buttons', { tag: ['@options', '@themes'] }, () => {
   ];
   const themeColor = (page: Page) => page.locator('meta[name="theme-color"]').getAttribute('content');
 
-  test('Season tab shows the four seasons, three themes each, and the other tabs keep 36', async ({ page }) => {
+  test('Season tab shows the four seasons, three themes each, and the other tabs keep 44', async ({ page }) => {
     await openThemesTab(page);
     await page.locator('.theme-filter-btn[data-theme-filter="seasonal"]').click();
     await expect(page.locator('#density-popout')).toBeVisible();
@@ -2051,7 +2087,7 @@ test.describe('Theme filter buttons', { tag: ['@options', '@themes'] }, () => {
       .toEqual(SEASONAL.map(([id]) => id));
     for (const tier of ['light', 'medium', 'dark']) {
       await page.locator(`.theme-filter-btn[data-theme-filter="${tier}"]`).click();
-      await expect(page.locator('#customize-theme-grid .theme-swatch')).toHaveCount(36);
+      await expect(page.locator('#customize-theme-grid .theme-swatch')).toHaveCount(44);
       await expect(page.locator('#customize-theme-grid .theme-family-label', { hasText: 'Winter' })).toHaveCount(0);
       for (const [id] of SEASONAL) await expect(page.locator(`#customize-theme-grid [data-theme-id="${id}"]`)).toHaveCount(0);
     }
@@ -5005,18 +5041,18 @@ test.describe('Patterned background 1.16.1', { tag: ['@options'] }, () => {
     expect(await mainTile(page)).toBe('none');
   });
 
-  test('turning it on shows 16 patterns four across and the slider, applies Graph paper at 10%, and keeps Options open', async ({ page }) => {
+  test('turning it on shows 20 patterns four across and the slider, applies Graph paper at 10%, and keeps Options open', async ({ page }) => {
     await openAppearance(page);
     await page.locator('label:has(#bg-pattern-toggle)').click();
     await expect(popout(page)).toBeVisible();
     await expect(page.locator('#bg-pattern-controls')).toBeVisible();
-    await expect(tiles(page)).toHaveCount(16);
+    await expect(tiles(page)).toHaveCount(20);
     expect(await tiles(page).evaluateAll(els => els.map(el => el.getAttribute('aria-label')))).toEqual(['Graph paper', 'Plus grid', 'Isometric',
       'Diagonal', 'Pinstripe', 'Crosshatch', 'Hexagon', 'Herringbone', 'Basketweave', 'Chevron', 'Greek key', 'Dot grid',
-      'Snow crystals', 'Cherry petals', 'Water ripples', 'Maple leaves']);
+      'Brick', 'Windowpane', 'Circuit', 'Starfield', 'Snow crystals', 'Cherry petals', 'Water ripples', 'Maple leaves']);
     const tops = await tiles(page).evaluateAll(els => els.map(el => Math.round(el.getBoundingClientRect().top)));
-    expect(new Set(tops).size).toBe(4);
-    for (let r = 0; r < 4; r++) expect(new Set(tops.slice(r * 4, r * 4 + 4)).size).toBe(1);
+    expect(new Set(tops).size).toBe(5);
+    for (let r = 0; r < 5; r++) expect(new Set(tops.slice(r * 4, r * 4 + 4)).size).toBe(1);
     await expect(page.locator('.bg-pattern-tile.active')).toHaveAttribute('data-bg-pattern', 'graph');
     await expect(page.locator('#bg-pattern-name')).toHaveText('Graph paper');
     await expect(page.locator('#bg-pattern-strength-val')).toHaveText('10%');
@@ -5029,7 +5065,7 @@ test.describe('Patterned background 1.16.1', { tag: ['@options'] }, () => {
   test('clicking every pattern applies it, marks it checked, and never closes Options', async ({ page }) => {
     await openAppearance(page, { 'work-desk-bg-pattern-on': 'true' });
     const seen = new Set<string>();
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 20; i++) {
       const tile = tiles(page).nth(i);
       const id = (await tile.getAttribute('data-bg-pattern'))!;
       await tile.click();
@@ -5041,7 +5077,7 @@ test.describe('Patterned background 1.16.1', { tag: ['@options'] }, () => {
       expect(await page.evaluate(() => localStorage.getItem('work-desk-bg-pattern'))).toBe(id);
       seen.add(await mainTile(page));
     }
-    expect(seen.size).toBe(16);
+    expect(seen.size).toBe(20);
   });
 
   test('the seasonal patterns survive a reload and draw in the theme ink', async ({ page }) => {
@@ -5122,6 +5158,8 @@ test.describe('Patterned background 1.16.1', { tag: ['@options'] }, () => {
     await page.keyboard.press('ArrowUp');
     await expect(page.locator('.bg-pattern-tile.active')).toHaveAttribute('data-bg-pattern', 'graph');
     await page.locator('.bg-pattern-tile[data-bg-pattern="dot-grid"]').click();
+    await page.keyboard.press('ArrowDown');
+    await expect(page.locator('.bg-pattern-tile.active')).toHaveAttribute('data-bg-pattern', 'starfield');
     await page.keyboard.press('ArrowDown');
     await expect(page.locator('.bg-pattern-tile.active')).toHaveAttribute('data-bg-pattern', 'maple-leaves');
     await expect(page.locator('.bg-pattern-tile[data-bg-pattern="maple-leaves"]')).toBeFocused();
@@ -5481,7 +5519,7 @@ test.describe('Options summary list 1.17.0', { tag: ['@options'] }, () => {
   test.use({ viewport: { width: 900, height: 900 } });
   const popout = (page: Page) => page.locator('#density-popout');
   const ROWS = {
-    appearance: ['card-layout', 'typography', 'layout', 'effects', 'background', 'tags'],
+    appearance: ['card-layout', 'board', 'typography', 'layout', 'effects', 'background', 'tags'],
     behavior: ['general', 'tasks', 'projects', 'insights', 'holidays'],
   } as const;
 
@@ -5554,7 +5592,7 @@ test.describe('Options summary list 1.17.0', { tag: ['@options'] }, () => {
     await open117(page);
     await openTab(page, 'appearance');
     const listH = (await popout(page).boundingBox())!.height;
-    await page.locator('#options-pane-appearance [data-options-open="layout"]').click();
+    await page.locator('#options-pane-appearance [data-options-open="typography"]').click();
     const sectionH = (await popout(page).boundingBox())!.height;
     expect(Math.abs(sectionH - listH)).toBeLessThanOrEqual(2);
   });
@@ -6474,7 +6512,7 @@ test.describe('Options list 1.18.2', { tag: ['@options'] }, () => {
   test.use({ viewport: { width: 900, height: 900 } });
   const popout = (page: Page) => page.locator('#density-popout');
   const SECTIONS = {
-    appearance: ['card-layout', 'typography', 'layout', 'effects', 'background', 'tags'],
+    appearance: ['card-layout', 'board', 'typography', 'layout', 'effects', 'background', 'tags'],
     behavior: ['general', 'tasks', 'projects', 'insights', 'holidays'],
   } as const;
 
@@ -8607,7 +8645,7 @@ test.describe('Phone Options and week strip 1.23.3', { tag: ['@options', '@phone
   const DESKTOP = { width: 1440, height: 900 };
   const NOTE = "Layout settings apply on tablets and computers. Phones always use the top bar, and the calendar legend and Today's Progress card only appear in the sidebar there.";
   const SECTIONS: Record<string, string[]> = {
-    appearance: ['card-layout', 'typography', 'layout', 'effects', 'background', 'tags'],
+    appearance: ['card-layout', 'board', 'typography', 'layout', 'effects', 'background', 'tags'],
     behavior: ['general', 'tasks', 'projects', 'insights', 'holidays'],
   };
 
@@ -8831,7 +8869,7 @@ test.describe('Phone Options and week strip 1.23.3', { tag: ['@options', '@phone
     test(`${name}: Layout keeps all three settings, no note, and the controls keep their desktop size`, async ({ page }) => {
       await open(page, vp);
       await openOptions(page, 'appearance');
-      await expect.poll(() => row(page, 'layout').locator('.options-row-desc').innerText()).toBe('Sidebar side, calendar legend, progress');
+      await expect.poll(() => row(page, 'layout').locator('.options-row-desc').innerText()).toBe('Sidebar side, calendar, progress, Up next');
       await expect(row(page, 'layout')).toHaveAttribute('title', 'Current: Sidebar left');
       await row(page, 'layout').click();
       await expect(section(page, 'layout').locator('.sidebar-position-note')).toBeHidden();
@@ -10193,18 +10231,18 @@ test.describe('Theme picker 1.25.0', { tag: ['@themes', '@options'] }, () => {
     await expect(search).toHaveValue('');
     await expect(popout(page)).toBeVisible();
     await expect(page.locator('.theme-filter-group')).toBeVisible();
-    await expect(page.locator('#customize-theme-grid .theme-swatch')).toHaveCount(36);
+    await expect(page.locator('#customize-theme-grid .theme-swatch')).toHaveCount(44);
     await search.press('Escape');
     await expect(popout(page)).toBeHidden();
   });
 
   test('search finds custom themes and a tier word, and reopening Options starts with an empty search', async ({ page }) => {
-    await openThemes(page, { 'work-desk-custom-themes': JSON.stringify([{ id: 'custom-1', name: 'Harbor', bg: '#f0f0f0', surface: '#ffffff', sidebar: '#123456', accent: '#3366cc', text: '#111111' }]) });
-    await page.locator('#theme-search').fill('harb');
+    await openThemes(page, { 'work-desk-custom-themes': JSON.stringify([{ id: 'custom-1', name: 'Quayside', bg: '#f0f0f0', surface: '#ffffff', sidebar: '#123456', accent: '#3366cc', text: '#111111' }]) });
+    await page.locator('#theme-search').fill('quay');
     await expect(page.locator('#customize-theme-grid .theme-swatch[data-theme-id="custom-1"]')).toBeVisible();
     await expect(page.locator('#customize-theme-grid .theme-family-label')).toHaveText('Custom · Your themes');
     await page.locator('#theme-search').fill('dim');
-    await expect(page.locator('#customize-theme-grid .theme-swatch')).toHaveCount(36);
+    await expect(page.locator('#customize-theme-grid .theme-swatch')).toHaveCount(44);
     await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
     await expect(popout(page)).toBeHidden();
@@ -11009,7 +11047,7 @@ test.describe('Awaiting reply 1.27.0', { tag: ['@board', '@calendar', '@insights
     await expect(page.locator('#toast')).toContainText('Awaiting reply from Laura');
     const moved = section(page).locator('#item-t1');
     await expect(moved).toHaveClass(/awaiting-card/);
-    await expect(moved.locator('.awaiting-from')).toHaveText('Waiting on Laura');
+    await expect(moved.locator('.awaiting-from')).toHaveText('Waiting on Laura · since today');
     await expect(section(page).locator('.awaiting-sub')).toHaveText('Awaiting reply (2)');
     await expect(page.locator('.board-column.new .item-card')).toHaveCount(0);
     await expect(page.locator('.board-column.active .board-column-header .col-count')).toHaveText(/^1\s\/\s2$/);
@@ -11046,7 +11084,7 @@ test.describe('Awaiting reply 1.27.0', { tag: ['@board', '@calendar', '@insights
     await expect(entry.getByRole('button', { name: 'Save' })).toBeVisible();
     await entry.locator('.awaiting-entry-input').fill('Legal team');
     await entry.locator('.awaiting-entry-input').press('Enter');
-    await expect(page.locator('#item-w-now .awaiting-from')).toHaveText('Waiting on Legal team');
+    await expect(page.locator('#item-w-now .awaiting-from')).toHaveText('Waiting on Legal team · since today');
     await expect(page.locator('#toast')).not.toContainText('Awaiting reply from');
 
     menu = await openCardMenu(page, 'Legal sign-off');
@@ -11265,7 +11303,7 @@ test.describe('Awaiting reply 1.27.0', { tag: ['@board', '@calendar', '@insights
         return { bad, neonKept };
       });
       expect(result.bad).toEqual([]);
-      expect(result.neonKept).toHaveLength(8);
+      expect(result.neonKept).toHaveLength(10);
     });
 
     test('Fog: the Active header, label and card edge brighten together, the Add button hover keeps the theme blue, and switching themes follows', async ({ page }) => {
@@ -11282,7 +11320,8 @@ test.describe('Awaiting reply 1.27.0', { tag: ['@board', '@calendar', '@insights
       const fog = await vars();
       expect(fog.hover).toBe('#3b82f6');
       expect(fog.ink).not.toBe(fog.hover);
-      expect(await hex(header, 'color')).toBe(fog.ink);
+      // The theme fade can still be easing for a moment after its class comes off
+      await expect.poll(() => hex(header, 'color')).toBe(fog.ink);
       expect(await hex(header, 'border-bottom-color')).toBe(fog.ink);
       expect(await hex('.active-sub', 'color')).toBe(fog.ink);
       expect(await hex('#item-t2', 'border-left-color')).toBe(fog.ink);
@@ -11679,6 +11718,57 @@ test.describe('Other-desk tab badge', { tag: ['@sidebar', '@board'] }, () => {
     await expect(page.locator('#tab-personal')).toHaveAttribute('title', 'Personal: 1 left open since Fri, Dec 4');
   });
 
+  test('with a wide font the badge is a quiet number in the tab\'s top-right corner: no fill, no squeezing, and 9+ stays inside its own tab (1.29.2)', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('work-desk-font-family', 'jetbrains');
+      localStorage.setItem('work-desk-font-size', 'large');
+    });
+    await open129(page, { work, personal });
+    const badge = page.locator('#tab-personal .desk-tab-badge');
+    await expect(badge).toHaveText('3');
+    const look = await badge.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      const b = el.getBoundingClientRect();
+      const box = el.parentElement!.getBoundingClientRect();
+      return { position: cs.position, bg: cs.backgroundColor, inTopRight: b.right <= box.right && b.right > box.right - 4 && b.top >= box.top && b.top < box.top + 2 };
+    });
+    expect(look).toEqual({ position: 'absolute', bg: 'rgba(0, 0, 0, 0)', inTopRight: true });
+
+    const layout = () => page.locator('.context-tabs .app-tab').evaluateAll((tabs) => {
+      const badgeEl = document.querySelector('.desk-tab-badge')!;
+      const b = badgeEl.getBoundingClientRect();
+      return tabs.map((t) => {
+        const label = t.firstChild as Text;
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        const text = range.getBoundingClientRect();
+        const box = t.getBoundingClientRect();
+        const touches = !t.contains(badgeEl) && b.right > text.left && b.left < text.right && b.bottom > text.top && b.top < text.bottom;
+        return { label: label.textContent, clipped: text.left < box.left - 0.5 || text.right > box.right + 0.5, touches, badgeOutside: t.contains(badgeEl) && (b.left < box.left || b.right > box.right) };
+      });
+    });
+    const clean = [
+      { label: 'Work', clipped: false, touches: false, badgeOutside: false },
+      { label: 'Personal', clipped: false, touches: false, badgeOutside: false },
+      { label: 'Projects', clipped: false, touches: false, badgeOutside: false },
+    ];
+    expect(await layout()).toEqual(clean);
+
+    await page.locator('#tab-personal').click();
+    for (const text of ['Pick up dry cleaning', 'Call the vet']) await page.locator('.item-card', { hasText: text }).locator('.complete-edge').click();
+    await page.locator('#tab-work').click();
+    await page.evaluate(() => {
+      const data = JSON.parse(localStorage.getItem('work-desk-data-personal')!);
+      data.days['2026-12-08'].items.push(...Array.from({ length: 12 }, (_, i) => ({ id: `many${i}`, type: 'task', content: `Many ${i}`, completed: false, shelved: false, boardColumn: 'new', comments: [], createdAt: '2026-12-08T09:00:00' })));
+      localStorage.setItem('work-desk-data-personal', JSON.stringify(data));
+    });
+    await page.locator('#tab-personal').click();
+    await page.locator('#tab-work').click();
+    await expect(badge).toHaveText('9+');
+    expect(await layout()).toEqual(clean);
+    await page.locator('#tab-projects').click({ trial: true });
+  });
+
   test('nothing open on the other desk: no badge and no tooltip; the badge shows on the phone layout too', async ({ page }) => {
     await open129(page, { work, personal: { '2026-12-08': [{ id: 'x', content: 'Done', completed: true }], '2026-12-10': [{ id: 'y', content: 'Later' }] } });
     await expect(page.locator('#tab-personal .desk-tab-badge')).toHaveCount(0);
@@ -11928,5 +12018,638 @@ test.describe('Insights: workload, planning, and check-ins', { tag: ['@insights'
     await page.locator('#tab-insights').click();
     await expect(page.locator('.insights-panel')).toBeVisible();
     await expect(page.locator('.checkins-card, .workload-card, .planning-card')).toHaveCount(0);
+  });
+});
+
+test.describe('Sidebar Up next, calendar rows, vacation look, desk tabs 1.30.0', { tag: ['@sidebar', '@options', '@calendar'] }, () => {
+  const work: SeedDays = {
+    '2026-12-01': [
+      { id: 'w-old', content: 'Left open on Dec 1' },
+      { id: 'w-wait', content: 'Dana: capacity numbers', awaiting: true, awaitingFrom: 'Dana', awaitingSince: '2026-12-01', boardColumn: 'active' },
+    ],
+    '2026-12-08': [{ id: 'w-today', content: 'Today task' }],
+    '2026-12-09': ['IDS batch review', 'Scorecard draft', 'Parking permit', 'Book flights'].map((content, i) => ({ id: `w-tom${i}`, content })),
+  };
+  const templates = [{ id: 'r-fri', content: 'Weekly status email', rule: 'weekly', days: [5] }];
+  const upNext = (page: Page) => page.locator('#sidebar-up-next');
+  const group = (page: Page, section: string) => page.locator(`#sidebar-up-next .up-next-group[data-section="${section}"]`);
+  const openLayout = async (page: Page) => {
+    await page.locator('#density-toggle').click();
+    await openOptionsSectionFor(page, '#show-up-next-toggle');
+    await expect(page.locator('#show-up-next-toggle')).toBeVisible();
+  };
+  const closeOptions = async (page: Page) => {
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#density-popout')).toBeHidden();
+  };
+
+  test('Up next starts on with Awaiting reply and Tomorrow; rows jump to the task and +N more opens the next one', async ({ page }) => {
+    await open129(page, { work, templates });
+    await expect(upNext(page)).toBeVisible();
+    await expect(page.locator('#sidebar-up-next .up-next-group')).toHaveCount(2);
+    await expect(group(page, 'awaiting').locator('.up-next-head')).toContainText('Awaiting reply');
+    await expect(group(page, 'awaiting').locator('.up-next-row')).toHaveCount(1);
+    await expect(group(page, 'awaiting').locator('.up-next-row .up-next-text')).toHaveText('Dana: capacity numbers');
+    await expect(group(page, 'awaiting').locator('.up-next-when')).toHaveText('7d');
+    await expect(group(page, 'tomorrow').locator('.up-next-meta')).toHaveText('Wed, Dec 9');
+    await expect(group(page, 'tomorrow').locator('.up-next-row')).toHaveCount(3);
+    await expect(group(page, 'tomorrow').locator('.up-next-more')).toHaveText('+1 more');
+
+    await group(page, 'awaiting').locator('.up-next-row').click();
+    await expect(page.locator('#item-w-wait')).toBeVisible();
+    await expect(page.locator('#item-w-wait')).toHaveClass(/search-highlight/);
+    await expect(upNext(page)).toBeVisible();
+
+    await group(page, 'tomorrow').locator('.up-next-row').first().click();
+    await expect(page.locator('#item-w-tom0')).toBeVisible();
+    await group(page, 'tomorrow').locator('.up-next-more').click();
+    await expect(page.locator('#item-w-tom3')).toBeVisible();
+    await expect(page.locator('#item-w-tom3')).toHaveClass(/search-highlight/);
+  });
+
+  test('Options: add Left open and Recurring soon, turn lists off, switch Up next off and on; it is saved and Reset restores the defaults', async ({ page }) => {
+    await open129(page, { work, templates });
+    await openLayout(page);
+    await expect(page.locator('#up-next-awaiting')).toBeChecked();
+    await expect(page.locator('#up-next-tomorrow')).toBeChecked();
+    await expect(page.locator('#up-next-leftOpen')).not.toBeChecked();
+    await expect(page.locator('#up-next-recurring')).not.toBeChecked();
+
+    await page.locator('#up-next-leftOpen').click();
+    await page.locator('#up-next-recurring').click();
+    await expect(group(page, 'leftOpen').locator('.up-next-row .up-next-text')).toHaveText(['Left open on Dec 1']);
+    await expect(group(page, 'leftOpen').locator('.up-next-when')).toHaveText('7d');
+    await expect(group(page, 'recurring').locator('.up-next-row .up-next-text')).toHaveText(['Weekly status email']);
+    await expect(group(page, 'recurring').locator('.up-next-when')).toHaveText('Fri');
+    await expect(page.locator('#density-popout')).toBeVisible();
+
+    await page.locator('#up-next-awaiting').click();
+    await page.locator('#up-next-tomorrow').click();
+    await expect(page.locator('#sidebar-up-next .up-next-group')).toHaveCount(2);
+    await expect(group(page, 'awaiting')).toHaveCount(0);
+
+    await page.locator('#show-up-next-toggle').click({ force: true });
+    await expect(page.locator('#show-up-next-toggle')).not.toBeChecked();
+    await expect(upNext(page)).toBeHidden();
+    for (const id of ['awaiting', 'tomorrow', 'leftOpen', 'recurring']) await expect(page.locator(`#up-next-${id}`)).toBeDisabled();
+    await expect(page.locator('#up-next-sections')).toHaveClass(/is-off/);
+    await page.locator('#show-up-next-toggle').click({ force: true });
+    await expect(upNext(page)).toBeVisible();
+    await expect(page.locator('#up-next-leftOpen')).toBeEnabled();
+
+    expect(JSON.parse((await page.evaluate(() => localStorage.getItem('work-desk-up-next')))!)).toEqual({ on: true, sections: ['leftOpen', 'recurring'] });
+    await page.reload();
+    await dismissAuthModal(page);
+    await expect(page.locator('#sidebar-up-next .up-next-group')).toHaveCount(2);
+    await expect(group(page, 'recurring')).toBeVisible();
+
+    await openLayout(page);
+    await page.locator('[data-options-reset="appearance"]').click();
+    if (await page.locator('#app-dialog').isVisible()) await answerAppDialog(page);
+    await expect(page.locator('#up-next-awaiting')).toBeChecked();
+    await expect(page.locator('#up-next-recurring')).not.toBeChecked();
+    await expect(group(page, 'awaiting')).toBeVisible();
+    await expect(group(page, 'recurring')).toHaveCount(0);
+  });
+
+  test('a recurring row opens Recurring; an empty desk shows no Up next; Projects hides it', async ({ page }) => {
+    await page.addInitScript(() => { if (!localStorage.getItem('v129-seeded')) localStorage.setItem('work-desk-up-next', JSON.stringify({ on: true, sections: ['recurring'] })); });
+    await open129(page, { work, templates: [...templates, { id: 'r-daily', content: 'Daily standup notes', rule: 'daily' }] });
+    await expect(group(page, 'recurring').locator('.up-next-text')).toHaveText(['Daily standup notes', 'Weekly status email']);
+    await expect(group(page, 'recurring').locator('.up-next-when')).toHaveText(['Tomorrow', 'Fri']);
+    await group(page, 'recurring').locator('.up-next-row').first().click();
+    await expect(page.locator('#recurring-modal')).not.toHaveClass(/hidden/);
+    await page.locator('#recurring-close').click();
+    await page.locator('#tab-projects').click();
+    await expect(upNext(page)).toBeHidden();
+    await page.locator('#tab-personal').click();
+    await expect(upNext(page)).toBeHidden();
+    await expect(page.locator('#sidebar-up-next .up-next-group')).toHaveCount(0);
+  });
+
+  test('Calendar rows: Comfortable and Tall make weeks taller, not wider; Vacation look switches between band, soft tint, and outline', async ({ page }) => {
+    await page.addInitScript(() => { if (!localStorage.getItem('v129-seeded')) localStorage.setItem('work-desk-vacations', JSON.stringify([{ start: '2026-12-21', end: '2026-12-31', label: 'Break' }])); });
+    await open129(page, { work });
+    const day = page.locator('#sidebar-calendar .cal-day:not(.other-month)').first();
+    const box = async () => (await day.boundingBox())!;
+    const compact = await box();
+    expect(compact.height).toBeLessThanOrEqual(32.5);
+    await openLayout(page);
+    await page.locator('#cal-rows-select').selectOption('comfortable');
+    await expect.poll(async () => Math.round((await box()).height)).toBe(36);
+    await page.locator('#cal-rows-select').selectOption('tall');
+    await expect.poll(async () => Math.round((await box()).height)).toBe(40);
+    expect(Math.round((await box()).width)).toBe(Math.round(compact.width));
+    await expect(page.locator('html')).toHaveAttribute('data-cal-rows', 'tall');
+
+    const vac = page.locator('#sidebar-calendar .cal-day.vacation').first();
+    const look = () => vac.evaluate((el) => { const cs = getComputedStyle(el, '::before'); return { bg: cs.backgroundColor, border: cs.borderTopWidth }; });
+    const band = await look();
+    expect(band.bg).not.toBe('rgba(0, 0, 0, 0)');
+    await page.locator('#vacation-style-select').selectOption('tint');
+    await expect.poll(async () => (await look()).bg).not.toBe(band.bg);
+    await page.locator('#vacation-style-select').selectOption('outline');
+    await expect.poll(look).toEqual({ bg: 'rgba(0, 0, 0, 0)', border: '1px' });
+    await expect(page.locator('#density-popout')).toBeVisible();
+    const ends = () => page.locator('#sidebar-calendar .cal-day.vacation').evaluateAll((els) => {
+      const side = (el: Element, pseudo: string, prop: 'left' | 'right') => getComputedStyle(el, pseudo)[prop];
+      const start = els.filter(el => el.classList.contains('vac-start')).map(el => side(el, '::before', 'left'));
+      const end = els.filter(el => el.classList.contains('vac-end')).map(el => side(el, '::before', 'right'));
+      return { start: [...new Set(start)], end: [...new Set(end)] };
+    });
+    for (const rows of ['tall', 'comfortable']) {
+      await page.locator('#cal-rows-select').selectOption(rows);
+      await expect.poll(ends).toEqual({ start: ['2px'], end: ['2px'] });
+    }
+    await page.locator('#cal-rows-select').selectOption('tall');
+
+    await page.reload();
+    await dismissAuthModal(page);
+    await expect(page.locator('html')).toHaveAttribute('data-vacation-style', 'outline');
+    await expect(page.locator('html')).toHaveAttribute('data-cal-rows', 'tall');
+    await openLayout(page);
+    await page.locator('#cal-rows-select').selectOption('compact');
+    await page.locator('#vacation-style-select').selectOption('band');
+    await expect.poll(async () => (await box()).height).toBeLessThanOrEqual(32.5);
+    await expect.poll(async () => (await look()).bg).toBe(band.bg);
+  });
+
+  test('desk tabs: the current desk is underlined text, Desk / Insights keeps its pill, and the underline follows a click', async ({ page }) => {
+    await open129(page, { work });
+    const tabLook = (sel: string) => page.locator(sel).evaluate((el) => {
+      const after = getComputedStyle(el, '::after');
+      return { bg: getComputedStyle(el).backgroundColor, underline: after.content !== 'none' && parseFloat(after.width) > 4 };
+    });
+    expect(await tabLook('#tab-work')).toEqual({ bg: 'rgba(0, 0, 0, 0)', underline: true });
+    expect((await tabLook('#tab-personal')).underline).toBe(false);
+    expect((await tabLook('#tab-desk')).bg).not.toBe('rgba(0, 0, 0, 0)');
+    await page.locator('#tab-personal').click();
+    expect((await tabLook('#tab-personal')).underline).toBe(true);
+    expect((await tabLook('#tab-work')).underline).toBe(false);
+  });
+
+  test('JetBrains Mono at Large: long Up next rows cut off with an ellipsis inside the sidebar; no list in the top bar or on a phone', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('work-desk-font-family', 'jetbrains');
+      localStorage.setItem('work-desk-font-size', 'large');
+    });
+    const long: SeedDays = { ...work, '2026-12-09': [{ id: 'w-long', content: 'A very long task name that will never fit in the narrow sidebar column at all' }] };
+    await open129(page, { work: long });
+    const fit = await page.locator('#sidebar-up-next .up-next-row').evaluateAll((rows) => {
+      const side = document.querySelector('.sidebar')!.getBoundingClientRect();
+      return rows.map((r) => {
+        const b = r.getBoundingClientRect();
+        const text = r.querySelector('.up-next-text') as HTMLElement;
+        const when = r.querySelector('.up-next-when') as HTMLElement;
+        return { inside: b.left >= side.left && b.right <= side.right, rowFits: r.scrollWidth <= r.clientWidth + 1, whenShown: !when.textContent || when.getBoundingClientRect().right <= b.right + 0.5, ellipsis: getComputedStyle(text).textOverflow };
+      });
+    });
+    expect(fit.length).toBe(2);
+    for (const r of fit) expect(r).toEqual({ inside: true, rowFits: true, whenShown: true, ellipsis: 'ellipsis' });
+
+    await page.evaluate(() => document.documentElement.setAttribute('data-sidebar-bar', ''));
+    await expect(upNext(page)).toBeHidden();
+    await page.evaluate(() => document.documentElement.removeAttribute('data-sidebar-bar'));
+    await expect(upNext(page)).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(upNext(page)).toBeHidden();
+  });
+});
+
+test.describe('Board options, status line, slim add bar, awaiting line 1.30.0', { tag: ['@board', '@options'] }, () => {
+  const work: SeedDays = {
+    '2026-12-07': [{ id: 'b-left', content: 'Left open yesterday' }],
+    '2026-12-08': [
+      { id: 'b-new', content: 'Review IDS batch results' },
+      { id: 'b-com', content: 'Scorecard draft', comments: [{ id: 'c1', content: 'started', createdAt: '2026-12-08T09:10:00' }] },
+      { id: 'b-wait', content: 'Capacity numbers', awaiting: true, awaitingFrom: 'Dana', awaitingSince: '2026-12-01', boardColumn: 'active' },
+      { id: 'b-wait0', content: 'Vendor quote', awaiting: true, awaitingFrom: 'Acme', awaitingSince: '2026-12-08', boardColumn: 'active' },
+      { id: 'b-done', content: 'Standup notes', completed: true, boardColumn: 'done' },
+    ],
+  };
+  const html = (page: Page) => page.locator('html');
+  const openBoard = async (page: Page) => {
+    await page.locator('#density-toggle').click();
+    await openOptionsSectionFor(page, '#status-line-select');
+    await expect(page.locator('#status-line-select')).toBeVisible();
+  };
+  const box = async (page: Page, sel: string) => (await page.locator(sel).first().boundingBox())!;
+  const sameRow = (a: { y: number; height: number }, b: { y: number; height: number }) => a.y < b.y + b.height && b.y < a.y + a.height;
+  const actionOpacity = (page: Page, id: string) => page.locator(`#item-${id} .card-action`).first().evaluate((el) => getComputedStyle(el).opacity);
+
+  test('Options → Board: the row opens the section; status line switches beside and under; each switch flips the board and the popout stays open', async ({ page }) => {
+    await open129(page, { work });
+    await expect(html(page)).toHaveAttribute('data-status-line', 'below');
+    for (const attr of ['data-compact-empty', 'data-plain-columns', 'data-hover-actions']) await expect(html(page)).toHaveAttribute(attr, 'on');
+    await page.locator('#density-toggle').click();
+    if (!(await page.locator('#options-pane-appearance').isVisible())) await page.locator('.options-nav-btn[data-options-tab="appearance"]').click();
+    await page.locator('[data-options-open="board"]').click();
+    await expect(page.locator('[data-options-section="board"]')).toBeVisible();
+    await expect(page.locator('[data-options-open="board"] .options-row-desc')).toHaveText('Status line, columns, card actions');
+
+    let bar = await box(page, '#progress-bar');
+    let done = await box(page, '#stats-done');
+    expect(bar.height).toBeLessThanOrEqual(4.5);
+    expect(bar.y + bar.height).toBeLessThanOrEqual(done.y);
+    await expect(page.locator('#stats-summary')).toContainText('2 awaiting reply');
+    expect(sameRow(done, await box(page, '#stats-summary'))).toBe(true);
+    expect(sameRow(done, await box(page, '#carry-forward-wrap'))).toBe(true);
+
+    await page.locator('#status-line-select').selectOption('beside');
+    await expect(html(page)).toHaveAttribute('data-status-line', 'beside');
+    bar = await box(page, '#progress-bar');
+    done = await box(page, '#stats-done');
+    expect(sameRow(bar, done)).toBe(true);
+    expect(bar.x).toBeGreaterThan(done.x + done.width);
+    expect(sameRow(done, await box(page, '#carry-forward-wrap'))).toBe(true);
+    await expect(page.locator('#density-popout')).toBeVisible();
+
+    const emptyIcon = page.locator('.column-empty-icon').first();
+    await expect(emptyIcon).toBeHidden();
+    await page.locator('#compact-empty-toggle').click({ force: true });
+    await expect(html(page)).toHaveAttribute('data-compact-empty', 'off');
+    await expect(emptyIcon).toBeVisible();
+    await page.locator('#compact-empty-toggle').click({ force: true });
+    await expect(emptyIcon).toBeHidden();
+
+    const colBg = () => page.locator('.board-column.active').evaluate((el) => getComputedStyle(el).backgroundImage);
+    expect(await colBg()).toBe('none');
+    await page.locator('#plain-columns-toggle').click({ force: true });
+    await expect(html(page)).toHaveAttribute('data-plain-columns', 'off');
+    await expect.poll(colBg).toContain('gradient');
+    await page.locator('#plain-columns-toggle').click({ force: true });
+    await expect.poll(colBg).toBe('none');
+
+    await page.locator('#hover-actions-toggle').click({ force: true });
+    await expect(html(page)).toHaveAttribute('data-hover-actions', 'off');
+    await expect(page.locator('#hover-actions-toggle')).not.toBeChecked();
+    await expect(page.locator('#density-popout')).toBeVisible();
+    await expect(page.locator('[data-options-open="board"]')).toHaveAttribute('title', /Status beside bar/);
+
+    await page.reload();
+    await dismissAuthModal(page);
+    await expect(html(page)).toHaveAttribute('data-status-line', 'beside');
+    await expect(html(page)).toHaveAttribute('data-hover-actions', 'off');
+    expect(await actionOpacity(page, 'b-new')).not.toBe('0');
+
+    await openBoard(page);
+    await page.locator('[data-options-reset="appearance"]').click();
+    if (await page.locator('#app-dialog').isVisible()) await answerAppDialog(page);
+    await expect(html(page)).toHaveAttribute('data-status-line', 'below');
+    await expect(html(page)).toHaveAttribute('data-hover-actions', 'on');
+    await expect(page.locator('#status-line-select')).toHaveValue('below');
+    await expect(page.locator('#hover-actions-toggle')).toBeChecked();
+  });
+
+  test('card actions show on hover or keyboard focus; a comment count stays; clicking edit after hovering works', async ({ page }) => {
+    await open129(page, { work });
+    await page.mouse.move(2, 2);
+    await expect.poll(() => actionOpacity(page, 'b-new')).toBe('0');
+    const comments = page.locator('#item-b-com .card-action.has-comments');
+    await expect(comments).toHaveText('comments (1)');
+    expect(await comments.evaluate((el) => getComputedStyle(el).opacity)).not.toBe('0');
+    expect(await page.locator('#item-b-com .card-overflow-btn').evaluate((el) => getComputedStyle(el).opacity)).toBe('0');
+
+    await page.locator('#item-b-new').hover();
+    await expect.poll(() => actionOpacity(page, 'b-new')).not.toBe('0');
+    await page.locator('#item-b-new .card-action', { hasText: 'edit' }).click();
+    await expect(page.locator('#item-b-new .edit-wrap, #item-b-new [contenteditable="true"]').first()).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    await page.mouse.move(2, 2);
+    await page.locator('#item-b-com .card-overflow-btn').focus();
+    await expect.poll(() => actionOpacity(page, 'b-com')).not.toBe('0');
+  });
+
+  test('touch screens always show card actions, whatever the switch says', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const page = await context.newPage();
+    await open129(page, { work });
+    await expect(html(page)).toHaveAttribute('data-hover-actions', 'on');
+    expect(Number(await actionOpacity(page, 'b-new'))).toBeGreaterThan(0.5);
+    await context.close();
+  });
+
+  test('awaiting cards read "Waiting on <name> · <wait>" in muted text with a dot in the awaiting color', async ({ page }) => {
+    await open129(page, { work });
+    const line = page.locator('#item-b-wait .awaiting-from');
+    await expect(line).toHaveText('Waiting on Dana · 7 days');
+    await expect(line.locator('strong')).toHaveText('Dana');
+    await expect(page.locator('#item-b-wait0 .awaiting-from')).toHaveText('Waiting on Acme · since today');
+    const look = await line.evaluate((el) => {
+      const dot = getComputedStyle(el, '::before');
+      const ink = getComputedStyle(el).getPropertyValue('--awaiting-ink').trim();
+      const probe = document.createElement('span');
+      probe.style.color = ink || '#0ea5e9';
+      document.body.appendChild(probe);
+      const inkRgb = getComputedStyle(probe).color;
+      probe.remove();
+      const muted = document.createElement('span');
+      muted.style.color = 'var(--text-muted)';
+      el.appendChild(muted);
+      const mutedRgb = getComputedStyle(muted).color;
+      muted.remove();
+      return { color: getComputedStyle(el).color, mutedRgb, dotBg: dot.backgroundColor, inkRgb, dotW: dot.width };
+    });
+    expect(look.color).toBe(look.mutedRgb);
+    expect(look.dotBg).toBe(look.inkRgb);
+    expect(look.dotW).toBe('6px');
+  });
+
+  test('slim add bar: Task / Note / Recurring sit in the input row and still work; phones keep the stacked dock', async ({ page }) => {
+    await open129(page, { work });
+    const toggle = await box(page, '.add-form .type-toggle');
+    const input = await box(page, '#add-editor-host');
+    expect(sameRow(toggle, input)).toBe(true);
+    expect(toggle.x + toggle.width).toBeLessThan(input.x);
+    expect((await box(page, '#add-form')).height).toBeLessThan(60);
+    await expect(page.locator('.add-form .type-toggle-divider')).toBeHidden();
+
+    await page.locator('.type-btn[data-type="note"]').click();
+    await expect(page.locator('.type-btn[data-type="note"]')).toHaveClass(/active/);
+    await page.locator('.type-btn[data-type="task"]').click();
+    await expect(page.locator('.type-btn[data-type="task"]')).toHaveClass(/active/);
+    await page.locator('#recurring-btn').click();
+    await expect(page.locator('#recurring-modal')).not.toHaveClass(/hidden/);
+    await page.locator('#recurring-close').click();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const pToggle = await box(page, '.add-form .type-toggle');
+    const pInput = await box(page, '#add-editor-host');
+    expect(pToggle.y + pToggle.height).toBeLessThanOrEqual(pInput.y);
+  });
+
+  test('JetBrains Mono at Large: status line and add bar fit at 1440 and 820 in both layouts, and the input drops under the switch when narrow', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('work-desk-font-family', 'jetbrains');
+      localStorage.setItem('work-desk-font-size', 'large');
+    });
+    await open129(page, { work });
+    const fits = () => page.evaluate(() => {
+      const main = document.querySelector('.header-actions')!.getBoundingClientRect();
+      return [...document.querySelectorAll('.stats-block > *, .stats-block p, .stats-block .carry-forward-wrap, #add-form, #add-form .type-toggle, #add-form .add-row')]
+        .filter((el) => (el as HTMLElement).offsetParent)
+        .filter((el) => { const b = el.getBoundingClientRect(); return b.right > main.right + 1 || el.scrollWidth > el.clientWidth + 1; })
+        .map((el) => el.id || el.className);
+    });
+    for (const width of [1440, 820]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const line of ['below', 'beside']) {
+        await page.evaluate((l) => document.documentElement.setAttribute('data-status-line', l), line);
+        expect(await fits(), `${width} ${line}`).toEqual([]);
+      }
+    }
+    const toggle = await box(page, '.add-form .type-toggle');
+    const input = await box(page, '#add-editor-host');
+    expect(input.width).toBeGreaterThan(220);
+    expect(toggle.y + toggle.height).toBeLessThanOrEqual(input.y);
+  });
+});
+
+test.describe('Effects 1.30.0: ink strike, all-done shine, smooth moves, day slide, lift, frosted, seasonal', { tag: ['@board', '@options'] }, () => {
+  const work: SeedDays = {
+    '2026-12-07': [{ id: 'y-1', content: 'Yesterday task' }],
+    '2026-12-08': [
+      { id: 'e-a', content: 'Review IDS batch results' },
+      { id: 'e-b', content: 'Draft scorecard summary' },
+      { id: 'e-done', content: 'Standup notes', completed: true, boardColumn: 'done' },
+    ],
+  };
+  const lastOne: SeedDays = {
+    '2026-12-08': [
+      { id: 'l-a', content: 'Final task' },
+      { id: 'l-done', content: 'Standup notes', completed: true, boardColumn: 'done' },
+    ],
+  };
+  const html = (page: Page) => page.locator('html');
+  /** Completes a task and reads the result in the same tick, before the 260ms glide finishes. */
+  const completeNow = (page: Page, id: string) => page.evaluate((taskId) => {
+    (document.querySelector(`#item-${taskId} .complete-edge`) as HTMLElement).click();
+    const card = document.getElementById(`item-${taskId}`)!;
+    const bar = document.getElementById('progress-bar')!;
+    return {
+      ink: card.querySelector('.item-content.ink-strike') !== null,
+      inkSpans: card.querySelectorAll('.ink-strike .ink').length,
+      glides: card.getAnimations().length,
+      allDone: bar.classList.contains('all-done'),
+      shine: bar.classList.contains('shine'),
+    };
+  }, id);
+  const slideNow = (page: Page, sel: string) => page.evaluate((s) => {
+    document.getElementById('item-lists')!.getAnimations().forEach((a) => a.finish());
+    (document.querySelector(s) as HTMLElement).click();
+    return document.getElementById('item-lists')!.getAnimations().map((a) => String((a.effect as KeyframeEffect).getKeyframes()[0].transform));
+  }, sel);
+  const openEffects = async (page: Page) => {
+    await page.locator('#density-toggle').click();
+    await openOptionsSectionFor(page, '#card-lift-toggle');
+    await expect(page.locator('#card-lift-toggle')).toBeAttached();
+  };
+
+  test('completing a task draws an ink strike once and glides the card; a re-render shows a plain strike', async ({ page }) => {
+    await open129(page, { work });
+    const result = await completeNow(page, 'e-a');
+    expect(result.ink).toBe(true);
+    expect(result.inkSpans).toBeGreaterThan(0);
+    expect(result.glides).toBeGreaterThan(0);
+    expect(result.allDone).toBe(false);
+    await expect(page.locator('.board-column.done #item-e-a')).toBeVisible();
+    await expect(page.locator('#item-e-a .ink').first()).toHaveCSS('animation-name', 'ink-draw');
+
+    await page.reload();
+    await dismissAuthModal(page);
+    await expect(page.locator('#item-e-a .item-content')).toBeVisible();
+    await expect(page.locator('#item-e-a .ink-strike')).toHaveCount(0);
+  });
+
+  test('with Strike completed tasks off, completing a task draws no ink', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('work-desk-strike-completed', 'false'));
+    await open129(page, { work });
+    expect((await completeNow(page, 'e-a')).ink).toBe(false);
+  });
+
+  test('finishing the last task makes the bar glow and sweep once; reloading keeps the glow without the sweep', async ({ page }) => {
+    await open129(page, { work: lastOne });
+    await expect(page.locator('#progress-bar')).not.toHaveClass(/all-done/);
+    const result = await completeNow(page, 'l-a');
+    expect(result.allDone).toBe(true);
+    expect(result.shine).toBe(true);
+    await expect(page.locator('#progress-bar')).not.toHaveClass(/shine/, { timeout: 4000 });
+    await expect(page.locator('#progress-bar')).toHaveClass(/all-done/);
+
+    await page.locator('#item-l-a .complete-edge').click();
+    await expect(page.locator('#progress-bar')).not.toHaveClass(/all-done/);
+
+    await page.locator('#item-l-a .complete-edge').click();
+    await expect(page.locator('#progress-bar')).toHaveClass(/all-done/);
+    await page.reload();
+    await dismissAuthModal(page);
+    await expect(page.locator('#progress-bar')).toHaveClass(/all-done/);
+    await expect(page.locator('#progress-bar')).not.toHaveClass(/shine/);
+  });
+
+  test('the day arrows slide the board in the direction of travel; switching desks does not slide', async ({ page }) => {
+    await open129(page, { work });
+    const next = await slideNow(page, '#next-day');
+    expect(next).toHaveLength(1);
+    expect(next[0]).toContain('translateX(28px)');
+    await expect(page.locator('#current-date, .date-title').first()).toContainText('December 9');
+    const prev = await slideNow(page, '#prev-day');
+    expect(prev).toHaveLength(1);
+    expect(prev[0]).toContain('translateX(-28px)');
+    const rapid = await page.evaluate(() => {
+      document.getElementById('next-day')!.click();
+      document.getElementById('next-day')!.click();
+      return document.getElementById('item-lists')!.getAnimations().length;
+    });
+    expect(rapid).toBe(1);
+    expect(await slideNow(page, '#tab-personal')).toHaveLength(0);
+  });
+
+  test('reduced motion: no ink, sweep, glide, slide, or season layer', async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    await page.addInitScript(() => localStorage.setItem('work-desk-seasonal', 'true'));
+    await open129(page, { work: lastOne });
+    await expect(html(page)).toHaveAttribute('data-seasonal', 'on');
+    expect(await page.locator('.season-layer').evaluate((el) => getComputedStyle(el).display)).toBe('none');
+    const result = await completeNow(page, 'l-a');
+    expect(result).toMatchObject({ ink: false, glides: 0, allDone: true });
+    expect(await page.locator('#progress-bar').evaluate((el) => getComputedStyle(el, '::after').animationName)).toBe('none');
+    expect(await slideNow(page, '#next-day')).toHaveLength(0);
+    await context.close();
+  });
+
+  test('Options → Effects: lift, frosted, and seasonal switches each work, persist, and reset; the popout stays open', async ({ page }) => {
+    await open129(page, { work });
+    for (const attr of ['data-card-lift', 'data-frosted', 'data-seasonal']) await expect(html(page)).toHaveAttribute(attr, 'off');
+    await expect(page.locator('.season-layer')).toHaveCount(0);
+    await openEffects(page);
+    await expect(page.locator('[data-options-open="effects"] .options-row-desc')).toHaveText('Glow, lift, frosted, seasonal');
+    for (const id of ['card-lift-toggle', 'frosted-toggle', 'seasonal-toggle']) await expect(page.locator(`#${id}`)).not.toBeChecked();
+
+    await page.locator('#card-lift-toggle').click({ force: true });
+    await expect(html(page)).toHaveAttribute('data-card-lift', 'on');
+    await page.locator('#seasonal-toggle').click({ force: true });
+    await expect(html(page)).toHaveAttribute('data-seasonal', 'on');
+    const layer = page.locator('#desk-view .desk-sticky > .season-layer');
+    await expect(layer).toHaveAttribute('data-season', 'snow');
+    await expect(layer.locator('.season-flake')).toHaveCount(12);
+    expect(await layer.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe('none');
+
+    const column = page.locator('.board-column.new');
+    await page.locator('#frosted-toggle').click({ force: true });
+    await expect(html(page)).toHaveAttribute('data-frosted', 'on');
+    await expect(page.locator('#density-popout')).toBeVisible();
+    expect(await column.evaluate((el) => getComputedStyle(el).backdropFilter)).toBe('none');
+    await openOptionsSectionFor(page, '#bg-pattern-toggle');
+    await page.locator('#bg-pattern-toggle').click({ force: true });
+    await expect.poll(() => column.evaluate((el) => getComputedStyle(el).backdropFilter)).toContain('blur');
+    await expect(page.locator('[data-options-open="effects"]')).toHaveAttribute('title', /Lift · .*Frosted · Seasonal/);
+
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#density-popout')).toBeHidden();
+    await page.locator('#item-e-a').hover();
+    await expect.poll(() => page.locator('#item-e-a').evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42)).toBeCloseTo(-2, 0);
+
+    await page.reload();
+    await dismissAuthModal(page);
+    for (const attr of ['data-card-lift', 'data-frosted', 'data-seasonal']) await expect(html(page)).toHaveAttribute(attr, 'on');
+    await expect(layer.locator('.season-flake')).toHaveCount(12);
+
+    await openEffects(page);
+    await page.locator('#seasonal-toggle').click({ force: true });
+    await expect(page.locator('.season-layer')).toHaveCount(0);
+    await page.locator('#seasonal-toggle').click({ force: true });
+    await expect(layer).toHaveCount(1);
+    await page.locator('[data-options-reset="appearance"]').click();
+    if (await page.locator('#app-dialog').isVisible()) await answerAppDialog(page);
+    for (const attr of ['data-card-lift', 'data-frosted', 'data-seasonal']) await expect(html(page)).toHaveAttribute(attr, 'off');
+    for (const id of ['card-lift-toggle', 'frosted-toggle', 'seasonal-toggle']) await expect(page.locator(`#${id}`)).not.toBeChecked();
+    await expect(page.locator('.season-layer')).toHaveCount(0);
+  });
+
+  test('frosted panels: sliders show with the switch, change see-through and blur, persist, reset; columns keep their colors unless Matching columns is on', async ({ page }) => {
+    await page.addInitScript(() => {
+      if (localStorage.getItem('frost-seeded')) return;
+      localStorage.setItem('frost-seeded', '1');
+      localStorage.setItem('work-desk-bg-pattern-on', 'true');
+      localStorage.setItem('work-desk-plain-columns', 'false');
+    });
+    await open129(page, { work });
+    await openEffects(page);
+    const controls = page.locator('#frost-controls');
+    await expect(controls).toBeHidden();
+    await page.locator('#frosted-toggle').click({ force: true });
+    await expect(controls).toBeVisible();
+    await expect(page.locator('#frost-alpha-val')).toHaveText('38%');
+    await expect(page.locator('#frost-blur-val')).toHaveText('8px');
+
+    const bg = (col: string) => page.locator(`.board-column.${col}`).evaluate((el) => getComputedStyle(el).backgroundImage);
+    const blur = () => page.locator('.board-column.new').evaluate((el) => getComputedStyle(el).backdropFilter);
+    await expect.poll(blur).toContain('blur(8px)');
+    const [newBg, activeBg] = [await bg('new'), await bg('active')];
+    expect(newBg).toContain('gradient');
+    expect(newBg).not.toBe(activeBg);
+
+    await page.locator('#frost-blur').fill('14');
+    await expect(page.locator('#frost-blur-val')).toHaveText('14px');
+    await expect.poll(blur).toContain('blur(14px)');
+    await page.locator('#frost-alpha').fill('60');
+    await expect(page.locator('#frost-alpha-val')).toHaveText('60%');
+    expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--frost-solid'))).toBe('40%');
+    await expect(page.locator('#density-popout')).toBeVisible();
+
+    await openOptionsSectionFor(page, '#plain-columns-toggle');
+    await page.locator('#plain-columns-toggle').click({ force: true });
+    await expect(page.locator('html')).toHaveAttribute('data-plain-columns', 'on');
+    await expect.poll(async () => (await bg('new')) === (await bg('active'))).toBe(true);
+    await page.locator('#plain-columns-toggle').click({ force: true });
+    await expect.poll(async () => (await bg('new')) !== (await bg('active'))).toBe(true);
+
+    await page.reload();
+    await dismissAuthModal(page);
+    await expect.poll(blur).toContain('blur(14px)');
+    await openEffects(page);
+    await expect(page.locator('#frost-alpha')).toHaveValue('60');
+    await expect(page.locator('#frost-blur')).toHaveValue('14');
+
+    await page.locator('[data-options-reset="appearance"]').click();
+    if (await page.locator('#app-dialog').isVisible()) await answerAppDialog(page);
+    await expect(page.locator('#frost-alpha')).toHaveValue('38');
+    await expect(page.locator('#frost-blur')).toHaveValue('8');
+    await expect(controls).toBeHidden();
+  });
+
+  test('the seasonal layer follows today: petals in spring, fireflies in summer, leaves in fall; browsing other days keeps it', async ({ browser }) => {
+    for (const [now, season] of [['2027-04-14', 'petal'], ['2027-07-14', 'firefly'], ['2027-10-14', 'leaf'], ['2027-02-14', 'snow']]) {
+      const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      const page = await context.newPage();
+      await page.clock.setFixedTime(new Date(`${now}T10:00:00`));
+      await page.addInitScript(() => localStorage.setItem('work-desk-seasonal', 'true'));
+      await page.goto(DESK_URL);
+      await dismissAuthModal(page);
+      const layer = page.locator('#desk-view .desk-sticky > .season-layer');
+      await expect(layer, now).toHaveAttribute('data-season', season);
+      await page.locator('#next-day').click();
+      await expect(layer).toHaveAttribute('data-season', season);
+      await context.close();
+    }
+  });
+
+  test('phones hide the card lift switch and the season layer still fits the header', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const page = await context.newPage();
+    await page.addInitScript(() => localStorage.setItem('work-desk-seasonal', 'true'));
+    await open129(page, { work });
+    const fit = await page.evaluate(() => {
+      const head = document.querySelector('#desk-view .desk-sticky')!.getBoundingClientRect();
+      const layer = document.querySelector('.season-layer')!.getBoundingClientRect();
+      return Math.abs(head.width - layer.width) < 1 && Math.abs(head.height - layer.height) < 1;
+    });
+    expect(fit).toBe(true);
+    await expect(page.locator('#card-lift-toggle').locator('xpath=ancestor::label[1]')).toHaveClass(/phone-hide/);
+    await context.close();
   });
 });
