@@ -14,7 +14,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) with semantic v
 - Calendar rows in Options → Appearance → Layout: Compact (as before), Comfortable, or Tall makes each week of the sidebar calendar taller without widening it
 - Vacation look in Options → Appearance → Layout: keep the band, or switch to a soft tint or a thin outline so today and holidays stand out more
 - Options → Appearance → Board: pick where the status line sits (under or beside a thin progress bar), and turn compact empty sections, matching columns, and card actions on hover on or off. All three are on to start
-- Three new switches in Options → Appearance → Effects, all off to start: Card lift raises a card a little when the mouse is over it, Frosted panels blur a Background pattern behind the header and columns (with See-through and Blur sliders; columns keep their colors unless Matching columns is on), and Seasonal touch drifts snow, petals, fireflies, or leaves through the header for the time of year
+- Three new switches in Options → Appearance → Effects, all off to start: Card lift raises a card a little when the mouse is over it, Frosted panels blur a Background pattern behind the header and columns (with See-through, up to fully clear, and Blur sliders; columns keep their colors at any see-through unless Matching columns is on), and Seasonal touch drifts snow, petals, fireflies, or leaves through the header for the time of year
 - 24 new themes, 8 in each tier. Light: Porcelain, Lagoon, Matcha, Apricot, Linen, Peony, Wisteria, Miami. Dim: Harbor, Slate Blue, Eucalyptus, Juniper, Cocoa, Copper, Orchid, Smoke. Dark: Abyss, Obsidian, Aurora, Jungle, Espresso, Crimson, Amethyst, Grid
 - Four new background patterns: Brick, Windowpane, Circuit, and Starfield
 
