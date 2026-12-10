@@ -8065,7 +8065,8 @@
     }
 
     /* Frosted panels (Effects): only with a Background pattern, which renderBgPattern flags on <body> */
-    /* --frost-solid is 100% minus the See-through slider; columns keep their tint unless Matching columns is on */
+    /* --frost-solid is 100% minus the See-through slider. The column tint is its own layer at the strength it has
+       on a solid column, so see-through fades the panel but never the New / Active / Done color */
     :root { --frost-solid: 62%; --frost-blur: 8px; }
     [data-frosted="on"] body.has-desk-pattern .desk-sticky {
       background-color: color-mix(in srgb, var(--panel-bg) var(--frost-solid), transparent);
@@ -8073,16 +8074,15 @@
       -webkit-backdrop-filter: blur(var(--frost-blur)) saturate(1.15);
     }
     [data-frosted="on"] body.has-desk-pattern .board-column:not(.drag-over) {
-      --frost-tint: var(--panel-bg);
-      background: linear-gradient(to bottom,
-        color-mix(in srgb, var(--frost-tint) var(--frost-solid), transparent) 0%,
-        color-mix(in srgb, var(--panel-bg) var(--frost-solid), transparent) 100%);
+      --frost-tint: transparent;
+      background: linear-gradient(to bottom, var(--frost-tint), transparent),
+        color-mix(in srgb, var(--panel-bg) var(--frost-solid), transparent);
       backdrop-filter: blur(var(--frost-blur)) saturate(1.15);
       -webkit-backdrop-filter: blur(var(--frost-blur)) saturate(1.15);
     }
-    [data-frosted="on"]:not([data-plain-columns="on"]) body.has-desk-pattern .board-column.new { --frost-tint: color-mix(in srgb, var(--accent-light) 80%, var(--panel-bg)); }
-    [data-frosted="on"]:not([data-plain-columns="on"]) body.has-desk-pattern .board-column.active { --frost-tint: color-mix(in srgb, var(--accent) 18%, var(--panel-bg)); }
-    [data-frosted="on"]:not([data-plain-columns="on"]) body.has-desk-pattern .board-column.done { --frost-tint: color-mix(in srgb, var(--done) 16%, var(--panel-bg)); }
+    [data-frosted="on"]:not([data-plain-columns="on"]) body.has-desk-pattern .board-column.new { --frost-tint: color-mix(in srgb, var(--accent-light) 80%, transparent); }
+    [data-frosted="on"]:not([data-plain-columns="on"]) body.has-desk-pattern .board-column.active { --frost-tint: color-mix(in srgb, var(--accent) 18%, transparent); }
+    [data-frosted="on"]:not([data-plain-columns="on"]) body.has-desk-pattern .board-column.done { --frost-tint: color-mix(in srgb, var(--done) 16%, transparent); }
 
     /* Seasonal touch (Effects): flakes drift behind the header's content, never over cards */
     .season-layer { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
@@ -9902,7 +9902,7 @@
                     <div id="frost-controls" class="frost-controls" hidden>
                       <div class="bg-pattern-strength-row">
                         <label for="frost-alpha">See-through</label>
-                        <input id="frost-alpha" type="range" min="10" max="65" step="1" value="38" />
+                        <input id="frost-alpha" type="range" min="10" max="100" step="1" value="38" />
                         <span id="frost-alpha-val" class="bg-pattern-strength-val">38%</span>
                       </div>
                       <div class="bg-pattern-strength-row">
@@ -10584,7 +10584,7 @@
     ];
     const FROST_SEE_THROUGH_KEY = 'work-desk-frost-see-through';
     const FROST_BLUR_KEY = 'work-desk-frost-blur';
-    const FROST_LIMITS = { seeThrough: { min: 10, max: 65, def: 38 }, blur: { min: 0, max: 16, def: 8 } };
+    const FROST_LIMITS = { seeThrough: { min: 10, max: 100, def: 38 }, blur: { min: 0, max: 16, def: 8 } };
     const STATUS_LINE_KEY = 'work-desk-status-line';
     const STATUS_LINE_VALUES = ['below', 'beside'];
     // Motion state: tasks whose strike should draw on next render, the last desk view drawn, and whether that day was all done
@@ -10665,7 +10665,7 @@
             'Calendar rows in Options → Appearance → Layout: Compact (as before), Comfortable, or Tall makes each week of the sidebar calendar taller without widening it',
             'Vacation look in Options → Appearance → Layout: keep the band, or switch to a soft tint or a thin outline so today and holidays stand out more',
             'Options → Appearance → Board: pick where the status line sits (under or beside a thin progress bar), and turn compact empty sections, matching columns, and card actions on hover on or off. All three are on to start',
-            'Three new switches in Options → Appearance → Effects, all off to start: Card lift raises a card a little when the mouse is over it, Frosted panels blur a Background pattern behind the header and columns (with See-through and Blur sliders; columns keep their colors unless Matching columns is on), and Seasonal touch drifts snow, petals, fireflies, or leaves through the header for the time of year',
+            'Three new switches in Options → Appearance → Effects, all off to start: Card lift raises a card a little when the mouse is over it, Frosted panels blur a Background pattern behind the header and columns (with See-through, up to fully clear, and Blur sliders; columns keep their colors at any see-through unless Matching columns is on), and Seasonal touch drifts snow, petals, fireflies, or leaves through the header for the time of year',
             '24 new themes, 8 in each tier. Light: Porcelain, Lagoon, Matcha, Apricot, Linen, Peony, Wisteria, Miami. Dim: Harbor, Slate Blue, Eucalyptus, Juniper, Cocoa, Copper, Orchid, Smoke. Dark: Abyss, Obsidian, Aurora, Jungle, Espresso, Crimson, Amethyst, Grid',
             'Four new background patterns: Brick, Windowpane, Circuit, and Starfield',
           ] },
@@ -12925,7 +12925,7 @@
     }
 
     // Inline vars on <html> that belong to other settings and must survive theme changes
-    const NON_THEME_INLINE_VARS = new Set(['--font-family', '--add-dock-h', '--keyboard-inset']);
+    const NON_THEME_INLINE_VARS = new Set(['--font-family', '--add-dock-h', '--keyboard-inset', '--frost-solid', '--frost-blur']);
 
     function clearCustomThemeInlineVars() {
       const el = document.documentElement;
