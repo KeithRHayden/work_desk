@@ -4613,11 +4613,15 @@ describe('clearCustomThemeInlineVars', () => {
     assert.deepEqual(run({}), {});
   });
 
+  it('keeps the frosted See-through and Blur settings across theme changes', () => {
+    assert.deepEqual(run({ '--accent': '#f00', '--frost-solid': '0%', '--frost-blur': '2px' }), { '--frost-solid': '0%', '--frost-blur': '2px' });
+  });
+
   it('applyTheme clears inline vars before applying, and the font is applied after initTheme', () => {
     assert.match(fnSource('applyTheme'), /paintTheme\(id\);/);
     assert.match(fnSource('paintTheme'), /^[^]*?clearCustomThemeInlineVars\(\);/);
     assert.match(fnSource('applyFontFamily'), /setProperty\('--font-family'/);
-    assert.match(html, /NON_THEME_INLINE_VARS = new Set\(\['--font-family', '--add-dock-h', '--keyboard-inset'\]\)/);
+    assert.match(html, /NON_THEME_INLINE_VARS = new Set\(\['--font-family', '--add-dock-h', '--keyboard-inset', '--frost-solid', '--frost-blur'\]\)/);
   });
 });
 
@@ -8650,12 +8654,13 @@ describe('1.30.0 effects: ink strike, all-done shine, smooth moves, day slide, c
     assert.deepEqual(['2027-09-01', '2027-11-30'].map(seasonFor), ['leaf', 'leaf']);
   });
 
-  it('frosted sliders: See-through 10–65% (default 38) and Blur 0–16px (default 8) clamp, drive the CSS variables, sync, and reset', () => {
+  it('frosted sliders: See-through 10–100% (default 38) and Blur 0–16px (default 8) clamp, drive the CSS variables, sync, and reset', () => {
     const { normalizeFrost } = appFns(['normalizeFrost']);
     assert.equal(normalizeFrost('seeThrough', null), 38);
     assert.equal(normalizeFrost('seeThrough', 'junk'), 38);
     assert.equal(normalizeFrost('seeThrough', '5'), 10);
-    assert.equal(normalizeFrost('seeThrough', 90), 65);
+    assert.equal(normalizeFrost('seeThrough', 90), 90);
+    assert.equal(normalizeFrost('seeThrough', 140), 100);
     assert.equal(normalizeFrost('blur', '20'), 16);
     assert.equal(normalizeFrost('blur', '0'), 0);
     assert.equal(normalizeFrost('blur', null), 8);
@@ -8666,14 +8671,18 @@ describe('1.30.0 effects: ink strike, all-done shine, smooth moves, day slide, c
     assert.match(fnSource('applyCloudPrefs'), /applyFrost\(next, \{ fromSync: true \}\)/);
     assert.match(fnSource('resetOptionsTab'), /applyFrost\(\{ seeThrough: FROST_LIMITS\.seeThrough\.def, blur: FROST_LIMITS\.blur\.def \}\)/);
     assert.match(fnSource('applyLookToggle'), /getElementById\('frost-controls'\);\s*if \(controls\) controls\.hidden = !on;/);
-    assert.match(html, /id="frost-alpha" type="range" min="10" max="65" step="1" value="38"/);
+    assert.match(html, /id="frost-alpha" type="range" min="10" max="100" step="1" value="38"/);
     assert.match(html, /id="frost-blur" type="range" min="0" max="16" step="1" value="8"/);
   });
 
-  it('frosted columns keep the New / Active / Done tint unless Matching columns is on', () => {
+  it('frosted columns keep the New / Active / Done tint at any see-through, unless Matching columns is on', () => {
     for (const col of ['new', 'active', 'done']) {
-      assert.match(html, new RegExp(`\\[data-frosted="on"\\]:not\\(\\[data-plain-columns="on"\\]\\) body\\.has-desk-pattern \\.board-column\\.${col} \\{ --frost-tint:`));
+      const rule = html.match(new RegExp(`\\[data-frosted="on"\\]:not\\(\\[data-plain-columns="on"\\]\\) body\\.has-desk-pattern \\.board-column\\.${col} \\{ --frost-tint: ([^}]*)\\}`));
+      assert.ok(rule, col);
+      assert.match(rule[1], /, transparent\); $/, `${col} tint is its own layer, not mixed with the see-through panel`);
+      assert.doesNotMatch(rule[1], /frost-solid/, `${col} tint ignores the See-through slider`);
     }
+    assert.match(html, /background: linear-gradient\(to bottom, var\(--frost-tint\), transparent\),\s*color-mix\(in srgb, var\(--panel-bg\) var\(--frost-solid\), transparent\);/);
     assert.match(html, /backdrop-filter: blur\(var\(--frost-blur\)\) saturate\(1\.15\);/);
     assert.doesNotMatch(html, /\[data-frosted="on"\] body\.has-desk-pattern \.board-column:not\(\.drag-over\) \{\s*background: color-mix/);
   });
