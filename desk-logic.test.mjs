@@ -8369,6 +8369,11 @@ describe('1.29.0 other-desk badge, recurring end dates and suggestions, new Insi
     assert.match(fnSource('openRecurringModal'), /prefill && typeof prefill\.content === 'string' \? prefill : null/, 'a click event is not a prefill');
   });
 
+  it('1.30.2: the workload avg label lives in a right gutter, centered on the line, so it never covers a bar count', () => {
+    assert.match(html, /\.workload-plot \{[^}]*padding: 0 3\.6rem 0 4px;/);
+    assert.match(html, /\.workload-avg span \{\s*position: absolute; right: 0; top: 0; transform: translateY\(-55%\);[^}]*white-space: nowrap;/);
+  });
+
   it('workload by weekday: averages hand-added tasks on active days through today, with a heaviest/lightest callout', () => {
     const { computeWeekdayWorkload, workloadCallout } = load(['computeWeekdayWorkload', 'workloadCallout']);
     const n = (count, extra = {}) => ({ items: Array.from({ length: count }, (_, i) => task(`t${i}`, `T${i}`, extra)) });
