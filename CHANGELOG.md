@@ -6,6 +6,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) with semantic v
 
 ---
 
+## [1.30.2] — 2026-12-14
+
+### Fixed
+
+- On phones, Workload by Weekday's "avg" label no longer covers the last bar's count. It now sits to the right of the bars
+
 ## [1.30.1] — 2026-12-10
 
 ### Improved
