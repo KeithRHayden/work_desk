@@ -6409,7 +6409,8 @@
 
     .workload-plot {
       position: relative; display: flex; align-items: stretch; gap: 14px;
-      height: 140px; margin: 4px 0 24px; padding: 0 4px;
+      /* Right gutter holds the avg label so it never sits over the last bar's count */
+      height: 140px; margin: 4px 0 24px; padding: 0 3.6rem 0 4px;
       border-bottom: 1px solid var(--border);
     }
     .workload-bar {
@@ -6433,8 +6434,8 @@
       border-top: 1.5px dashed var(--carried-ink, #b45309); pointer-events: none;
     }
     .workload-avg span {
-      position: absolute; right: 0; top: -17px; font-size: 0.7rem; color: var(--carried-ink, #b45309);
-      background: var(--surface); padding: 0 3px;
+      position: absolute; right: 0; top: 0; transform: translateY(-55%); font-size: 0.7rem; color: var(--carried-ink, #b45309);
+      background: var(--surface); padding: 0 3px; white-space: nowrap;
     }
     .workload-days { margin-top: 12px; }
     .workload-days-title { margin: 0 0 6px; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
@@ -10725,12 +10726,21 @@
     ];
     const LAST_SEEN_VERSION_KEY = 'work-desk-last-seen-version';
 
-    const APP_VERSION = '1.30.1';
+    const APP_VERSION = '1.30.2';
     const CHANGELOG = [
+      {
+        version: '1.30.2',
+        date: 'Dec 14, 2026',
+        tag: 'latest',
+        sections: [
+          { label: 'Fixed', items: [
+            'On phones, Workload by Weekday\'s "avg" label no longer covers the last bar\'s count. It now sits to the right of the bars',
+          ] },
+        ],
+      },
       {
         version: '1.30.1',
         date: 'Dec 10, 2026',
-        tag: 'latest',
         sections: [
           { label: 'Improved', items: [
             'The Recurring panel keeps your recurring tasks in their own Your recurring tasks section. It starts closed with a count and the next one due, and remembers whether you left it open',
