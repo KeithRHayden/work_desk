@@ -12213,6 +12213,27 @@ test.describe('Insights: workload, planning, and check-ins', { tag: ['@insights'
     await expect(page.locator('#date-title')).toHaveText('Monday, December 7, 2026');
   });
 
+  test('Workload by Weekday on a phone with JetBrains Mono Large: the avg label sits right of the bars and covers no count', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.addInitScript(() => {
+      localStorage.setItem('work-desk-font-family', 'jetbrains');
+      localStorage.setItem('work-desk-font-size', 'large');
+    });
+    await openInsights(page);
+    const card = page.locator('.workload-card');
+    await card.scrollIntoViewIfNeeded();
+    const label = (await card.locator('.workload-avg span').boundingBox())!;
+    const lastBar = (await card.locator('.workload-bar').last().boundingBox())!;
+    const plot = (await card.locator('.workload-plot').boundingBox())!;
+    expect(label.x).toBeGreaterThanOrEqual(lastBar.x + lastBar.width);
+    expect(label.x + label.width).toBeLessThanOrEqual(plot.x + plot.width + 1);
+    const values = await card.locator('.workload-bar-value').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ x: r.x, y: r.y, w: r.width, h: r.height })));
+    for (const v of values) {
+      const overlap = v.x < label.x + label.width && label.x < v.x + v.w && v.y < label.y + label.height && label.y < v.y + v.h;
+      expect(overlap).toBe(false);
+    }
+  });
+
   test('How You Plan splits same day, ahead, and after into a stacked bar with a legend', async ({ page }) => {
     await openInsights(page);
     const card = page.locator('.planning-card');
