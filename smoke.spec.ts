@@ -5978,7 +5978,9 @@ test.describe('Options polish 1.17.2', { tag: ['@options'] }, () => {
     await page.locator('.options-nav-btn[data-options-tab="appearance"]').click();
     await expect(rowTag).toBeHidden();
     const version = await page.evaluate(() => APP_VERSION);
-    expect(JSON.parse((await page.evaluate(() => localStorage.getItem('work-desk-seen-new-tags')))!)).toEqual([`card-layout@${version}`]);
+    const seen: string[] = JSON.parse((await page.evaluate(() => localStorage.getItem('work-desk-seen-new-tags')))!);
+    expect(seen).toContain(`card-layout@${version}`);
+    expect(seen.every((k) => k.startsWith('card-layout@')), 'only the opened section is marked seen').toBe(true);
   });
 
   test('Complete button name stays on one line with its New tag inline', async ({ page }) => {
@@ -12460,6 +12462,40 @@ test.describe('Sidebar Up next, calendar rows, vacation look, desk tabs 1.30.0',
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(upNext(page)).toBeHidden();
   });
+
+  test('1.31.1: Up next is one soft card, quieter than Today\'s Progress, with a line between lists; rows still work and no empty card shows', async ({ page }) => {
+    await open129(page, { work, templates });
+    const look = (sel: string) => page.locator(sel).evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { bg: s.backgroundColor, border: s.borderTopWidth, borderColor: s.borderTopColor, radius: s.borderTopLeftRadius };
+    });
+    const card = await look('#sidebar-up-next');
+    const progress = await look('#sidebar-today-glance');
+    expect(card.border).toBe('1px');
+    expect(card.radius).toBe('8px');
+    expect(card.bg).not.toBe('rgba(0, 0, 0, 0)');
+    const alpha = (c: string) => Number(/[\d.]+(?=\)$)/.exec(c.replace(/^rgb\([^)]*\)$/, 'a 1)'))?.[0] ?? 1);
+    expect(alpha(card.bg), 'fainter fill than Today\'s Progress').toBeLessThan(alpha(progress.bg));
+    expect(alpha(card.borderColor), 'fainter outline than Today\'s Progress').toBeLessThan(alpha(progress.borderColor));
+    expect(await group(page, 'awaiting').evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe('0px');
+    expect(await group(page, 'tomorrow').evaluate((el) => getComputedStyle(el).borderTopWidth), 'a hairline above the second list').toBe('1px');
+    const inside = await page.evaluate(() => {
+      const c = document.getElementById('sidebar-up-next')!.getBoundingClientRect();
+      return [...document.querySelectorAll('#sidebar-up-next .up-next-row')].every((r) => {
+        const b = r.getBoundingClientRect();
+        return b.left >= c.left && b.right <= c.right;
+      });
+    });
+    expect(inside, 'rows sit inside the card').toBe(true);
+
+    await group(page, 'awaiting').locator('.up-next-row').click();
+    await expect(page.locator('#item-w-wait')).toBeVisible();
+
+    await openLayout(page);
+    await page.locator('#show-up-next-toggle').click();
+    await closeOptions(page);
+    await expect(upNext(page), 'Up next off leaves no empty card').toBeHidden();
+  });
 });
 
 test.describe('Board options, status line, slim add bar, awaiting line 1.30.0', { tag: ['@board', '@options'] }, () => {
@@ -12547,14 +12583,20 @@ test.describe('Board options, status line, slim add bar, awaiting line 1.30.0', 
     await expect(page.locator('#hover-actions-toggle')).toBeChecked();
   });
 
-  test('card actions show on hover or keyboard focus; a comment count stays; clicking edit after hovering works', async ({ page }) => {
+  test('card actions show on hover or keyboard focus, the comment count with them (1.31.1); clicking edit after hovering works', async ({ page }) => {
     await open129(page, { work });
     await page.mouse.move(2, 2);
     await expect.poll(() => actionOpacity(page, 'b-new')).toBe('0');
     const comments = page.locator('#item-b-com .card-action.has-comments');
     await expect(comments).toHaveText('comments (1)');
-    expect(await comments.evaluate((el) => getComputedStyle(el).opacity)).not.toBe('0');
+    await expect.poll(() => comments.evaluate((el) => getComputedStyle(el).opacity)).toBe('0');
     expect(await page.locator('#item-b-com .card-overflow-btn').evaluate((el) => getComputedStyle(el).opacity)).toBe('0');
+    await page.locator('#item-b-com').hover();
+    await expect.poll(() => comments.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.5);
+    await comments.click();
+    await expect(page.locator('#item-b-com .comments-panel')).toBeVisible();
+    await page.mouse.move(2, 2);
+    await expect(page.locator('#item-b-com .comments-panel .comment-text').first(), 'open comments stay in view without hovering').toBeVisible();
 
     await page.locator('#item-b-new').hover();
     await expect.poll(() => actionOpacity(page, 'b-new')).not.toBe('0');
