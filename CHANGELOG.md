@@ -6,6 +6,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) with semantic v
 
 ---
 
+## [1.31.1] — 2026-12-15
+
+### Improved
+
+- With Card actions on hover, the comments (N) link now hides with the other actions until you point at the card, instead of floating on its own. Open comments still show under the task, and touch screens still show every action
+- Up next in the sidebar (Awaiting reply, Tomorrow, Left open, Recurring soon) now sits in one soft card under Today's Progress, with a thin line between lists. It's quieter than the progress card, so Today stays the one that stands out
+
 ## [1.31.0] — 2026-12-15
 
 ### Added
@@ -22,7 +29,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) with semantic v
 ### Fixed
 
 - With the Faint ✓ complete button, and any style that still shows a ✓, the ✓ now sits in the middle of the edge instead of off to one side
-
 ## [1.30.2] — 2026-12-14
 
 ### Fixed
