@@ -6,6 +6,23 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) with semantic v
 
 ---
 
+## [1.31.0] — 2026-12-15
+
+### Added
+
+- Different font for card text, in Options → Appearance → Typography (off to start). Turn it on and pick a second font for task, note, and comment text, while headings, dates, counts, and tags keep the main font
+- Columns same height, in Options → Appearance → Board (off to start). New, Active, and Done all end on the same line as the tallest one, and the extra space takes dropped cards. Wide screens only; tablets and phones already stack the columns
+- Comment look, in Options → Appearance → Card layout. Keep Classic, or pick Recessed (a darker background behind comments) or Nested bracket (the comments get their own small "(" inside the card's edge), each also tinted with the column color, and the nested bracket can sit in a soft sunken well
+
+### Improved
+
+- Finished tasks keep the shape of your complete button: a solid bar for Bar and Raised bar, the knob flipped up for Switch, a filled Circle, Square, or Diamond, and just the filled edge for Plain edge
+- Strike-through completed tasks moved from Behavior → Tasks to Appearance → Card layout, next to the other card looks. Reset Appearance now resets it too
+
+### Fixed
+
+- With the Faint ✓ complete button, and any style that still shows a ✓, the ✓ now sits in the middle of the edge instead of off to one side
+
 ## [1.30.2] — 2026-12-14
 
 ### Fixed
