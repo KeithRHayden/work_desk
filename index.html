@@ -8097,6 +8097,43 @@
     [data-compact-empty="on"] .col-subsection.drop-zone { min-height: 0; }
     [data-compact-empty="on"] .board-column { min-height: 0; }
     [data-plain-columns="on"] .board-column:is(.new, .active, .done):not(.drag-over) { background: var(--panel-bg); }
+    /* Only matters side by side; at 1024px and below the board is one column */
+    [data-equal-columns="on"] .sprint-board { align-items: stretch; }
+    /* A stretched column has a set height, and flex: 1 alone would split it evenly and squash a long list.
+       Sections keep their content height and only the last one (Awaiting reply, Shelved) takes the extra space. */
+    [data-equal-columns="on"] .col-subsection { flex: 0 0 auto; }
+    [data-equal-columns="on"] .col-subsection:last-child { flex-grow: 1; }
+
+    /* ── Comment look (Options → Card layout) ─────────────────────────── */
+    .comments-panel { --comment-ink: color-mix(in srgb, var(--text) 35%, var(--surface)); }
+    .board-column.active .comments-panel { --comment-ink: var(--active-ink, var(--accent-hover)); }
+    .board-column.done .task-card .comments-panel { --comment-ink: var(--done); }
+    .board-column.done .shelved-card .comments-panel { --comment-ink: var(--shelved-label); }
+    /* Same specificity as the tint rule below, which must come after it */
+    html[data-comment-look^="recessed"] .comments-panel,
+    html[data-comment-look^="nested"] .comments-panel {
+      /* light-dark() follows each theme's color-scheme, so a light theme only dims a little */
+      --comment-recess: light-dark(color-mix(in srgb, var(--surface) 95%, black), color-mix(in srgb, var(--surface) 70%, black));
+      background: var(--comment-recess);
+      border-radius: 0 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px);
+    }
+    /* Light themes take a lighter tint: 8% pulled comment text under 4.5:1 on Everforest Light */
+    html[data-comment-look$="-tint"] .comments-panel { background: light-dark(color-mix(in srgb, var(--comment-ink) 4%, var(--comment-recess)), color-mix(in srgb, var(--comment-ink) 8%, var(--comment-recess))); }
+    html[data-comment-look^="nested"] .comments-panel {
+      border-top: 0; margin: 0 10px 10px 14px; padding: 0 12px 10px;
+      border-left: 2px solid color-mix(in srgb, var(--comment-ink) 55%, var(--surface));
+      border-radius: 12px 6px 6px 12px;
+    }
+    html[data-comment-look^="nested-well"] .comments-panel {
+      border-radius: 12px 8px 8px 12px;
+      box-shadow: inset 0 1px 3px light-dark(rgba(0, 0, 0, .14), rgba(0, 0, 0, .55));
+    }
+
+    /* ── Card text font (Options → Typography) ─────────────────────────── */
+    #card-font-row[hidden] { display: none; }
+    [data-card-font="on"] :is(.item-content, .comment-text, .project-item-content, .project-comment-body, .rich-editor:is(.edit-input, .comment-input, .project-item-editor, .project-comment-editor)) {
+      font-family: var(--card-font-family);
+    }
 
     /* ── Effects ──────────────────────────────────────────────────────── */
     /* Ink strike: a just-finished task's line draws across its words (the .ink spans are added at render) */
@@ -8647,10 +8684,28 @@
     .complete-edge:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
     .complete-edge:active { filter: brightness(1.25); }
     html[data-complete-edge="on"] :is(.task-card, .project-task-card) .complete-edge.is-done { background: var(--accent); }
-    .complete-edge.is-done::before {
-      content: '✓'; width: auto; height: auto; border: 0; background: none !important; box-shadow: none !important; transform: none;
-      font-size: 11px; font-weight: 700; color: var(--surface);
+    /* Outranks each style's marker size (bar, switch, raised), which would squeeze the ✓ off center */
+    .complete-edge.is-done::before,
+    html[data-complete-style] .complete-edge.is-done::before {
+      content: '✓'; width: auto; height: auto; border: 0; border-radius: 0; background: none !important; box-shadow: none !important; transform: none;
+      font-size: 11px; font-weight: 700; line-height: 1; color: var(--surface);
     }
+    /* Each style finishes in its own shape; same specificity as the ✓ rule above, so these must stay after it */
+    html[data-complete-style="bar"] .complete-edge.is-done::before { content: ''; width: 4px; height: 16px; border-radius: 2px; background: var(--surface) !important; }
+    html[data-complete-style="raised"] .complete-edge.is-done::before {
+      content: ''; width: 6px; height: 20px; border-radius: 3px; background: var(--surface) !important; box-shadow: inset 0 1px 2px rgba(0,0,0,.45) !important;
+    }
+    html[data-complete-style="switch"] .complete-edge.is-done::before { content: ''; box-sizing: border-box; width: 9px; height: 18px; border-radius: 5px; border: 1.5px solid var(--surface); }
+    html[data-complete-style="switch"] .complete-edge.is-done::after {
+      content: ''; position: absolute; left: 50%; top: calc(50% - 4px); width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: var(--surface) !important;
+    }
+    html[data-complete-style="circle"] .complete-edge.is-done::before,
+    html[data-complete-style="square"] .complete-edge.is-done::before {
+      content: '✓'; display: grid; place-items: center; width: 12px; height: 12px; border-radius: 50%; background: var(--surface) !important; color: var(--accent); font-size: 9px;
+    }
+    html[data-complete-style="square"] .complete-edge.is-done::before { border-radius: 3px; }
+    html[data-complete-style="diamond"] .complete-edge.is-done::before { content: ''; width: 8px; height: 8px; border-radius: 1px; background: var(--surface) !important; transform: rotate(45deg); }
+    html[data-complete-style="none"] .complete-edge.is-done::before { content: none; }
     /* Marker shapes for open tasks (finished tasks show ✓, or DONE! for the label) */
     html[data-complete-style="square"] .complete-edge::before { border-radius: 3px; }
     html[data-complete-style="diamond"] .complete-edge:not(.is-done)::before { width: 8px; height: 8px; border-radius: 1px; transform: rotate(45deg); }
@@ -8716,7 +8771,15 @@
       html[data-complete-edge="on"] .item-card.task-card .card-action-bar { padding-left: 48px; }
       html[data-complete-edge="on"] .item-card.task-card .awaiting-entry { padding-left: 52px; }
       .complete-edge::before { width: 16px; height: 16px; border-width: 2px; }
-      .complete-edge.is-done::before { font-size: 16px; }
+      .complete-edge.is-done::before,
+      html[data-complete-style] .complete-edge.is-done::before { font-size: 16px; }
+      html[data-complete-style="bar"] .complete-edge.is-done::before { width: 5px; height: 22px; }
+      html[data-complete-style="raised"] .complete-edge.is-done::before { width: 8px; height: 28px; border-radius: 4px; }
+      html[data-complete-style="switch"] .complete-edge.is-done::before { width: 14px; height: 28px; border-radius: 7px; border-width: 2px; }
+      html[data-complete-style="switch"] .complete-edge.is-done::after { width: 8px; height: 8px; margin: -4px 0 0 -4px; top: calc(50% - 6px); }
+      html[data-complete-style="circle"] .complete-edge.is-done::before,
+      html[data-complete-style="square"] .complete-edge.is-done::before { width: 18px; height: 18px; font-size: 13px; }
+      html[data-complete-style="diamond"] .complete-edge.is-done::before { width: 12px; height: 12px; }
       html[data-complete-style="diamond"] .complete-edge:not(.is-done)::before { width: 12px; height: 12px; }
       html[data-complete-style="bar"] .complete-edge::before { width: 5px; height: 22px; }
       html[data-complete-style="check"] .complete-edge::before { font-size: 16px; }
@@ -9762,7 +9825,7 @@
                   <!-- Appearance Tab Pane -->
                   <div class="options-pane hidden" id="options-pane-appearance">
                     <div class="options-summary">
-                      <button type="button" class="options-row" data-options-open="card-layout"><span class="options-row-icon" aria-hidden="true">≡</span><span class="options-row-text"><span class="options-row-name">Card layout<span class="options-new-tag" data-new-in="1.18.0">New</span></span><span class="options-row-desc">Density, complete button, tag spot</span></span><span class="options-row-chev" aria-hidden="true">›</span></button>
+                      <button type="button" class="options-row" data-options-open="card-layout"><span class="options-row-icon" aria-hidden="true">≡</span><span class="options-row-text"><span class="options-row-name">Card layout<span class="options-new-tag" data-new-in="1.18.0">New</span></span><span class="options-row-desc">Density, complete button, tags, comments</span></span><span class="options-row-chev" aria-hidden="true">›</span></button>
                       <button type="button" class="options-row" data-options-open="board"><span class="options-row-icon" aria-hidden="true">▥</span><span class="options-row-text"><span class="options-row-name">Board<span class="options-new-tag" data-new-in="1.30.0">New</span></span><span class="options-row-desc">Status line, columns, card actions</span></span><span class="options-row-chev" aria-hidden="true">›</span></button>
                       <button type="button" class="options-row" data-options-open="typography"><span class="options-row-icon" aria-hidden="true">Aa</span><span class="options-row-text"><span class="options-row-name">Typography</span><span class="options-row-desc">Text size and font</span></span><span class="options-row-chev" aria-hidden="true">›</span></button>
                       <button type="button" class="options-row" data-options-open="layout"><span class="options-row-icon" aria-hidden="true">▤</span><span class="options-row-text"><span class="options-row-name">Layout<span class="options-new-tag" data-new-in="1.30.0">New</span></span><span class="options-row-desc"><span class="phone-hide">Sidebar side, calendar, progress, Up next</span><span class="phone-only">Tablets and computers</span></span></span><span class="options-row-chev" aria-hidden="true">›</span></button>
@@ -9820,6 +9883,25 @@
                         <option value="actions">Action bar</option>
                       </select>
                     </div>
+                    <div class="customize-select-row customize-select-row-sub">
+                      <label for="comment-look-select"><span>Comment look<span class="options-new-tag" data-new-in="1.31.0">New</span></span><span class="customize-toggle-sub">How comments sit under a task</span></label>
+                      <select id="comment-look-select" aria-label="Comment look">
+                        <option value="classic">Classic</option>
+                        <option value="recessed">Recessed</option>
+                        <option value="recessed-tint">Recessed, tinted</option>
+                        <option value="nested">Nested bracket</option>
+                        <option value="nested-tint">Nested bracket, tinted</option>
+                        <option value="nested-well">Nested bracket in a well</option>
+                        <option value="nested-well-tint">Nested bracket in a well, tinted</option>
+                      </select>
+                    </div>
+                    <label class="customize-toggle" title="Add strike-through line across completed task titles">
+                      <input id="strike-completed-toggle" type="checkbox" />
+                      <span class="customize-toggle-text">
+                        <span>Strike-through completed tasks</span>
+                        <span class="customize-toggle-sub">Cross out text when a task is checked done</span>
+                      </span>
+                    </label>
 
                     </section>
 
@@ -9846,6 +9928,13 @@
                         <span class="customize-toggle-sub">Same background; the color stays in each header</span>
                       </span>
                     </label>
+                    <label class="customize-toggle phone-hide" title="New, Active, and Done end on the same line as the tallest one">
+                      <input id="equal-columns-toggle" type="checkbox" />
+                      <span class="customize-toggle-text">
+                        <span>Columns same height<span class="options-new-tag" data-new-in="1.31.0">New</span></span>
+                        <span class="customize-toggle-sub">All three match the tallest; wide screens only</span>
+                      </span>
+                    </label>
                     <label class="customize-toggle phone-hide" title="Card buttons appear when the mouse is over a card">
                       <input id="hover-actions-toggle" type="checkbox" checked />
                       <span class="customize-toggle-text">
@@ -9868,6 +9957,27 @@
                     <div class="customize-select-row">
                       <label for="font-family-select">Font</label>
                       <select id="font-family-select" aria-label="Font family">
+                        <option value="system">System default</option>
+                        <option value="inter">Inter</option>
+                        <option value="roboto">Roboto</option>
+                        <option value="source-sans">Source Sans 3</option>
+                        <option value="open-sans">Open Sans</option>
+                        <option value="lato">Lato</option>
+                        <option value="nunito">Nunito</option>
+                        <option value="jetbrains">JetBrains Mono</option>
+                        <option value="merriweather">Merriweather</option>
+                      </select>
+                    </div>
+                    <label class="customize-toggle" title="Task, note, and comment text use a second font">
+                      <input id="card-font-toggle" type="checkbox" />
+                      <span class="customize-toggle-text">
+                        <span>Different font for card text<span class="options-new-tag" data-new-in="1.31.0">New</span></span>
+                        <span class="customize-toggle-sub">Headings, dates, and counts keep the main font</span>
+                      </span>
+                    </label>
+                    <div id="card-font-row" class="customize-select-row customize-select-row-sub" hidden>
+                      <label for="card-font-select">Card text font</label>
+                      <select id="card-font-select" aria-label="Card text font">
                         <option value="system">System default</option>
                         <option value="inter">Inter</option>
                         <option value="roboto">Roboto</option>
@@ -10127,13 +10237,6 @@
                       <span class="customize-toggle-text">
                         <span>Celebration confetti</span>
                         <span class="customize-toggle-sub">Burst confetti when checking off tasks</span>
-                      </span>
-                    </label>
-                    <label class="customize-toggle" title="Add strike-through line across completed task titles">
-                      <input id="strike-completed-toggle" type="checkbox" />
-                      <span class="customize-toggle-text">
-                        <span>Strike-through completed tasks</span>
-                        <span class="customize-toggle-sub">Cross out text when a task is checked done</span>
                       </span>
                     </label>
 
@@ -10446,7 +10549,7 @@
             <li><strong>Themes</strong> — 132 presets (44 light, 44 medium, 44 dark) under <strong>Light</strong>, <strong>Dim</strong>, and <strong>Dark</strong>, plus 12 <strong>Season</strong> themes. Search by name, color (warm, green), or tier. Hover a tile to preview and click to keep; on touch, tap to try</li>
             <li><strong>Pinned row</strong> — your current theme, ★ starred ones, and your last 3. Arrow keys move between tiles, Enter picks, and <kbd>S</kbd> stars</li>
             <li><strong>Custom</strong> — up to 5 themes from 5 colors. <em>+ New theme</em> starts from the one you're using, and the desk shows your colors as you edit</li>
-            <li><strong>Appearance</strong> — card layout, board (status line, empty sections, columns, card actions on hover), text size and font, layout (sidebar, calendar, Up next; phones use the top bar), effects (glow, lift, frosted, seasonal), patterned backgrounds, and tag colors</li>
+            <li><strong>Appearance</strong> — card and comment looks, board (status line, empty sections, column color and height, hover actions), text size and fonts, layout (sidebar, calendar, Up next; phones use the top bar), effects (glow, lift, frosted, seasonal), patterned backgrounds, and tag colors</li>
             <li><strong>Behavior</strong> — startup, week start, quieter weekends, full screen, comments, auto-collapse and auto carry, confetti, delete confirmation, strikethrough, long notes, and holidays (US federal plus your own dates and vacation ranges)</li>
             <li><strong>Reset to defaults</strong> at the bottom of a tab resets just that tab; your theme, pinned tag colors, custom holidays, and vacations stay. A <em>New</em> tag marks settings from the latest release</li>
           </ul>
@@ -10631,6 +10734,9 @@
     const CONFIRM_DELETE_KEY = 'work-desk-confirm-delete';
     const FONT_SIZE_KEY = 'work-desk-font-size';
     const FONT_FAMILY_KEY = 'work-desk-font-family';
+    const CARD_FONT_ON_KEY = 'work-desk-card-font-on';
+    const CARD_FONT_KEY = 'work-desk-card-font';
+    const CARD_FONT_DEFAULT = 'inter';
     const SIDEBAR_POSITION_KEY = 'work-desk-sidebar-position';
     const CARD_GLOW_KEY = 'work-desk-card-glow';
     const GRADIENT_HEADER_KEY = 'work-desk-gradient-header';
@@ -10650,6 +10756,7 @@
     const LOOK_TOGGLES = [
       { pref: 'compactEmpty', key: 'work-desk-compact-empty', id: 'compact-empty-toggle', def: true },
       { pref: 'plainColumns', key: 'work-desk-plain-columns', id: 'plain-columns-toggle', def: true },
+      { pref: 'equalColumns', key: 'work-desk-equal-columns', id: 'equal-columns-toggle', def: false },
       { pref: 'hoverActions', key: 'work-desk-hover-actions', id: 'hover-actions-toggle', def: true },
       { pref: 'cardLift', key: 'work-desk-card-lift', id: 'card-lift-toggle', def: false },
       { pref: 'frosted', key: 'work-desk-frosted', id: 'frosted-toggle', def: false },
@@ -10660,6 +10767,8 @@
     const FROST_LIMITS = { seeThrough: { min: 10, max: 100, def: 38 }, blur: { min: 0, max: 16, def: 8 } };
     const STATUS_LINE_KEY = 'work-desk-status-line';
     const STATUS_LINE_VALUES = ['below', 'beside'];
+    const COMMENT_LOOK_KEY = 'work-desk-comment-look';
+    const COMMENT_LOOKS = ['classic', 'recessed', 'recessed-tint', 'nested', 'nested-tint', 'nested-well', 'nested-well-tint'];
     // Motion state: tasks whose strike should draw on next render, the last desk view drawn, and whether that day was all done
     const inkStrikeIds = new Set();
     let motionView = null;
@@ -10726,12 +10835,29 @@
     ];
     const LAST_SEEN_VERSION_KEY = 'work-desk-last-seen-version';
 
-    const APP_VERSION = '1.30.2';
+    const APP_VERSION = '1.31.0';
     const CHANGELOG = [
+      {
+        version: '1.31.0',
+        date: 'Dec 15, 2026',
+        tag: 'latest',
+        sections: [
+          { label: 'Added', items: [
+            'Different font for card text, in Options → Appearance → Typography (off to start). Turn it on and pick a second font for task, note, and comment text, while headings, dates, counts, and tags keep the main font',
+            'Columns same height, in Options → Appearance → Board (off to start). New, Active, and Done all end on the same line as the tallest one, and the extra space takes dropped cards. Wide screens only; tablets and phones already stack the columns',
+            'Comment look, in Options → Appearance → Card layout. Keep Classic, or pick Recessed (a darker background behind comments) or Nested bracket (the comments get their own small "(" inside the card\'s edge), each also tinted with the column color, and the nested bracket can sit in a soft sunken well',
+          ] },
+          { label: 'Improved', items: [
+            'Finished tasks keep the shape of your complete button: a solid bar for Bar and Raised bar, the knob flipped up for Switch, a filled Circle, Square, or Diamond, and just the filled edge for Plain edge',
+            'Strike-through completed tasks moved from Behavior → Tasks to Appearance → Card layout, next to the other card looks. Reset Appearance now resets it too',
+          ] },
+          { label: 'Fixed', items: [
+            'With the Faint ✓ complete button, and any style that still shows a ✓, the ✓ now sits in the middle of the edge instead of off to one side',          ] },
+        ],
+      },
       {
         version: '1.30.2',
         date: 'Dec 14, 2026',
-        tag: 'latest',
         sections: [
           { label: 'Fixed', items: [
             'On phones, Workload by Weekday\'s "avg" label no longer covers the last bar\'s count. It now sits to the right of the bars',
@@ -12594,6 +12720,8 @@
         density: localStorage.getItem(DENSITY_KEY) || 'comfortable',
         fontSize: localStorage.getItem(FONT_SIZE_KEY) || 'default',
         fontFamily: localStorage.getItem(FONT_FAMILY_KEY) || 'system',
+        cardFontOn: readCardFont().on,
+        cardFont: readCardFont().family,
         sidebarPosition: localStorage.getItem(SIDEBAR_POSITION_KEY) || 'left',
         cardGlow: localStorage.getItem(CARD_GLOW_KEY) === 'true',
         gradientHeader: localStorage.getItem(GRADIENT_HEADER_KEY) === 'true',
@@ -12604,6 +12732,7 @@
         vacationStyle: normalizeVacationStyle(localStorage.getItem(VACATION_STYLE_KEY)),
         ...Object.fromEntries(LOOK_TOGGLES.map((t) => [t.pref, lookToggleValue(t, localStorage.getItem(t.key))])),
         statusLine: normalizeStatusLine(localStorage.getItem(STATUS_LINE_KEY)),
+        commentLook: normalizeCommentLook(localStorage.getItem(COMMENT_LOOK_KEY)),
         launchDesk: normalizeLaunchDesk(localStorage.getItem(LAUNCH_DESK_KEY)),
         ...(() => {
           const bg = readBgPatternState();
@@ -12726,6 +12855,16 @@
         }
       }
 
+      {
+        const cur = readCardFont();
+        const on = typeof prefs.cardFontOn === 'boolean' ? prefs.cardFontOn : cur.on;
+        const family = FONT_MAP[prefs.cardFont] ? prefs.cardFont : cur.family;
+        if (on !== cur.on || family !== cur.family) {
+          applyCardFont({ on, family }, { fromSync: true });
+          changed = true;
+        }
+      }
+
       if (prefs.sidebarPosition && SIDEBAR_POSITIONS.includes(prefs.sidebarPosition)) {
         if ((localStorage.getItem(SIDEBAR_POSITION_KEY) || 'left') !== prefs.sidebarPosition) {
           applySidebarPosition(prefs.sidebarPosition, { fromSync: true });
@@ -12802,6 +12941,11 @@
 
       if (STATUS_LINE_VALUES.includes(prefs.statusLine) && normalizeStatusLine(localStorage.getItem(STATUS_LINE_KEY)) !== prefs.statusLine) {
         applyStatusLine(prefs.statusLine, { fromSync: true });
+        changed = true;
+      }
+
+      if (COMMENT_LOOKS.includes(prefs.commentLook) && normalizeCommentLook(localStorage.getItem(COMMENT_LOOK_KEY)) !== prefs.commentLook) {
+        applyCommentLook(prefs.commentLook, { fromSync: true });
         changed = true;
       }
 
@@ -13023,7 +13167,7 @@
     }
 
     // Inline vars on <html> that belong to other settings and must survive theme changes
-    const NON_THEME_INLINE_VARS = new Set(['--font-family', '--add-dock-h', '--keyboard-inset', '--frost-solid', '--frost-blur']);
+    const NON_THEME_INLINE_VARS = new Set(['--font-family', '--card-font-family', '--add-dock-h', '--keyboard-inset', '--frost-solid', '--frost-blur']);
 
     function clearCustomThemeInlineVars() {
       const el = document.documentElement;
@@ -14447,6 +14591,31 @@
       if (!fromSync) schedulePrefsPush();
     }
 
+    function readCardFont() {
+      const family = localStorage.getItem(CARD_FONT_KEY);
+      return { on: localStorage.getItem(CARD_FONT_ON_KEY) === 'true', family: FONT_MAP[family] ? family : CARD_FONT_DEFAULT };
+    }
+
+    // Off: one font everywhere. On: task, note, and comment text use the second font
+    function applyCardFont(next = {}, options = {}) {
+      const { fromSync = false } = options;
+      const cur = readCardFont();
+      const on = typeof next.on === 'boolean' ? next.on : cur.on;
+      const family = FONT_MAP[next.family] ? next.family : cur.family;
+      const root = document.documentElement;
+      root.dataset.cardFont = on ? 'on' : 'off';
+      root.style.setProperty('--card-font-family', FONT_MAP[family]);
+      const toggle = document.getElementById('card-font-toggle');
+      if (toggle) toggle.checked = on;
+      const select = document.getElementById('card-font-select');
+      if (select) select.value = family;
+      const row = document.getElementById('card-font-row');
+      if (row) row.hidden = !on;
+      localStorage.setItem(CARD_FONT_ON_KEY, on ? 'true' : 'false');
+      localStorage.setItem(CARD_FONT_KEY, family);
+      if (!fromSync) schedulePrefsPush();
+    }
+
     const SIDEBAR_POSITIONS = ['left', 'right', 'top', 'bottom'];
     let sidebarBarObserver = null;
 
@@ -14612,6 +14781,20 @@
       localStorage.setItem(STATUS_LINE_KEY, line);
       const el = document.getElementById('status-line-select');
       if (el) el.value = line;
+      if (!fromSync) schedulePrefsPush();
+    }
+
+    function normalizeCommentLook(value) {
+      return COMMENT_LOOKS.includes(value) ? value : 'classic';
+    }
+
+    function applyCommentLook(value, options = {}) {
+      const { fromSync = false } = options;
+      const look = normalizeCommentLook(value);
+      document.documentElement.dataset.commentLook = look;
+      localStorage.setItem(COMMENT_LOOK_KEY, look);
+      const el = document.getElementById('comment-look-select');
+      if (el) el.value = look;
       if (!fromSync) schedulePrefsPush();
     }
 
@@ -14887,6 +15070,10 @@
       square: 'Square', diamond: 'Diamond', check: 'Faint ✓', none: 'Plain edge', checkbox: 'Checkbox',
     };
     const OPTIONS_TAG_POSITION_LABELS = { slim: 'Slim tags', actions: 'Tags in bar' };
+    const OPTIONS_COMMENT_LOOK_LABELS = {
+      recessed: 'Recessed comments', 'recessed-tint': 'Tinted comments', nested: 'Nested comments',
+      'nested-tint': 'Nested, tinted comments', 'nested-well': 'Nested comments in a well', 'nested-well-tint': 'Nested, tinted comments in a well',
+    };
     const capitalize = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
 
     // Pure: the current settings shown in each Options summary row's tooltip
@@ -14896,14 +15083,18 @@
           p.density === 'compact' ? 'Compact' : 'Comfortable',
           OPTIONS_COMPLETE_STYLE_LABELS[p.completeStyle] || OPTIONS_COMPLETE_STYLE_LABELS.label,
           OPTIONS_TAG_POSITION_LABELS[p.tagPosition],
+          OPTIONS_COMMENT_LOOK_LABELS[p.commentLook],
+          p.strikeCompleted === false && 'No strike-through',
         ].filter(Boolean).join(' · ');
         case 'board': return [
           p.statusLine === 'beside' ? 'Status beside bar' : 'Status under bar',
           p.compactEmpty === false && 'Full empty sections',
           p.plainColumns === false && 'Tinted columns',
+          p.equalColumns === true && 'Same-height columns',
           p.hoverActions !== false && 'Actions on hover',
         ].filter(Boolean).join(' · ');
-        case 'typography': return `${capitalize(p.fontSize || 'default')} · ${OPTIONS_FONT_LABELS[p.fontFamily] || OPTIONS_FONT_LABELS.system}`;
+        case 'typography': return `${capitalize(p.fontSize || 'default')} · ${OPTIONS_FONT_LABELS[p.fontFamily] || OPTIONS_FONT_LABELS.system}`
+          + (p.cardFontOn ? ` · Cards in ${OPTIONS_FONT_LABELS[p.cardFont] || OPTIONS_FONT_LABELS[CARD_FONT_DEFAULT]}` : '');
         case 'layout': return p.phone ? 'Applies on tablets and computers' : [`Sidebar ${p.sidebarPosition || 'left'}`, p.showCalLegend === false && 'No legend', p.showTodayProgress === false && 'No progress', p.showUpNext === false && 'No Up next', p.calRows && p.calRows !== 'compact' && `${capitalize(p.calRows)} rows`].filter(Boolean).join(' · ');
         case 'effects': return [p.cardGlow && 'Glow', p.cardLift && 'Lift', p.gradientHeader && 'Gradient', p.frosted && 'Frosted', p.seasonal && 'Seasonal'].filter(Boolean).join(' · ') || 'Off';
         case 'background': return p.bgOn ? `${p.bgPatternName} · ${p.bgStrength}%` : 'Off';
@@ -14954,7 +15145,7 @@
       document.addEventListener('click', onGesture, true);
     }
 
-    const OPTIONS_TASK_TOGGLES = ['confirm-delete-toggle', 'auto-carry-toggle-popout', 'auto-collapse-completed-toggle', 'keep-comments-open-toggle', 'confetti-toggle', 'strike-completed-toggle'];
+    const OPTIONS_TASK_TOGGLES = ['confirm-delete-toggle', 'auto-carry-toggle-popout', 'auto-collapse-completed-toggle', 'keep-comments-open-toggle', 'confetti-toggle'];
     function readOptionsSummaryPrefs() {
       const on = (id) => !!document.getElementById(id)?.checked;
       const val = (id, fallback) => document.getElementById(id)?.value || fallback;
@@ -14963,8 +15154,12 @@
         density: localStorage.getItem(DENSITY_KEY) || 'comfortable',
         completeStyle: state.completeStyle,
         tagPosition: state.tagPosition,
+        commentLook: val('comment-look-select', 'classic'),
+        strikeCompleted: on('strike-completed-toggle'),
         fontSize: val('font-size-select', 'default'),
         fontFamily: val('font-family-select', 'system'),
+        cardFontOn: on('card-font-toggle'),
+        cardFont: val('card-font-select', CARD_FONT_DEFAULT),
         sidebarPosition: val('sidebar-position-select', 'left'),
         phone: window.matchMedia('(max-width: 768px)').matches,
         showCalLegend: on('show-cal-legend-toggle'),
@@ -14973,6 +15168,7 @@
         calRows: val('cal-rows-select', 'compact'),
         compactEmpty: on('compact-empty-toggle'),
         plainColumns: on('plain-columns-toggle'),
+        equalColumns: on('equal-columns-toggle'),
         hoverActions: on('hover-actions-toggle'),
         statusLine: val('status-line-select', 'below'),
         cardGlow: on('card-glow-toggle'),
@@ -15114,10 +15310,12 @@
           'show-up-next-toggle': true, 'up-next-awaiting': true, 'up-next-tomorrow': true, 'up-next-leftOpen': false, 'up-next-recurring': false,
           'compact-empty-toggle': true, 'plain-columns-toggle': true, 'hover-actions-toggle': true,
           'card-lift-toggle': false, 'frosted-toggle': false, 'seasonal-toggle': false,
+          'equal-columns-toggle': false, 'card-font-toggle': false, 'strike-completed-toggle': true,
         },
         selects: {
           'font-size-select': 'default',
           'font-family-select': 'system',
+          'card-font-select': 'inter',
           'sidebar-position-select': 'left',
           'tag-color-mode-select': 'theme',
           'complete-style-select': 'label',
@@ -15125,6 +15323,7 @@
           'cal-rows-select': 'compact',
           'vacation-style-select': 'band',
           'status-line-select': 'below',
+          'comment-look-select': 'classic',
         },
       },
       behavior: {
@@ -15134,7 +15333,6 @@
           'auto-collapse-completed-toggle': true,
           'keep-comments-open-toggle': false,
           'confetti-toggle': true,
-          'strike-completed-toggle': true,
           'truncate-notes-toggle': true,
           'streak-skip-weekends-toggle': true,
           'us-federal-holidays-toggle': true,
@@ -15210,6 +15408,9 @@
         fontFamilySelect.value = localStorage.getItem(FONT_FAMILY_KEY) || 'system';
         fontFamilySelect.addEventListener('change', () => applyFontFamily(fontFamilySelect.value));
       }
+      applyCardFont({}, { fromSync: true });
+      document.getElementById('card-font-toggle')?.addEventListener('change', (e) => applyCardFont({ on: e.target.checked }));
+      document.getElementById('card-font-select')?.addEventListener('change', (e) => applyCardFont({ family: e.target.value }));
 
       // Sidebar position
       applySidebarPosition(localStorage.getItem(SIDEBAR_POSITION_KEY) || 'left', { fromSync: true });
@@ -15255,6 +15456,8 @@
       document.getElementById('frost-blur')?.addEventListener('input', (e) => applyFrost({ blur: e.target.value }));
       applyStatusLine(localStorage.getItem(STATUS_LINE_KEY), { fromSync: true });
       document.getElementById('status-line-select')?.addEventListener('change', (e) => applyStatusLine(e.target.value));
+      applyCommentLook(localStorage.getItem(COMMENT_LOOK_KEY), { fromSync: true });
+      document.getElementById('comment-look-select')?.addEventListener('change', (e) => applyCommentLook(e.target.value));
 
       initBgPattern();
       initFullscreen();
