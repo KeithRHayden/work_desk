@@ -4370,7 +4370,7 @@ describe('v1.15.1 Options menu polish', () => {
     assert.equal(t['keep-comments-open-toggle'], false); assert.match(mainScript, off("'work-desk-keep-comments-open'"));
     assert.equal(t['auto-collapse-completed-toggle'], true); assert.match(mainScript, on("'work-desk-auto-collapse-completed'"));
     assert.equal(t['confetti-toggle'], true); assert.match(mainScript, on('CONFETTI_KEY'));
-    assert.equal(t['strike-completed-toggle'], true); assert.match(mainScript, on('STRIKE_COMPLETED_KEY'));
+    assert.equal(appearance.toggles['strike-completed-toggle'], true); assert.match(mainScript, on('STRIKE_COMPLETED_KEY'));
     assert.equal(t['truncate-notes-toggle'], true); assert.match(mainScript, on('TRUNCATE_NOTES_KEY'));
     assert.equal(t['streak-skip-weekends-toggle'], true); assert.match(mainScript, on('STREAK_SKIP_WEEKENDS_KEY'));
     assert.equal(t['us-federal-holidays-toggle'], true); assert.match(mainScript, on('US_FEDERAL_HOLIDAYS_KEY'));
@@ -4681,7 +4681,7 @@ describe('clearCustomThemeInlineVars', () => {
     assert.match(fnSource('applyTheme'), /paintTheme\(id\);/);
     assert.match(fnSource('paintTheme'), /^[^]*?clearCustomThemeInlineVars\(\);/);
     assert.match(fnSource('applyFontFamily'), /setProperty\('--font-family'/);
-    assert.match(html, /NON_THEME_INLINE_VARS = new Set\(\['--font-family', '--add-dock-h', '--keyboard-inset', '--frost-solid', '--frost-blur'\]\)/);
+    assert.match(html, /NON_THEME_INLINE_VARS = new Set\(\['--font-family', '--card-font-family', '--add-dock-h', '--keyboard-inset', '--frost-solid', '--frost-blur'\]\)/);
   });
 });
 
@@ -5343,7 +5343,7 @@ describe('Phone menu (1.13.0)', () => {
 // v1.17.0 Options summary list, account menu, calendar polish, quieter weekends
 // ═══════════════════════════════════════════════════════════════════════
 describe('v1.17.0 Options summary list', () => {
-  const labelConsts = ['OPTIONS_FONT_LABELS', 'OPTIONS_TAG_MODE_LABELS', 'OPTIONS_COMPLETE_STYLE_LABELS', 'OPTIONS_TAG_POSITION_LABELS']
+  const labelConsts = ['OPTIONS_FONT_LABELS', 'OPTIONS_TAG_MODE_LABELS', 'OPTIONS_COMPLETE_STYLE_LABELS', 'OPTIONS_TAG_POSITION_LABELS', 'OPTIONS_COMMENT_LOOK_LABELS']
     .map(n => mainScript.match(new RegExp(`const ${n} = \\{[\\s\\S]*?\\};`))[0]).join('\n');
   const summary = new Function(`${labelConsts}
     const capitalize = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
@@ -5524,7 +5524,7 @@ describe('v1.17.0 docs', () => {
 });
 
 describe('v1.17.2 Options polish', () => {
-  const labelConsts = ['OPTIONS_FONT_LABELS', 'OPTIONS_TAG_MODE_LABELS', 'OPTIONS_COMPLETE_STYLE_LABELS', 'OPTIONS_TAG_POSITION_LABELS']
+  const labelConsts = ['OPTIONS_FONT_LABELS', 'OPTIONS_TAG_MODE_LABELS', 'OPTIONS_COMPLETE_STYLE_LABELS', 'OPTIONS_TAG_POSITION_LABELS', 'OPTIONS_COMMENT_LOOK_LABELS']
     .map(n => mainScript.match(new RegExp(`const ${n} = \\{[\\s\\S]*?\\};`))[0]).join('\n');
   const summary = new Function(`${labelConsts}
     const capitalize = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
@@ -5708,7 +5708,7 @@ describe('v1.18.0 complete edge and tag position', () => {
   });
 
   it('Options summary describes the card layout', () => {
-    const labelConsts = ['OPTIONS_COMPLETE_STYLE_LABELS', 'OPTIONS_TAG_POSITION_LABELS']
+    const labelConsts = ['OPTIONS_COMPLETE_STYLE_LABELS', 'OPTIONS_TAG_POSITION_LABELS', 'OPTIONS_COMMENT_LOOK_LABELS']
       .map(n => mainScript.match(new RegExp(`const ${n} = \\{[\\s\\S]*?\\};`))[0]).join('\n');
     const summary = new Function(`${labelConsts}
       const OPTIONS_FONT_LABELS = {}; const OPTIONS_TAG_MODE_LABELS = {};
@@ -5736,7 +5736,7 @@ describe('v1.18.1 calendar legend sample', () => {
 describe('v1.18.2 Options list descriptions, Back, and spacing', () => {
   const popout = html.slice(html.indexOf('id="density-popout"'), html.indexOf('<!-- Behavior Tab Pane -->') + 20000);
   const DESC = {
-    'card-layout': 'Density, complete button, tag spot', typography: 'Text size and font',
+    'card-layout': 'Density, complete button, tags, comments', typography: 'Text size and font',
     layout: '<span class="phone-hide">Sidebar side, calendar, progress, Up next</span><span class="phone-only">Tablets and computers</span>', effects: 'Glow, lift, frosted, seasonal',
     background: 'Board pattern and strength', tags: 'Tag colors',
     general: 'Start desk, launch view, week start, weekends, full screen', tasks: 'Delete, carry-forward, collapse, confetti',
@@ -8812,6 +8812,237 @@ describe('1.30.0 effects: ink strike, all-done shine, smooth moves, day slide, c
     assert.match(fnSource('renderBgPattern'), /document\.body\.classList\.toggle\('has-desk-pattern', bg\.on\);/);
     assert.match(html, /\.season-layer \{ position: absolute; inset: 0; z-index: -1; overflow: hidden;/);
     assert.match(html, /@media \(prefers-reduced-motion: reduce\) \{\s*\.ink-strike \.ink, \.progress-bar\.shine::after \{ animation: none; \}\s*\.season-layer \{ display: none; \}/);
+  });
+});
+
+describe('1.31.0 card text font and columns same height', () => {
+  const fakeDom = () => {
+    const els = {
+      'card-font-toggle': { checked: false },
+      'card-font-select': { value: '' },
+      'card-font-row': { hidden: true },
+    };
+    const props = {};
+    const docEl = { dataset: {}, style: { setProperty: (k, v) => { props[k] = v; } } };
+    return { els, props, docEl, document: { documentElement: docEl, getElementById: (id) => els[id] || null } };
+  };
+  const storage = (store) => ({ getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) });
+
+  it('card font starts off with Inter picked; turning it on shows the font row and sets the card font variable', () => {
+    const store = new Map();
+    const dom = fakeDom();
+    let pushes = 0;
+    const { applyCardFont, readCardFont, FONT_MAP } = appFns(['applyCardFont', 'readCardFont', 'FONT_MAP'], {
+      document: dom.document, localStorage: storage(store), schedulePrefsPush: () => { pushes++; },
+    });
+    assert.deepEqual(readCardFont(), { on: false, family: 'inter' });
+    applyCardFont({}, { fromSync: true });
+    assert.equal(dom.docEl.dataset.cardFont, 'off');
+    assert.equal(dom.els['card-font-row'].hidden, true);
+    assert.equal(dom.els['card-font-select'].value, 'inter');
+    assert.equal(pushes, 0, 'startup does not push');
+    applyCardFont({ on: true });
+    assert.equal(dom.docEl.dataset.cardFont, 'on');
+    assert.equal(dom.els['card-font-toggle'].checked, true);
+    assert.equal(dom.els['card-font-row'].hidden, false);
+    assert.equal(dom.props['--card-font-family'], FONT_MAP.inter);
+    assert.equal(store.get('work-desk-card-font-on'), 'true');
+    applyCardFont({ family: 'merriweather' });
+    assert.equal(dom.props['--card-font-family'], FONT_MAP.merriweather);
+    assert.equal(dom.docEl.dataset.cardFont, 'on', 'changing the font keeps the switch on');
+    applyCardFont({ family: 'comic-sans' });
+    assert.equal(store.get('work-desk-card-font'), 'merriweather', 'unknown fonts are ignored');
+    applyCardFont({ on: false });
+    assert.equal(dom.els['card-font-row'].hidden, true);
+    assert.deepEqual(readCardFont(), { on: false, family: 'merriweather' }, 'the pick is remembered while off');
+    assert.equal(pushes, 4);
+  });
+
+  it('card font syncs: readLocalPrefs sends it and applyCloudPrefs applies only real changes', () => {
+    const store = new Map([['work-desk-prefs-updated-at', '2026-11-01T00:00:00Z']]);
+    const applied = [];
+    const { applyCloudPrefs } = appFns(['applyCloudPrefs'], {
+      state: { ...appState, vacations: [], customHolidays: [], upNext: { on: true, sections: ['awaiting', 'tomorrow'] } },
+      localStorage: { ...storage(store), removeItem: (k) => store.delete(k) },
+      mergeRemoteTagShadeSlots: () => {},
+      applyCardFont: (v) => applied.push(v),
+    });
+    applyCloudPrefs({ updatedAt: '2026-12-15T12:00:00Z', cardFontOn: false, cardFont: 'inter' });
+    assert.deepEqual(applied, [], 'already off with Inter');
+    applyCloudPrefs({ updatedAt: '2026-12-15T13:00:00Z', cardFontOn: true, cardFont: 'lato' });
+    assert.deepEqual(applied, [{ on: true, family: 'lato' }]);
+    applied.length = 0;
+    applyCloudPrefs({ updatedAt: '2026-12-15T14:00:00Z', cardFontOn: 'yes', cardFont: 'nope' });
+    assert.deepEqual(applied, [], 'bad values do nothing');
+    const prefs = fnSource('readLocalPrefs');
+    assert.match(prefs, /cardFontOn: readCardFont\(\)\.on,\s*cardFont: readCardFont\(\)\.family,/);
+  });
+
+  it('Options → Typography: the switch is off by default, the font list matches Font, and both reset', () => {
+    const at = html.indexOf('data-options-section="typography"');
+    const section = html.slice(at, html.indexOf('</section>', at));
+    assert.match(section, /<input id="card-font-toggle" type="checkbox" \/>[\s\S]*Different font for card text<span class="options-new-tag" data-new-in="1\.31\.0">New<\/span>/);
+    assert.match(section, /<div id="card-font-row" class="customize-select-row customize-select-row-sub" hidden>/);
+    const opts = (id) => [...section.slice(section.indexOf(`<select id="${id}"`), section.indexOf('</select>', section.indexOf(`<select id="${id}"`))).matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(opts('card-font-select'), opts('font-family-select'));
+    assert.match(mainScript, /'equal-columns-toggle': false, 'card-font-toggle': false,/);
+    assert.match(mainScript, /'card-font-select': 'inter',/);
+    const { optionsSummaryText } = appFns(['optionsSummaryText'], { capitalize: (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '') });
+    assert.equal(optionsSummaryText('typography', { fontSize: 'default', fontFamily: 'jetbrains' }), 'Default · JetBrains Mono');
+    assert.equal(optionsSummaryText('typography', { fontSize: 'large', fontFamily: 'jetbrains', cardFontOn: true, cardFont: 'inter' }), 'Large · JetBrains Mono · Cards in Inter');
+  });
+
+  it('CSS: the card font covers task, note, and comment text and their editors, nothing else', () => {
+    assert.match(html, /\[data-card-font="on"\] :is\(\.item-content, \.comment-text, \.project-item-content, \.project-comment-body, \.rich-editor:is\(\.edit-input, \.comment-input, \.project-item-editor, \.project-comment-editor\)\) \{\s*font-family: var\(--card-font-family\);/);
+    assert.match(html, /#card-font-row\[hidden\] \{ display: none; \}/);
+    assert.match(mainScript, /const NON_THEME_INLINE_VARS = new Set\(\[[^\]]*'--card-font-family'/, 'switching themes keeps the card font');
+  });
+
+  it('Columns same height: off by default, a Board switch (not on phones), stretches the board, shows in the summary', () => {
+    const { LOOK_TOGGLES, lookToggleValue, optionsSummaryText } = appFns(['LOOK_TOGGLES', 'lookToggleValue', 'optionsSummaryText']);
+    const t = LOOK_TOGGLES.find((x) => x.pref === 'equalColumns');
+    assert.deepEqual(t, { pref: 'equalColumns', key: 'work-desk-equal-columns', id: 'equal-columns-toggle', def: false });
+    assert.equal(lookToggleValue(t, null), false);
+    const at = html.indexOf('data-options-section="board"');
+    const section = html.slice(at, html.indexOf('</section>', at));
+    assert.match(section, /<label class="customize-toggle phone-hide"[^>]*>\s*<input id="equal-columns-toggle" type="checkbox" \/>[\s\S]*Columns same height<span class="options-new-tag" data-new-in="1\.31\.0">New<\/span>/);
+    assert.match(html, /\[data-equal-columns="on"\] \.sprint-board \{ align-items: stretch; \}/);
+    assert.match(html, /\[data-equal-columns="on"\] \.col-subsection \{ flex: 0 0 auto; \}/, 'sections keep their content height and never squash a long list');
+    assert.match(html, /\[data-equal-columns="on"\] \.col-subsection:last-child \{ flex-grow: 1; \}/, 'the last section takes the extra space');
+    assert.match(html, /\.sprint-board \{\s*display: grid;[^}]*align-items: start;/, 'off keeps columns at their own height');
+    assert.equal(optionsSummaryText('board', { statusLine: 'beside', compactEmpty: true, plainColumns: true, equalColumns: true, hoverActions: true }), 'Status beside bar · Same-height columns · Actions on hover');
+  });
+
+  it('a finished task\'s ✓ is centered for every Complete button style, on mouse and touch screens', () => {
+    assert.match(html, /\.complete-edge\.is-done::before,\s*html\[data-complete-style\] \.complete-edge\.is-done::before \{\s*content: '✓'; width: auto; height: auto; border: 0; border-radius: 0;/,
+      'outranks the bar, switch, and raised marker sizes');
+    assert.match(html, /\.complete-edge\.is-done::before,\s*html\[data-complete-style\] \.complete-edge\.is-done::before \{ font-size: 16px; \}/);
+  });
+
+  it('finished tasks keep each Complete button style\'s shape, declared after the shared ✓ rule so they win', () => {
+    const shared = html.indexOf('html[data-complete-style] .complete-edge.is-done::before {');
+    assert.ok(shared > 0);
+    const after = (style, pseudo = 'before') => {
+      const at = html.indexOf(`html[data-complete-style="${style}"] .complete-edge.is-done::${pseudo} {`);
+      assert.ok(at > shared, `${style} ${pseudo} follows the shared rule`);
+      return html.slice(at, html.indexOf('}', at));
+    };
+    assert.match(after('bar'), /content: ''; width: 4px; height: 16px;[^}]*background: var\(--surface\) !important;/);
+    assert.match(after('raised'), /content: ''; width: 6px; height: 20px;[^}]*box-shadow: inset 0 1px 2px/);
+    assert.match(after('switch'), /content: '';[^}]*border: 1\.5px solid var\(--surface\);/);
+    assert.match(after('switch', 'after'), /top: calc\(50% - 4px\);[^}]*background: var\(--surface\)/, 'knob flipped up');
+    assert.match(html, /html\[data-complete-style="circle"\] \.complete-edge\.is-done::before,\s*html\[data-complete-style="square"\] \.complete-edge\.is-done::before \{\s*content: '✓';[^}]*color: var\(--accent\);/);
+    assert.ok(html.includes('html[data-complete-style="square"] .complete-edge.is-done::before { border-radius: 3px; }'));
+    assert.match(after('switch', 'after'), /background: var\(--surface\) !important;/, 'outranks the switch hover knob color');
+    assert.match(after('diamond'), /transform: rotate\(45deg\);/);
+    assert.match(after('none'), /content: none;/);
+    for (const s of ['check', 'label', 'checkbox']) assert.ok(!html.includes(`html[data-complete-style="${s}"] .complete-edge.is-done::before { content: ''`), `${s} keeps its own done look`);
+    const touch = html.indexOf('html[data-complete-style] .complete-edge.is-done::before { font-size: 16px; }');
+    assert.match(html.slice(touch, touch + 1200), /bar"\] \.complete-edge\.is-done::before \{ width: 5px; height: 22px; \}[\s\S]*raised"\] \.complete-edge\.is-done::before \{ width: 8px; height: 28px;[\s\S]*switch"\] \.complete-edge\.is-done::after \{ width: 8px; height: 8px; margin: -4px 0 0 -4px; top: calc\(50% - 6px\); \}[\s\S]*\{ width: 18px; height: 18px; font-size: 13px; \}/, 'touch sizes');
+    const md = readFileSync(new URL('../CHANGELOG.md', import.meta.url), 'utf8');
+    assert.match(md, /## \[1\.31\.0\][\s\S]*### Improved\s*- Finished tasks keep the shape of your complete button/);
+    assert.match(mainScript, /label: 'Improved', items: \[\s*'Finished tasks keep the shape of your complete button/);
+  });
+
+  it('docs: version, changelog, README, and Help mention both', () => {
+    assert.match(mainScript, /const APP_VERSION = '1\.31\.0';/);
+    assert.match(mainScript, /version: '1\.31\.0',\s*date: 'Dec 15, 2026',\s*tag: 'latest',/);
+    const md = readFileSync(new URL('../CHANGELOG.md', import.meta.url), 'utf8');
+    assert.match(md, /## \[1\.31\.0\] — 2026-12-15[\s\S]*Different font for card text[\s\S]*Columns same height/);
+    const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+    assert.match(readme, /\*\*Card text font\*\*/);
+    assert.match(readme, /\*Columns same height\* \(off by default\)/);
+    assert.match(html, /column color and height, hover actions\), text size and fonts,/);
+  });
+});
+
+describe('1.31.0 comment look and strike-through in Card layout', () => {
+  const storage = (store) => ({ getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) });
+  const cardLayout = () => {
+    const at = html.indexOf('data-options-section="card-layout"');
+    return html.slice(at, html.indexOf('</section>', at));
+  };
+
+  it('applyCommentLook sets the look on the page, saves it, syncs the list, and ignores unknown looks', () => {
+    const store = new Map();
+    const docEl = { dataset: {} };
+    const select = { value: '' };
+    let pushes = 0;
+    const { applyCommentLook, normalizeCommentLook, COMMENT_LOOKS } = appFns(['applyCommentLook', 'normalizeCommentLook', 'COMMENT_LOOKS'], {
+      document: { documentElement: docEl, getElementById: (id) => (id === 'comment-look-select' ? select : null) },
+      localStorage: storage(store), schedulePrefsPush: () => { pushes++; },
+    });
+    assert.deepEqual(COMMENT_LOOKS, ['classic', 'recessed', 'recessed-tint', 'nested', 'nested-tint', 'nested-well', 'nested-well-tint']);
+    applyCommentLook(null, { fromSync: true });
+    assert.equal(docEl.dataset.commentLook, 'classic');
+    assert.equal(select.value, 'classic');
+    assert.equal(pushes, 0);
+    applyCommentLook('nested-well-tint');
+    assert.equal(docEl.dataset.commentLook, 'nested-well-tint');
+    assert.equal(store.get('work-desk-comment-look'), 'nested-well-tint');
+    assert.equal(pushes, 1);
+    assert.equal(normalizeCommentLook('wavy'), 'classic');
+  });
+
+  it('comment look syncs: readLocalPrefs sends it and applyCloudPrefs applies only real changes', () => {
+    const store = new Map([['work-desk-prefs-updated-at', '2026-11-01T00:00:00Z'], ['work-desk-comment-look', 'recessed']]);
+    const applied = [];
+    const { applyCloudPrefs } = appFns(['applyCloudPrefs'], {
+      state: { ...appState, vacations: [], customHolidays: [], upNext: { on: true, sections: ['awaiting', 'tomorrow'] } },
+      localStorage: storage(store), mergeRemoteTagShadeSlots: () => {},
+      applyCommentLook: (v) => applied.push(v),
+    });
+    applyCloudPrefs({ updatedAt: '2026-12-15T12:00:00Z', commentLook: 'recessed' });
+    assert.deepEqual(applied, [], 'already recessed');
+    applyCloudPrefs({ updatedAt: '2026-12-15T13:00:00Z', commentLook: 'nested-tint' });
+    assert.deepEqual(applied, ['nested-tint']);
+    applyCloudPrefs({ updatedAt: '2026-12-15T14:00:00Z', commentLook: 'wavy' });
+    assert.deepEqual(applied, ['nested-tint'], 'unknown looks do nothing');
+    assert.match(fnSource('readLocalPrefs'), /commentLook: normalizeCommentLook\(localStorage\.getItem\(COMMENT_LOOK_KEY\)\),/);
+  });
+
+  it('Card layout holds Comment look (seven choices, Classic first) and Strike-through; Tasks no longer has Strike-through', () => {
+    const section = cardLayout();
+    assert.match(section, /<label for="comment-look-select"><span>Comment look<span class="options-new-tag" data-new-in="1\.31\.0">New<\/span><\/span>/);
+    const opts = [...section.slice(section.indexOf('<select id="comment-look-select"'), section.indexOf('</select>', section.indexOf('<select id="comment-look-select"'))).matchAll(/<option value="([^"]+)">([^<]+)</g)].map((m) => [m[1], m[2]]);
+    assert.deepEqual(opts, [['classic', 'Classic'], ['recessed', 'Recessed'], ['recessed-tint', 'Recessed, tinted'], ['nested', 'Nested bracket'],
+      ['nested-tint', 'Nested bracket, tinted'], ['nested-well', 'Nested bracket in a well'], ['nested-well-tint', 'Nested bracket in a well, tinted']]);
+    assert.match(section, /<input id="strike-completed-toggle" type="checkbox" \/>/);
+    const tAt = html.indexOf('data-options-section="tasks"');
+    assert.ok(!html.slice(tAt, html.indexOf('</section>', tAt)).includes('strike-completed-toggle'));
+    assert.match(html, /<span class="options-row-desc">Density, complete button, tags, comments<\/span>/);
+    assert.match(mainScript, /'comment-look-select': 'classic',/);
+    assert.match(mainScript, /const OPTIONS_TASK_TOGGLES = \[[^\]]*\];/);
+    assert.ok(!/const OPTIONS_TASK_TOGGLES = \[[^\]]*strike/.test(mainScript), 'Tasks count no longer includes strike-through');
+  });
+
+  it('summary: Card layout names a non-classic look and an off strike-through', () => {
+    const { optionsSummaryText } = appFns(['optionsSummaryText'], { capitalize: (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '') });
+    assert.equal(optionsSummaryText('card-layout', { density: 'comfortable', completeStyle: 'label', tagPosition: 'row', commentLook: 'classic', strikeCompleted: true }), 'Comfortable · Done label');
+    assert.equal(optionsSummaryText('card-layout', { density: 'compact', completeStyle: 'bar', tagPosition: 'row', commentLook: 'nested-well-tint', strikeCompleted: false }),
+      'Compact · Bar · Nested, tinted comments in a well · No strike-through');
+  });
+
+  it('CSS: recessed for every look but Classic, tint from the column color, nested bracket, and the well shadow', () => {
+    const base = html.indexOf('html[data-comment-look^="recessed"] .comments-panel,\n    html[data-comment-look^="nested"] .comments-panel {');
+    assert.ok(base > 0);
+    assert.match(html.slice(base, base + 400), /--comment-recess: light-dark\(/);
+    assert.ok(html.indexOf('html[data-comment-look$="-tint"] .comments-panel {') > base, 'the tint follows the recessed rule so it wins');
+    assert.match(html, /html\[data-comment-look\$="-tint"\] \.comments-panel \{ background: light-dark\(color-mix\(in srgb, var\(--comment-ink\) 4%, var\(--comment-recess\)\), color-mix\(in srgb, var\(--comment-ink\) 8%, var\(--comment-recess\)\)\); \}/);
+    assert.match(html, /html\[data-comment-look\^="nested"\] \.comments-panel \{[^}]*border-left: 2px solid color-mix\(in srgb, var\(--comment-ink\) 55%, var\(--surface\)\);/);
+    assert.match(html, /html\[data-comment-look\^="nested-well"\] \.comments-panel \{[^}]*box-shadow: inset 0 1px 3px light-dark\(/);
+    assert.match(html, /\.board-column\.active \.comments-panel \{ --comment-ink: var\(--active-ink, var\(--accent-hover\)\); \}/);
+    assert.match(html, /\.board-column\.done \.task-card \.comments-panel \{ --comment-ink: var\(--done\); \}/);  });
+
+  it('docs: changelog, README, and Help', () => {
+    assert.match(mainScript, /'Comment look, in Options → Appearance → Card layout\./);
+    assert.match(mainScript, /'Strike-through completed tasks moved from Behavior → Tasks to Appearance → Card layout/);
+    const md = readFileSync(new URL('../CHANGELOG.md', import.meta.url), 'utf8');
+    assert.match(md, /## \[1\.31\.0\][\s\S]*- Comment look, in Options[\s\S]*- Strike-through completed tasks moved/);
+    const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+    assert.match(readme, /\*\*Comment look\*\*/);
+    assert.match(readme, /Card layout \(Comfortable\/Compact, complete button style, tag position, comment look, strike-through completed tasks\)/);
+    assert.match(html, /<strong>Appearance<\/strong> — card and comment looks, board/);
   });
 });
 
