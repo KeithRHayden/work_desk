@@ -4044,9 +4044,15 @@
     .date-item.active { background: var(--sidebar-cal-selected-bg); color: var(--sidebar-active); font-weight: 500; }
 
     /* ── Sidebar Up next ─────────────────────────────────────── */
-    .sidebar-up-next { margin-top: 10px; flex-shrink: 0; }
+    /* One soft card, half the tint and border of Today's Progress so it stays the quieter of the two */
+    .sidebar-up-next {
+      margin-top: 10px; flex-shrink: 0;
+      padding: 8px 6px 5px; border-radius: 8px;
+      background: color-mix(in srgb, var(--sidebar-muted) 6%, transparent);
+      border: 1px solid color-mix(in srgb, var(--sidebar-muted) 12%, transparent);
+    }
     .sidebar-up-next[hidden] { display: none; }
-    .up-next-group + .up-next-group { margin-top: 8px; }
+    .up-next-group + .up-next-group { margin-top: 6px; padding-top: 7px; border-top: 1px solid color-mix(in srgb, var(--sidebar-muted) 12%, transparent); }
     .up-next-head {
       display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
       padding: 0 4px 3px;
@@ -8603,9 +8609,9 @@
     .card-action.has-comments { color: var(--accent); opacity: 0.8; }
     .card-action.has-comments:hover { opacity: 1; }
 
-    /* Touch has no hover, so the buttons stay; a comment count stays as a signal */
+    /* Touch has no hover, so the buttons stay */
     @media (hover: hover) and (pointer: fine) {
-      [data-hover-actions="on"] .item-card:not(:hover, :focus-within) :is(.card-action:not(.has-comments), .card-action-sep, .card-overflow-btn) {
+      [data-hover-actions="on"] .item-card:not(:hover, :focus-within) :is(.card-action, .card-action-sep, .card-overflow-btn) {
         opacity: 0;
       }
     }
@@ -10835,12 +10841,22 @@
     ];
     const LAST_SEEN_VERSION_KEY = 'work-desk-last-seen-version';
 
-    const APP_VERSION = '1.31.0';
+    const APP_VERSION = '1.31.1';
     const CHANGELOG = [
+      {
+        version: '1.31.1',
+        date: 'Dec 15, 2026',
+        tag: 'latest',
+        sections: [
+          { label: 'Improved', items: [
+            'With Card actions on hover, the comments (N) link now hides with the other actions until you point at the card, instead of floating on its own. Open comments still show under the task, and touch screens still show every action',
+            'Up next in the sidebar (Awaiting reply, Tomorrow, Left open, Recurring soon) now sits in one soft card under Today\'s Progress, with a thin line between lists. It\'s quieter than the progress card, so Today stays the one that stands out',
+          ] },
+        ],
+      },
       {
         version: '1.31.0',
         date: 'Dec 15, 2026',
-        tag: 'latest',
         sections: [
           { label: 'Added', items: [
             'Different font for card text, in Options → Appearance → Typography (off to start). Turn it on and pick a second font for task, note, and comment text, while headings, dates, counts, and tags keep the main font',
