@@ -5962,7 +5962,7 @@ test.describe('Options polish 1.17.2', { tag: ['@options'] }, () => {
 
     await page.locator('[data-options-open="card-layout"]').click();
     await expect(popout(page)).toBeVisible();
-    await expect(page.locator('[data-options-section="card-layout"] .options-new-tag:not([hidden])')).toHaveCount(2);
+    await expect(page.locator('[data-options-section="card-layout"] .options-new-tag:not([hidden])')).toHaveCount(3);
     await page.locator('[data-options-section="card-layout"] [data-options-back]').click();
     await expect(page.locator('#options-pane-appearance .options-summary')).toBeVisible();
     await expect(rowTag).toBeHidden();
@@ -6600,7 +6600,7 @@ test.describe('Card layout options 1.18.0', { tag: ['@options'] }, () => {
   test('Complete button: every style applies, Checkbox brings back the checkbox, and it persists', async ({ page }) => {
     await open118(page);
     await openCardLayout(page);
-    await expect(page.locator('[data-options-section="card-layout"] .options-new-tag')).toHaveCount(2);
+    await expect(page.locator('[data-options-section="card-layout"] .options-new-tag')).toHaveCount(3);
     const sel = page.locator('#complete-style-select');
     await expect(sel).toHaveValue('label');
     await sel.click();
@@ -6727,9 +6727,9 @@ test.describe('Options list 1.18.2', { tag: ['@options'] }, () => {
     await page.locator('.options-nav-btn[data-options-tab="appearance"]').click();
     await page.locator('[data-options-open="card-layout"]').click();
     const rows = page.locator('[data-options-section="card-layout"] > .customize-select-row');
-    await expect(rows).toHaveCount(2);
-    expect(await rows.nth(0).evaluate(el => getComputedStyle(el, '::before').height)).toBe('1px');
-    expect(await rows.nth(1).evaluate(el => getComputedStyle(el, '::before').height)).toBe('1px');
+    await expect(rows).toHaveCount(3);
+    for (let i = 0; i < 3; i++) expect(await rows.nth(i).evaluate(el => getComputedStyle(el, '::before').height)).toBe('1px');
+    expect(await page.locator('[data-options-section="card-layout"] > .customize-toggle:has(#strike-completed-toggle)').evaluate(el => getComputedStyle(el, '::before').height), 'Strike-through gets a divider too').toBe('1px');
     const group = (await page.locator('[data-options-section="card-layout"] .density-option-group').boundingBox())!;
     const first = (await rows.nth(0).boundingBox())!;
     expect(first.y - (group.y + group.height)).toBeGreaterThanOrEqual(8);
@@ -6749,7 +6749,7 @@ test.describe('Options list 1.18.2', { tag: ['@options'] }, () => {
     await page.locator('#density-toggle').click();
     await page.locator('.options-nav-btn[data-options-tab="appearance"]').click();
     const row = page.locator('.options-row[data-options-open="card-layout"]');
-    await expect(row.locator('.options-row-desc')).toHaveText('Density, complete button, tag spot');
+    await expect(row.locator('.options-row-desc')).toHaveText('Density, complete button, tags, comments');
     await expect(row.locator('.options-row-value')).toHaveCount(0);
     await expect(row).toHaveAttribute('title', 'Current: Comfortable · Done label');
     await row.click();
@@ -12909,5 +12909,289 @@ test.describe('Effects 1.30.0: ink strike, all-done shine, smooth moves, day sli
     expect(fit).toBe(true);
     await expect(page.locator('#card-lift-toggle').locator('xpath=ancestor::label[1]')).toHaveClass(/phone-hide/);
     await context.close();
+  });
+});
+
+test.describe('1.31.0 card text font and columns same height', { tag: ['@options', '@board'] }, () => {
+  const work: SeedDays = {
+    '2026-12-08': [
+      { id: 'c-act', content: 'Ask Geri, Ana, and JD to test the canvas async standup', boardColumn: 'active',
+        comments: [{ id: 'cm1', content: 'If successful, roll it out to the team', createdAt: '2026-12-08T09:47:00' }] },
+      { id: 'c-d1', content: 'Update the ACE Dashboard', completed: true, boardColumn: 'done' },
+      { id: 'c-d2', content: 'ACE Standup', completed: true, boardColumn: 'done' },
+      { id: 'c-d3', content: 'Generate monthly wins and add them to the ACE dashboard', completed: true, boardColumn: 'done' },
+      { id: 'c-d4', content: "Generate December's monthly scorecard", completed: true, boardColumn: 'done' },
+    ],
+  };
+  const html = (page: Page) => page.locator('html');
+  const fontOf = (page: Page, sel: string) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).fontFamily);
+  const heights = (page: Page) => page.locator('.sprint-board > .board-column').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
+
+  test('Typography: the switch shows Card text font; cards, comments, and the editor use it while headings keep the main font; it persists and resets', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('work-desk-font-family', 'jetbrains');
+      localStorage.setItem('work-desk-keep-comments-open', 'true');
+      localStorage.setItem('work-desk-expanded-comments', JSON.stringify(['c-act']));
+    });
+    await open129(page, { work });
+    await expect(html(page)).toHaveAttribute('data-card-font', 'off');
+    expect(await fontOf(page, '#item-c-act .item-content')).toContain('JetBrains Mono');
+
+    await page.locator('#density-toggle').click();
+    await openOptionsSectionFor(page, '#font-family-select');
+    await expect(page.locator('#card-font-row')).toBeHidden();
+    await page.locator('#card-font-toggle').click({ force: true });
+    await expect(html(page)).toHaveAttribute('data-card-font', 'on');
+    await expect(page.locator('#card-font-row')).toBeVisible();
+    await expect(page.locator('#card-font-select')).toHaveValue('inter');
+    await expect.poll(() => fontOf(page, '#item-c-act .item-content')).toContain('Inter');
+    await expect(page.locator('#density-popout')).toBeVisible();
+
+    await page.locator('#card-font-select').selectOption('merriweather');
+    await expect.poll(() => fontOf(page, '#item-c-act .item-content')).toContain('Merriweather');
+    expect(await fontOf(page, '#item-c-d4 .item-content')).toContain('Merriweather');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#density-popout')).toBeHidden();
+    if (!(await page.locator('#item-c-act .comment-text').count())) await page.locator('#item-c-act .card-action.has-comments').click();
+    await expect(page.locator('#item-c-act .comment-text')).toBeVisible();
+    expect(await fontOf(page, '#item-c-act .comment-text')).toContain('Merriweather');
+    await expect(page.locator('#item-c-act .comment-time, #item-c-act .comment-meta').first()).toBeVisible();
+    expect(await fontOf(page, '#item-c-act .comment-meta'), 'the comment time keeps the main font').toContain('JetBrains Mono');
+    for (const sel of ['#date-title', '.board-column-header', '#item-c-act .tag-chip, #item-c-act .card-action']) {
+      if (await page.locator(sel).count()) expect(await fontOf(page, sel), sel).toContain('JetBrains Mono');
+    }
+    await page.locator('#density-toggle').click();
+    await openOptionsSectionFor(page, '#font-family-select');
+    await expect(page.locator('[data-options-open="typography"]')).toHaveAttribute('title', /Cards in Merriweather/);
+    await expect(page.locator('#density-popout')).toBeVisible();
+
+    await page.evaluate(() => localStorage.setItem('work-desk-theme', 'moss'));
+    await page.reload();
+    await dismissAuthModal(page);
+    await expect(html(page)).toHaveAttribute('data-card-font', 'on');
+    expect(await fontOf(page, '#item-c-act .item-content'), 'a theme does not wipe the card font').toContain('Merriweather');
+    await page.locator('#item-c-act .item-content').dblclick();
+    const editor = page.locator('#item-c-act .rich-editor.edit-input');
+    if (await editor.count()) expect(await fontOf(page, '#item-c-act .rich-editor.edit-input')).toContain('Merriweather');
+    await page.keyboard.press('Escape');
+
+    await page.locator('#density-toggle').click();
+    await openOptionsSectionFor(page, '#card-font-toggle');
+    await page.locator('#card-font-toggle').click({ force: true });
+    await expect(html(page)).toHaveAttribute('data-card-font', 'off');
+    await expect(page.locator('#card-font-row')).toBeHidden();
+    await expect.poll(() => fontOf(page, '#item-c-act .item-content')).toContain('JetBrains Mono');
+    expect(await page.evaluate(() => localStorage.getItem('work-desk-card-font'))).toBe('merriweather');
+  });
+
+  test('Typography rows fit under JetBrains Mono at Large on a phone and on desktop', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('work-desk-font-family', 'jetbrains');
+      localStorage.setItem('work-desk-font-size', 'large');
+      localStorage.setItem('work-desk-card-font-on', 'true');
+    });
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      if (width === 390) {
+        await open129(page, { work });
+        await page.locator('#mobile-menu-btn').click();
+        await page.locator('#mobile-menu-options').click();
+      } else {
+        await page.reload();
+        await dismissAuthModal(page);
+        await page.locator('#density-toggle').click();
+      }
+      await openOptionsSectionFor(page, '#card-font-select');
+      await expect(page.locator('#card-font-row')).toBeVisible();
+      const fit = await page.locator('[data-options-section="typography"]').evaluate((sec) => {
+        const box = sec.getBoundingClientRect();
+        return [...sec.querySelectorAll('.customize-toggle, .customize-select-row:not([hidden]), select')].every((el) => {
+          const r = el.getBoundingClientRect();
+          return r.left >= box.left - 1 && r.right <= box.right + 1 && el.scrollWidth <= el.clientWidth + 1;
+        });
+      });
+      expect(fit, `width ${width}`).toBe(true);
+      await page.keyboard.press('Escape');
+    }
+  });
+
+  test('Columns same height: off keeps each column its own height; on, all three match the tallest; Completed collapsed and stacked widths behave', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.addInitScript(() => {
+      localStorage.setItem('work-desk-auto-collapse-completed', 'true');
+      localStorage.setItem('work-desk-auto-collapse-completed-at', '3');
+    });
+    await open129(page, { work });
+    await expect(html(page)).toHaveAttribute('data-equal-columns', 'off');
+    await page.locator('.board-column.done .done-sub.collapsible').click();
+    await expect(page.locator('#item-c-d4')).toBeVisible();
+    let [n, a, d] = await heights(page);
+    expect(n).toBeLessThan(d - 40);
+
+    await page.locator('#density-toggle').click();
+    await openOptionsSectionFor(page, '#equal-columns-toggle');
+    await page.locator('#equal-columns-toggle').click({ force: true });
+    await expect(html(page)).toHaveAttribute('data-equal-columns', 'on');
+    await expect.poll(async () => new Set(await heights(page)).size).toBe(1);
+    [n, a, d] = await heights(page);
+    expect(Math.abs(n - d)).toBeLessThanOrEqual(1);
+    const overlap = await page.evaluate(() => {
+      const last = [...document.querySelectorAll('.board-column.done [data-drop-target="completed"] .item-card')].pop()!.getBoundingClientRect();
+      const shelved = document.querySelector('.board-column.done [data-drop-target="shelved"]')!.getBoundingClientRect();
+      return last.bottom - shelved.top;
+    });
+    expect(overlap, 'Shelved never draws over the Completed cards').toBeLessThanOrEqual(0);
+    const awaitingGap = await page.evaluate(() => {
+      const active = document.querySelector('.board-column.active .active-section')!.getBoundingClientRect();
+      const awaiting = document.querySelector('.board-column.active .awaiting-section')!.getBoundingClientRect();
+      return awaiting.top - active.bottom;
+    });
+    expect(awaitingGap, 'Awaiting reply sits right under Active; the extra space goes below it').toBeLessThan(24);
+    await expect(page.locator('[data-options-open="board"]')).toHaveAttribute('title', /Same-height columns/);
+    await expect(page.locator('#density-popout')).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    // Drop into the stretched space at the bottom of New
+    const card = page.locator('#item-c-act');
+    const cb = (await card.boundingBox())!;
+    await page.mouse.move(cb.x + cb.width * 0.4, cb.y + cb.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(cb.x + cb.width * 0.4 + 15, cb.y + cb.height / 2 + 10, { steps: 4 });
+    const nb = (await page.locator('.board-column.new').boundingBox())!;
+    await page.mouse.move(nb.x + nb.width / 2, nb.y + nb.height - 30, { steps: 10 });
+    await page.mouse.move(nb.x + nb.width / 2, nb.y + nb.height - 28, { steps: 2 });
+    await expect(page.locator('.board-column.new')).toHaveClass(/drag-over/);
+    await page.mouse.up();
+    await expect(page.locator('.board-column.new #item-c-act')).toBeVisible();
+
+    // A collapsed Completed list makes the board shorter, and the columns still match
+    const tallBefore = Math.max(...(await heights(page)));
+    await page.locator('.board-column.done .done-sub.collapsible').click();
+    await expect.poll(async () => Math.max(...(await heights(page)))).toBeLessThan(tallBefore);
+    await expect.poll(async () => new Set(await heights(page)).size).toBe(1);
+
+    // Stacked at tablet width: nothing to match, so columns keep their own heights
+    await page.setViewportSize({ width: 900, height: 900 });
+    await expect.poll(async () => new Set(await heights(page)).size).toBeGreaterThan(1);
+
+    await page.reload();
+    await dismissAuthModal(page);
+    await expect(html(page)).toHaveAttribute('data-equal-columns', 'on');
+  });
+
+  test('Finished tasks keep the Complete button shape for every style, and a hover keeps it visible', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.addInitScript(() => localStorage.setItem('work-desk-auto-collapse-completed', 'false'));
+    await open129(page, { work });
+    const done = page.locator('#item-c-d1 .complete-edge');
+    const marker = (pseudo = '::before') => done.evaluate((el, p) => {
+      const s = getComputedStyle(el, p);
+      return { content: s.content, w: s.width, h: s.height, bg: s.backgroundColor, top: s.top, transform: s.transform };
+    }, pseudo);
+    const surface = await page.evaluate(() => {
+      const probe = document.createElement('i');
+      probe.style.color = 'var(--surface)';
+      document.body.appendChild(probe);
+      const c = getComputedStyle(probe).color;
+      probe.remove();
+      return c;
+    });
+    const expected: Record<string, (m: Awaited<ReturnType<typeof marker>>) => void> = {
+      bar: (m) => { expect(m.content).toBe('""'); expect([m.w, m.h]).toEqual(['4px', '16px']); expect(m.bg).toBe(surface); },
+      raised: (m) => { expect(m.content).toBe('""'); expect([m.w, m.h]).toEqual(['6px', '20px']); expect(m.bg).toBe(surface); },
+      switch: (m) => { expect(m.content).toBe('""'); expect([m.w, m.h]).toEqual(['9px', '18px']); },
+      circle: (m) => { expect(m.content).toBe('"✓"'); expect([m.w, m.h]).toEqual(['12px', '12px']); expect(m.bg).toBe(surface); },
+      square: (m) => { expect(m.content).toBe('"✓"'); expect(m.bg).toBe(surface); },
+      diamond: (m) => { expect(m.content).toBe('""'); expect(m.transform).not.toBe('none'); expect(m.bg).toBe(surface); },
+      check: (m) => { expect(m.content).toBe('"✓"'); expect(m.w).not.toBe('4px'); },
+      none: (m) => expect(m.content).toBe('none'),
+    };
+    await page.locator('#density-toggle').click();
+    await openOptionsSectionFor(page, '#complete-style-select');
+    for (const [style, check] of Object.entries(expected)) {
+      await page.locator('#complete-style-select').selectOption(style);
+      await expect(html(page)).toHaveAttribute('data-complete-style', style);
+      check(await marker());
+    }
+    await page.locator('#complete-style-select').selectOption('switch');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#density-popout')).toBeHidden();
+    const knob = await marker('::after');
+    expect(knob.bg).toBe(surface);
+    await done.hover();
+    expect((await marker('::after')).bg, 'the knob stays visible on the filled edge').toBe(surface);
+
+    const edge = page.locator('#item-c-act .complete-edge');
+    await edge.click();
+    await expect(edge).toHaveClass(/is-done/);
+    await expect(edge).toBeVisible();
+    await expect.poll(() => edge.evaluate((el) => Math.round(parseFloat(getComputedStyle(el, '::after').top) - el.getBoundingClientRect().height / 2)), 'knob sits above center').toBe(-4);
+  });
+
+  test('Comment look: every choice in Card layout changes the comments, the column tints them, Strike-through lives here, and Reset Appearance restores both', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.addInitScript(() => {
+      localStorage.setItem('work-desk-keep-comments-open', 'true');
+      localStorage.setItem('work-desk-expanded-comments', JSON.stringify(['c-act', 'c-d1']));
+      localStorage.setItem('work-desk-auto-collapse-completed', 'false');
+    });
+    const withComment = {
+      ...work, '2026-12-08': work['2026-12-08'].map((t) => (t.id === 'c-d1' ? { ...t, comments: [{ id: 'cm2', content: 'Posted the link', createdAt: '2026-12-08T08:14:00' }] } : t)),
+    };
+    await open129(page, { work: withComment });
+    for (const id of ['c-act', 'c-d1']) {
+      if (!(await page.locator(`#item-${id} .comments-panel`).count())) await page.locator(`#item-${id} .card-action.has-comments`).click();
+      await expect(page.locator(`#item-${id} .comments-panel`)).toBeVisible();
+    }
+    await expect(html(page)).toHaveAttribute('data-comment-look', 'classic');
+    const look = (id: string) => page.locator(`#item-${id} .comments-panel`).evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { bg: s.backgroundColor, left: s.borderLeftWidth, leftColor: s.borderLeftColor, top: s.borderTopWidth, radius: s.borderTopLeftRadius, shadow: s.boxShadow, ml: s.marginLeft };
+    });
+    const card = (id: string) => page.locator(`#item-${id}`).evaluate((el) => getComputedStyle(el).backgroundColor);
+    const classic = await look('c-act');
+    expect(classic.bg).toBe('rgba(0, 0, 0, 0)');
+    expect(classic.top).toBe('1px');
+
+    await page.locator('#density-toggle').click();
+    await openOptionsSectionFor(page, '#comment-look-select');
+    await expect(page.locator('[data-options-section="card-layout"] #strike-completed-toggle')).toBeAttached();
+    await expect(page.locator('[data-options-section="tasks"] #strike-completed-toggle')).toHaveCount(0);
+    const seen: Record<string, Awaited<ReturnType<typeof look>>> = {};
+    for (const value of ['recessed', 'recessed-tint', 'nested', 'nested-tint', 'nested-well', 'nested-well-tint']) {
+      await page.locator('#comment-look-select').selectOption(value);
+      await expect(html(page)).toHaveAttribute('data-comment-look', value);
+      seen[value] = await look('c-act');
+      expect(seen[value].bg, `${value} is recessed`).not.toBe('rgba(0, 0, 0, 0)');
+      expect(seen[value].bg).not.toBe(await card('c-act'));
+    }
+    expect(seen.recessed.left).toBe('0px');
+    expect(seen['recessed-tint'].bg, 'the tint changes the background').not.toBe(seen.recessed.bg);
+    expect(seen.nested.left).toBe('2px');
+    expect(seen.nested.top).toBe('0px');
+    expect(seen.nested.radius).toBe('12px');
+    expect(seen.nested.ml).toBe('14px');
+    expect(seen.nested.shadow).toBe('none');
+    expect(seen['nested-well'].shadow).toContain('inset');
+    expect(seen['nested-well-tint'].bg).toBe(seen['nested-tint'].bg);
+    const done = await look('c-d1');
+    expect(done.leftColor, 'Done uses its own column color').not.toBe(seen['nested-well-tint'].leftColor);
+    await expect(page.locator('[data-options-open="card-layout"]')).toHaveAttribute('title', /Nested, tinted comments in a well/);
+
+    await page.locator('label:has(#strike-completed-toggle)').click();
+    await expect(html(page)).toHaveAttribute('data-strike-completed', 'false');
+    await expect(page.locator('[data-options-open="card-layout"]')).toHaveAttribute('title', /No strike-through/);
+
+    await page.reload();
+    await dismissAuthModal(page);
+    await expect(html(page)).toHaveAttribute('data-comment-look', 'nested-well-tint');
+    await page.locator('#density-toggle').click();
+    await openOptionsSectionFor(page, '#comment-look-select');
+    await expect(page.locator('#comment-look-select')).toHaveValue('nested-well-tint');
+    await page.locator('[data-options-reset="appearance"]').click();
+    await answerAppDialog(page);
+    await expect(html(page)).toHaveAttribute('data-comment-look', 'classic');
+    await expect(html(page)).toHaveAttribute('data-strike-completed', 'true');
+    expect(await page.evaluate(() => localStorage.getItem('work-desk-strike-completed'))).toBe('true');
   });
 });
