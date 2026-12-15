@@ -8651,8 +8651,9 @@ describe('1.30.0 main page: Board options, status line, slim add bar, awaiting l
     assert.equal(optionsSummaryText('board', { statusLine: 'beside', compactEmpty: false, plainColumns: false, hoverActions: false }), 'Status beside bar · Full empty sections · Tinted columns');
   });
 
-  it('CSS: hover actions only for a mouse, comment counts stay; matching columns keep the drag highlight; slim add bar skips phones', () => {
-    assert.match(html, /@media \(hover: hover\) and \(pointer: fine\) \{\s*\[data-hover-actions="on"\] \.item-card:not\(:hover, :focus-within\) :is\(\.card-action:not\(\.has-comments\), \.card-action-sep, \.card-overflow-btn\) \{\s*opacity: 0;/);
+  it('CSS: hover actions only for a mouse, the comment count included (1.31.1); matching columns keep the drag highlight; slim add bar skips phones', () => {
+    assert.match(html, /@media \(hover: hover\) and \(pointer: fine\) \{\s*\[data-hover-actions="on"\] \.item-card:not\(:hover, :focus-within\) :is\(\.card-action, \.card-action-sep, \.card-overflow-btn\) \{\s*opacity: 0;/);
+    assert.doesNotMatch(html, /\.card-action:not\(\.has-comments\)/, 'no action stays visible on its own');
     assert.match(html, /\[data-plain-columns="on"\] \.board-column:is\(\.new, \.active, \.done\):not\(\.drag-over\) \{ background: var\(--panel-bg\); \}/);
     assert.match(html, /\[data-compact-empty="on"\] \.column-empty-icon \{ display: none; \}/);
     assert.match(html, /\[data-compact-empty="on"\] \.col-subsection\.drop-zone \{ min-height: 0; \}/);
@@ -8945,8 +8946,7 @@ describe('1.31.0 card text font and columns same height', () => {
   });
 
   it('docs: version, changelog, README, and Help mention both', () => {
-    assert.match(mainScript, /const APP_VERSION = '1\.31\.0';/);
-    assert.match(mainScript, /version: '1\.31\.0',\s*date: 'Dec 15, 2026',\s*tag: 'latest',/);
+    assert.match(mainScript, /version: '1\.31\.0',\s*date: 'Dec 15, 2026',\s*sections:/);
     const md = readFileSync(new URL('../CHANGELOG.md', import.meta.url), 'utf8');
     assert.match(md, /## \[1\.31\.0\] — 2026-12-15[\s\S]*Different font for card text[\s\S]*Columns same height/);
     const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
@@ -9043,6 +9043,37 @@ describe('1.31.0 comment look and strike-through in Card layout', () => {
     assert.match(readme, /\*\*Comment look\*\*/);
     assert.match(readme, /Card layout \(Comfortable\/Compact, complete button style, tag position, comment look, strike-through completed tasks\)/);
     assert.match(html, /<strong>Appearance<\/strong> — card and comment looks, board/);
+  });
+});
+
+describe('1.31.1 comment count hides with the other hover actions; Up next in one soft card', () => {
+  it('CSS: one card at half the progress card\'s tint and border, a hairline between lists', () => {
+    const tint = (pct) => `color-mix\\(in srgb, var\\(--sidebar-muted\\) ${pct}%, transparent\\)`;
+    const card = html.slice(html.indexOf('.sidebar-up-next {'), html.indexOf('.sidebar-up-next[hidden]'));
+    assert.match(card, new RegExp(`background: ${tint(6)};`));
+    assert.match(card, new RegExp(`border: 1px solid ${tint(12)};`));
+    assert.match(card, /border-radius: 8px;/);
+    assert.match(html, new RegExp(`\\.up-next-group \\+ \\.up-next-group \\{ margin-top: 6px; padding-top: 7px; border-top: 1px solid ${tint(12)}; \\}`));
+    const glance = html.slice(html.indexOf('.sidebar-glance-card {'), html.indexOf('.sidebar-glance-card:hover'));
+    assert.match(glance, new RegExp(`background: ${tint(12)};`), 'Today\'s Progress keeps the stronger tint');
+    assert.match(glance, new RegExp(`border: 1px solid ${tint(22)};`));
+    assert.match(html, /\.sidebar-up-next\[hidden\] \{ display: none; \}/, 'an empty Up next leaves no empty card');
+  });
+
+  it('version, changelog entry, and README', () => {
+    assert.match(mainScript, /const APP_VERSION = '1\.31\.1';/);
+    assert.match(mainScript, /version: '1\.31\.1',\s*date: 'Dec 15, 2026',\s*tag: 'latest',/);
+    assert.equal((mainScript.match(/tag: 'latest'/g) || []).length, 1);
+    assert.doesNotMatch(mainScript, /version: '1\.31\.2'/);
+    assert.match(mainScript, /'With Card actions on hover, the comments \(N\) link now hides with the other actions/);
+    assert.match(mainScript, /'Up next in the sidebar \(Awaiting reply, Tomorrow, Left open, Recurring soon\) now sits in one soft card/);
+    const md = readFileSync(new URL('../CHANGELOG.md', import.meta.url), 'utf8');
+    assert.match(md, /## \[1\.31\.1\] — 2026-12-15\s*### Improved\s*- With Card actions on hover, the comments \(N\) link now hides[^\n]*\n- Up next in the sidebar[^\n]*one soft card/);
+    assert.doesNotMatch(md, /## \[1\.31\.2\]/);
+    const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+    assert.match(readme, /only while the mouse is over a card, the comments \(N\) link included/);
+    assert.doesNotMatch(readme, /a comment count stays visible/);
+    assert.match(readme, /\*\*Up next\*\* — short lists in one soft card under Today's Progress/);
   });
 });
 
