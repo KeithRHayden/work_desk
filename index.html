@@ -10841,12 +10841,21 @@
     ];
     const LAST_SEEN_VERSION_KEY = 'work-desk-last-seen-version';
 
-    const APP_VERSION = '1.31.1';
+    const APP_VERSION = '1.31.2';
     const CHANGELOG = [
+      {
+        version: '1.31.2',
+        date: 'Dec 17, 2026',
+        tag: 'latest',
+        sections: [
+          { label: 'Fixed', items: [
+            'Backups now include your recurring tasks. Export Desk saves that desk\'s recurring tasks and Export All saves both desks\', and importing brings them back: Merge adds the ones you don\'t have, Replace swaps in the backup\'s list. Older backups without them leave your recurring tasks as they are',
+          ] },
+        ],
+      },
       {
         version: '1.31.1',
         date: 'Dec 15, 2026',
-        tag: 'latest',
         sections: [
           { label: 'Improved', items: [
             'With Card actions on hover, the comments (N) link now hides with the other actions until you point at the card, instead of floating on its own. Open comments still show under the task, and touch screens still show every action',
@@ -20119,7 +20128,9 @@
       }
       const { days: dedupedDays } = deduplicateAcrossDays(cleaned.days);
       cleaned.days = dedupedDays;
-      return Object.keys(cleaned.days).length > 0 || Object.keys(cleaned.deletedIds).length > 0
+      const recurring = cleanImportedRecurring(data.recurring);
+      if (recurring) cleaned.recurring = recurring;
+      return Object.keys(cleaned.days).length > 0 || Object.keys(cleaned.deletedIds).length > 0 || recurring
         ? cleaned
         : null;
     }
@@ -21347,10 +21358,11 @@
           context: state.listContext,
           days: state.data.days,
           deletedIds: pruneDeletedIds(state.data.deletedIds || {}),
+          recurring: recurringBackup(),
         };
         filename = `work-desk-backup-${state.listContext}-${todayKey()}.json`;
         const { days, items } = countItems(state.data);
-        toastMsg = `Exported ${getContextLabel().toLowerCase()} list — ${items} items from ${days} days`;
+        toastMsg = `Exported ${getContextLabel().toLowerCase()} list — ${items} items from ${days} days${recurringCountText(payload.recurring, ', ')}`;
       }
 
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -21377,10 +21389,12 @@
         work: {
           days: workData.days,
           deletedIds: pruneDeletedIds(workData.deletedIds || {}),
+          recurring: recurringBackup('work'),
         },
         personal: {
           days: personalData.days,
           deletedIds: pruneDeletedIds(personalData.deletedIds || {}),
+          recurring: recurringBackup('personal'),
         },
         projects: projectsData.projects,
       };
@@ -21397,7 +21411,43 @@
       const wStats = countItems(workData);
       const pStats = countItems(personalData);
       const projCount = projectsData.projects.length;
-      showToast(`Exported all — Work: ${wStats.items} items, Personal: ${pStats.items} items, ${projCount} project${projCount !== 1 ? 's' : ''}`);
+      showToast(`Exported all — Work: ${wStats.items} items${recurringCountText(payload.work.recurring, ', ')}, Personal: ${pStats.items} items${recurringCountText(payload.personal.recurring, ', ')}, ${projCount} project${projCount !== 1 ? 's' : ''}`);
+    }
+
+    function recurringBackup(context = state.listContext) {
+      const data = loadRecurringData(context);
+      return { templates: data.templates || [], deletedIds: pruneDeletedIds(data.deletedIds || {}) };
+    }
+
+    function recurringCountText(recurring, prefix = '') {
+      const n = recurring?.templates?.length || 0;
+      return n ? `${prefix}${n} recurring task${n !== 1 ? 's' : ''}` : '';
+    }
+
+    function cleanImportedRecurring(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const templates = (Array.isArray(raw.templates) ? raw.templates : [])
+        .filter(t => t && typeof t.id === 'string' && typeof t.content === 'string' && typeof t.rule === 'string')
+        .map(({ tags, ...rest }) => ({ ...rest, ...tagsField(tags) }));
+      const deletedIds = raw.deletedIds && typeof raw.deletedIds === 'object' ? pruneDeletedIds(raw.deletedIds) : {};
+      return templates.length || Object.keys(deletedIds).length ? { templates, deletedIds } : null;
+    }
+
+    // Merge keeps your version of a task that's in both; Replace takes the backup's and drops tasks it doesn't have.
+    // Either way current tombstones stay, so an older backup can't bring back a deleted recurring task.
+    function applyRecurringImport(recurring, mode, context = state.listContext) {
+      if (!recurring) return;
+      const local = loadRecurringData(context);
+      const deletedIds = mergeDeletedIds(local.deletedIds || {}, recurring.deletedIds);
+      const backupIds = new Set(recurring.templates.map(t => t.id));
+      const kept = mode === 'replace' ? (local.templates || []).filter(t => backupIds.has(t.id)) : (local.templates || []);
+      const merged = mode === 'replace'
+        ? mergeRecurringTemplates(recurring.templates, kept)
+        : mergeRecurringTemplates(kept, recurring.templates);
+      const byId = new Map(merged.map(t => [t.id, t]));
+      const order = mode === 'replace' ? [...recurring.templates, ...kept] : [...kept, ...recurring.templates];
+      const templates = [...new Set(order.map(t => t.id))].map(id => byId.get(id)).filter(t => t && !deletedIds[t.id]);
+      writeStorage(getRecurringKey(context), JSON.stringify({ ...local, templates, deletedIds }));
     }
 
     function handleImportAllFile(file) {
@@ -21423,8 +21473,8 @@
           state.pendingImportAll = { work: wValidated, personal: pValidated, projects: projValidated };
 
           els.importModalText.textContent =
-            `Import All backup: Work (${wItems.items} items, ${wItems.days} days), ` +
-            `Personal (${pItems.items} items, ${pItems.days} days), ` +
+            `Import All backup: Work (${wItems.items} items, ${wItems.days} days${recurringCountText(wValidated?.recurring, ', ')}), ` +
+            `Personal (${pItems.items} items, ${pItems.days} days${recurringCountText(pValidated?.recurring, ', ')}), ` +
             `${projCount} project${projCount !== 1 ? 's' : ''}. ` +
             'Merge adds new items alongside yours. Replace overwrites all desks.';
           els.importModal.classList.remove('hidden');
@@ -21486,10 +21536,13 @@
         }
       }
 
+      if (work) applyRecurringImport(work.recurring, mode, 'work');
+      if (personal) applyRecurringImport(personal.recurring, mode, 'personal');
       if (projects) applyProjectsImport(projects.projects, mode);
 
       // Reload active context
       state.data = loadData(state.listContext === 'projects' ? 'work' : state.listContext);
+      if (state.listContext !== 'projects' && injectDueTemplates() > 0) saveData();
 
       state.pendingImportAll = null;
       state.pendingImport = null;
@@ -21669,6 +21722,8 @@
         // Each copy keeps its own updatedAt; stamping the merge would let an old backup outrank newer edits
         writeStorage(getStorageKey(), JSON.stringify(state.data));
       }
+      applyRecurringImport(state.pendingImport.recurring, mode);
+      injectDueTemplates();
 
       saveData({ flush: true });
       state.pendingImport = null;
@@ -21733,7 +21788,7 @@
           state.pendingImport = validated;
           els.importModalText.textContent =
             `Import into your ${getContextLabel().toLowerCase()} list. ` +
-            `This backup has ${items} items across ${days} days. ` +
+            `This backup has ${items} items across ${days} days${recurringCountText(validated.recurring, ' and ')}. ` +
             'Merge adds new items alongside yours. Replace overwrites this list only.';
           els.importModal.classList.remove('hidden');
         } catch (_) {
