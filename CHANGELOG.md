@@ -6,6 +6,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) with semantic v
 
 ---
 
+## [1.31.2] — 2026-12-17
+
+### Fixed
+
+- Backups now include your recurring tasks. Export Desk saves that desk's recurring tasks and Export All saves both desks', and importing brings them back: Merge adds the ones you don't have, Replace swaps in the backup's list. Older backups without them leave your recurring tasks as they are
+
 ## [1.31.1] — 2026-12-15
 
 ### Improved
