@@ -8199,6 +8199,101 @@ test.describe('Backup export and import', { tag: ['@sync'] }, () => {
     await expect(page.locator('#import-modal')).toBeHidden();
     await expect(page.locator('.item-card', { hasText: 'Existing task' })).toBeVisible();
   });
+
+  // Weekly on a day three days off, so nothing lands on today's board unless a test wants it to
+  const notToday = (new Date().getDay() + 3) % 7;
+  const tpl = (id: string, content: string, extra: Record<string, unknown> = {}) =>
+    ({ id, content, rule: 'weekly', days: [notToday], createdAt: '2026-10-01T09:00:00.000Z', lastInjectedDate: null, ...extra });
+  const storedRecurring = (page: Page, ctx: 'work' | 'personal' = 'work') =>
+    page.evaluate((c) => JSON.parse(localStorage.getItem(`work-desk-recurring-${c}`) || '{"templates":[],"deletedIds":{}}'), ctx);
+
+  test('1.31.2: Export Desk and Export All include recurring tasks, and Import Desk → Replace brings them back', async ({ page }) => {
+    const recent = new Date(Date.now() - 86400000).toISOString();
+    await seedToday(page, [{ id: 'w1', content: 'Work backup task' }], {
+      'work-desk-recurring-work': { templates: [tpl('t1', 'Update the ACE Dashboard', { tags: ['ace'] }), tpl('t2', 'Pull the latest repos', { rule: 'biweekly', startDate: '2027-01-07' })], deletedIds: { gone: recent } },
+      'work-desk-recurring-personal': { templates: [tpl('t3', 'Water the plants')], deletedIds: {} },
+    });
+
+    await openAccountMenu(page);
+    await page.locator('#export-btn').click();
+    const [deskDl] = await Promise.all([page.waitForEvent('download'), page.locator('#export-desk-opt').click()]);
+    await expect(page.locator('#toast')).toContainText('Exported work list — 1 items from 1 days, 2 recurring tasks');
+    const { readFileSync } = await import('node:fs');
+    const deskFile = JSON.parse(readFileSync((await deskDl.path())!, 'utf8'));
+    expect(deskFile.recurring.templates.map((t: { id: string }) => t.id)).toEqual(['t1', 't2']);
+    expect(deskFile.recurring.templates[1]).toMatchObject({ rule: 'biweekly', startDate: '2027-01-07' });
+    expect(deskFile.recurring.deletedIds).toEqual({ gone: recent });
+
+    await openAccountMenu(page);
+    await page.locator('#export-btn').click();
+    const [allDl] = await Promise.all([page.waitForEvent('download'), page.locator('#export-all-opt').click()]);
+    await expect(page.locator('#toast')).toContainText('Work: 1 items, 2 recurring tasks, Personal: 0 items, 1 recurring task,');
+    const allFile = JSON.parse(readFileSync((await allDl.path())!, 'utf8'));
+    expect(allFile.work.recurring.templates).toHaveLength(2);
+    expect(allFile.personal.recurring.templates.map((t: { content: string }) => t.content)).toEqual(['Water the plants']);
+
+    // Lose them, then restore from the desk file
+    await page.evaluate(() => localStorage.setItem('work-desk-recurring-work', JSON.stringify({ templates: [{ id: 'x1', content: 'Added after backup', rule: 'weekly', days: [0], createdAt: '2026-10-01T09:00:00.000Z' }], deletedIds: {} })));
+    await pickImport(page, 'desk', { name: 'work.json', body: deskFile });
+    await expect(page.locator('#import-modal-text')).toContainText('This backup has 1 items across 1 days and 2 recurring tasks.');
+    await page.locator('#import-replace').click();
+    await answerAppDialog(page);
+    await expect(page.locator('#import-modal')).toBeHidden();
+    const restored = await storedRecurring(page);
+    expect(restored.templates.map((t: { id: string }) => t.id)).toEqual(['t1', 't2']);
+    expect(restored.templates[0].tags).toEqual(['ace']);
+    expect(restored.deletedIds).toEqual({ gone: recent });
+
+    await page.locator('#recurring-btn').click();
+    await expect(page.locator('#recurring-modal')).not.toHaveClass(/hidden/);
+    await expect(page.locator('.recurring-template-item', { hasText: 'Pull the latest repos' })).toContainText('Every other Thu');
+    await expect(page.locator('.recurring-template-item', { hasText: 'Added after backup' })).toHaveCount(0);
+  });
+
+  test('1.31.2: Merge keeps your version, adds new ones (today\'s lands on the board), respects deletions; older backups leave recurring alone', async ({ page }) => {
+    const recent = new Date(Date.now() - 86400000).toISOString();
+    await seedToday(page, [{ id: 'w1', content: 'Existing task' }], {
+      'work-desk-recurring-work': { templates: [tpl('t1', 'Local version')], deletedIds: { t9: recent } },
+      'work-desk-recurring-personal': { templates: [tpl('p1', 'Home local')], deletedIds: {} },
+    });
+    const today = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('work-desk-data-work')!).days)[0]);
+    const deskFile = { version: 1, app: 'work-desk', context: 'work', deletedIds: {}, days: { [today]: { date: today, items: [] } },
+      recurring: { deletedIds: {}, templates: [
+        tpl('t1', 'Backup version'),
+        tpl('t2', 'Backup daily', { rule: 'daily', days: undefined }),
+        tpl('t9', 'Deleted here already'),
+        { id: 'broken', content: 'No rule' },
+      ] } };
+    await pickImport(page, 'desk', { name: 'work.json', body: deskFile });
+    await expect(page.locator('#import-modal-text')).toContainText('and 3 recurring tasks.');
+    await page.locator('#import-merge').click();
+    await expect(page.locator('#import-modal')).toBeHidden();
+    const merged = await storedRecurring(page);
+    expect(merged.templates.map((t: { id: string; content: string }) => [t.id, t.content])).toEqual([['t1', 'Local version'], ['t2', 'Backup daily']]);
+    expect(merged.deletedIds).toEqual({ t9: recent });
+    await expect(page.locator('.board-column.new .item-card', { hasText: 'Backup daily' })).toHaveCount(1);
+
+    // An older desk backup with no recurring field leaves them as they are, even on Replace
+    await pickImport(page, 'desk', { name: 'old.json', body: { version: 1, app: 'work-desk', context: 'work', deletedIds: {}, days: { [today]: { date: today, items: [
+      { id: 'o1', type: 'task', content: 'Old backup task', completed: false, createdAt: recent, comments: [] },
+    ] } } } });
+    await expect(page.locator('#import-modal-text')).not.toContainText('recurring');
+    await page.locator('#import-replace').click();
+    await answerAppDialog(page);
+    await expect(page.locator('.item-card', { hasText: 'Old backup task' })).toBeVisible();
+    expect((await storedRecurring(page)).templates.map((t: { id: string }) => t.id)).toEqual(['t1', 't2']);
+
+    // Import All → Merge restores the Personal desk's recurring tasks too
+    await pickImport(page, 'all', { name: 'all.json', body: { version: 1, type: 'all', app: 'work-desk',
+      work: { deletedIds: {}, days: {} },
+      personal: { deletedIds: {}, days: {}, recurring: { deletedIds: {}, templates: [tpl('p2', 'Home from backup')] } },
+      projects: [] } });
+    await expect(page.locator('#import-modal-text')).toContainText('Personal (0 items, 0 days, 1 recurring task)');
+    await page.locator('#import-merge').click();
+    await expect(page.locator('#toast')).toContainText('Merged backup into all desks');
+    expect((await storedRecurring(page, 'personal')).templates.map((t: { id: string }) => t.id)).toEqual(['p1', 'p2']);
+    expect((await storedRecurring(page)).templates.map((t: { id: string }) => t.id)).toEqual(['t1', 't2']);
+  });
 });
 
 test.describe('Insights chart types', { tag: ['@insights'] }, () => {
@@ -12920,6 +13015,44 @@ test.describe('Effects 1.30.0: ink strike, all-done shine, smooth moves, day sli
     await expect(page.locator('#frost-alpha')).toHaveValue('38');
     await expect(page.locator('#frost-blur')).toHaveValue('8');
     await expect(controls).toBeHidden();
+  });
+
+  test('1.31.3: on a phone with Frosted + pattern, the Add task dock stays at the bottom and never covers the date header', { tag: '@phone' }, async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    await page.addInitScript(() => {
+      if (localStorage.getItem('frost-phone-seeded')) return;
+      localStorage.setItem('frost-phone-seeded', '1');
+      localStorage.setItem('work-desk-theme', 'kanagawa');
+      localStorage.setItem('work-desk-font-family', 'jetbrains');
+      localStorage.setItem('work-desk-font-size', 'large');
+      localStorage.setItem('work-desk-bg-pattern-on', 'true');
+      localStorage.setItem('work-desk-bg-pattern', 'waves');
+      localStorage.setItem('work-desk-frosted', 'true');
+    });
+    await open129(page, { work });
+    const layout = await page.evaluate(() => {
+      const sticky = document.querySelector('.desk-sticky')!;
+      const header = sticky.querySelector('header')!.getBoundingClientRect();
+      const form = document.querySelector('#add-form')!.getBoundingClientRect();
+      return {
+        stickyBackdrop: getComputedStyle(sticky).backdropFilter,
+        beforeBackdrop: getComputedStyle(sticky, '::before').backdropFilter,
+        headerBottom: Math.round(header.bottom),
+        formTop: Math.round(form.top),
+        formBottom: Math.round(form.bottom),
+        formLeft: Math.round(form.left),
+        formRight: Math.round(form.right),
+        vh: window.innerHeight,
+      };
+    });
+    expect(layout.stickyBackdrop).toBe('none');
+    expect(layout.beforeBackdrop).toContain('blur(8px)');
+    expect(layout.formBottom).toBe(layout.vh);
+    expect(layout.formLeft).toBe(0);
+    expect(layout.formRight).toBe(390);
+    expect(layout.formTop).toBeGreaterThan(layout.headerBottom + 100);
+    await context.close();
   });
 
   test('the seasonal layer follows today: petals in spring, fireflies in summer, leaves in fall; browsing other days keeps it', async ({ browser }) => {
