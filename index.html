@@ -8182,7 +8182,18 @@
     /* --frost-solid is 100% minus the See-through slider. The column tint is its own layer at the strength it has
        on a solid column, so see-through fades the panel but never the New / Active / Done color */
     :root { --frost-solid: 62%; --frost-blur: 8px; }
+    /* Frosted backdrop lives on ::before so .desk-sticky itself has no backdrop-filter —
+       otherwise backdrop-filter traps the phone's position:fixed #add-form on top of the header */
     [data-frosted="on"] body.has-desk-pattern .desk-sticky {
+      background-color: transparent;
+    }
+    [data-frosted="on"] body.has-desk-pattern .desk-sticky::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      pointer-events: none;
       background-color: color-mix(in srgb, var(--panel-bg) var(--frost-solid), transparent);
       backdrop-filter: blur(var(--frost-blur)) saturate(1.15);
       -webkit-backdrop-filter: blur(var(--frost-blur)) saturate(1.15);
@@ -10841,12 +10852,21 @@
     ];
     const LAST_SEEN_VERSION_KEY = 'work-desk-last-seen-version';
 
-    const APP_VERSION = '1.31.2';
+    const APP_VERSION = '1.31.3';
     const CHANGELOG = [
+      {
+        version: '1.31.3',
+        date: 'Dec 19, 2026',
+        tag: 'latest',
+        sections: [
+          { label: 'Fixed', items: [
+            'On phones with Frosted panels and a background pattern turned on, the Add task dock no longer gets trapped on top of the date header — it stays anchored at the bottom of the screen while the full date header stays visible at the top',
+          ] },
+        ],
+      },
       {
         version: '1.31.2',
         date: 'Dec 17, 2026',
-        tag: 'latest',
         sections: [
           { label: 'Fixed', items: [
             'Backups now include your recurring tasks. Export Desk saves that desk\'s recurring tasks and Export All saves both desks\', and importing brings them back: Merge adds the ones you don\'t have, Replace swaps in the backup\'s list. Older backups without them leave your recurring tasks as they are',
