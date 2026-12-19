@@ -6,6 +6,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) with semantic v
 
 ---
 
+## [1.31.3] — 2026-12-19
+
+### Fixed
+
+- On phones with Frosted panels and a background pattern turned on, the Add task dock no longer gets trapped on top of the date header — it stays anchored at the bottom of the screen while the full date header stays visible at the top
+
 ## [1.31.2] — 2026-12-17
 
 ### Fixed
