@@ -9061,19 +9061,102 @@ describe('1.31.1 comment count hides with the other hover actions; Up next in on
   });
 
   it('version, changelog entry, and README', () => {
-    assert.match(mainScript, /const APP_VERSION = '1\.31\.1';/);
-    assert.match(mainScript, /version: '1\.31\.1',\s*date: 'Dec 15, 2026',\s*tag: 'latest',/);
-    assert.equal((mainScript.match(/tag: 'latest'/g) || []).length, 1);
-    assert.doesNotMatch(mainScript, /version: '1\.31\.2'/);
+    assert.match(mainScript, /version: '1\.31\.1',\s*date: 'Dec 15, 2026',\s*sections:/);
     assert.match(mainScript, /'With Card actions on hover, the comments \(N\) link now hides with the other actions/);
     assert.match(mainScript, /'Up next in the sidebar \(Awaiting reply, Tomorrow, Left open, Recurring soon\) now sits in one soft card/);
     const md = readFileSync(new URL('../CHANGELOG.md', import.meta.url), 'utf8');
-    assert.match(md, /## \[1\.31\.1\] — 2026-12-15\s*### Improved\s*- With Card actions on hover, the comments \(N\) link now hides[^\n]*\n- Up next in the sidebar[^\n]*one soft card/);
-    assert.doesNotMatch(md, /## \[1\.31\.2\]/);
+    assert.match(md, /## \[1\.31\.1\] — 2026-12-15\s*### Improved\s*- With Card actions on hover, the comments \(N\) link now hides[^\n]*\n- Up next in the sidebar[^\n]*one soft card[^\n]*\n\n## \[1\.31\.0\]/);
     const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
     assert.match(readme, /only while the mouse is over a card, the comments \(N\) link included/);
     assert.doesNotMatch(readme, /a comment count stays visible/);
     assert.match(readme, /\*\*Up next\*\* — short lists in one soft card under Today's Progress/);
   });
 });
+
+describe('1.31.2 backups include recurring tasks', () => {
+  const recurringImport = (stored) => {
+    const storage = { 'work-desk-recurring-work': JSON.stringify(stored) };
+    const api = new Function('storage', `
+      const state = { listContext: 'work' };
+      const readStorage = (k) => storage[k] ?? null;
+      const writeStorage = (k, v) => { storage[k] = v; };
+      ${['normalizeTag', 'normalizeTagList', 'tagsField', 'mergeTags', 'pruneDeletedIds', 'mergeDeletedIds', 'mergeRecurringTemplates',
+        'getRecurringKey', 'loadRecurringData', 'recurringBackup', 'recurringCountText', 'cleanImportedRecurring', 'applyRecurringImport'].map(fnSource).join('\n')}
+      return { recurringBackup, recurringCountText, cleanImportedRecurring, applyRecurringImport };`)(storage);
+    return { ...api, read: () => JSON.parse(storage['work-desk-recurring-work']) };
+  };
+  const recent = new Date(Date.now() - 86400000).toISOString();
+  const old = new Date(Date.now() - 200 * 86400000).toISOString();
+  const t = (id, content, extra = {}) => ({ id, content, rule: 'weekly', days: [1], createdAt: '2026-10-01T09:00:00.000Z', ...extra });
+
+  it('backups carry recurring tasks: the export reads them, the import keeps only valid ones and fresh tombstones', () => {
+    const app = recurringImport({ templates: [t('a', 'One')], deletedIds: { x: recent, y: old } });
+    assert.deepEqual(JSON.parse(JSON.stringify(app.recurringBackup())), { templates: [t('a', 'One')], deletedIds: { x: recent } });
+    assert.equal(app.recurringCountText({ templates: [1, 2] }, ', '), ', 2 recurring tasks');
+    assert.equal(app.recurringCountText({ templates: [1] }, ' and '), ' and 1 recurring task');
+    assert.equal(app.recurringCountText(undefined, ', '), '');
+    const cleaned = app.cleanImportedRecurring({ templates: [t('a', 'One', { tags: ['ACE', 'ace'] }), { id: 'b', content: 'no rule' }, null, { id: 3, content: 'x', rule: 'daily' }], deletedIds: { z: recent, w: old } });
+    assert.deepEqual(JSON.parse(JSON.stringify(cleaned)), { templates: [t('a', 'One', { tags: ['ace'] })], deletedIds: { z: recent } });
+    assert.equal(app.cleanImportedRecurring({ templates: [], deletedIds: {} }), null);
+    assert.equal(app.cleanImportedRecurring('nope'), null);
+    assert.equal(app.cleanImportedRecurring(undefined), null);
+  });
+
+  it('Merge keeps yours and adds the rest; Replace takes the backup\'s list; tombstones and the later lastInjectedDate win either way', () => {
+    const local = { templates: [t('a', 'Local A', { lastInjectedDate: '2026-12-16' }), t('only', 'Only local')], deletedIds: { gone: recent } };
+    const backup = { templates: [t('b', 'Backup B'), t('a', 'Backup A', { lastInjectedDate: '2026-12-01' }), t('gone', 'Deleted here')], deletedIds: { other: recent } };
+
+    const m = recurringImport(local);
+    m.applyRecurringImport(backup, 'merge');
+    assert.deepEqual(m.read().templates.map((x) => [x.id, x.content, x.lastInjectedDate ?? null]),
+      [['a', 'Local A', '2026-12-16'], ['only', 'Only local', null], ['b', 'Backup B', null]]);
+    assert.deepEqual(m.read().deletedIds, { gone: recent, other: recent });
+
+    const r = recurringImport(local);
+    r.applyRecurringImport(backup, 'replace');
+    assert.deepEqual(r.read().templates.map((x) => [x.id, x.content, x.lastInjectedDate ?? null]),
+      [['b', 'Backup B', null], ['a', 'Backup A', '2026-12-16']]);
+    assert.deepEqual(r.read().deletedIds, { gone: recent, other: recent });
+
+    const none = recurringImport(local);
+    none.applyRecurringImport(null, 'replace');
+    assert.deepEqual(none.read(), local, 'a backup without recurring tasks leaves yours alone');
+  });
+
+  it('wiring: both exports save recurring tasks, validation keeps them, and both imports apply them', () => {
+    assert.match(fnSource('exportBackup'), /recurring: recurringBackup\(\),/);
+    assert.match(fnSource('exportAll'), /recurring: recurringBackup\('work'\),[\s\S]*recurring: recurringBackup\('personal'\),/);
+    assert.match(fnSource('validateImportData'), /const recurring = cleanImportedRecurring\(data\.recurring\);\s*if \(recurring\) cleaned\.recurring = recurring;/);
+    assert.match(fnSource('applyImport'), /applyRecurringImport\(state\.pendingImport\.recurring, mode\);\s*injectDueTemplates\(\);\s*saveData\(\{ flush: true \}\);/);
+    assert.match(fnSource('applyImportAll'), /if \(work\) applyRecurringImport\(work\.recurring, mode, 'work'\);\s*if \(personal\) applyRecurringImport\(personal\.recurring, mode, 'personal'\);/);
+  });
+
+  it('version, changelog Fixed item, CHANGELOG.md, README', () => {
+    assert.match(mainScript, /version: '1\.31\.2',\s*date: 'Dec 17, 2026',\s*sections: \[\s*\{ label: 'Fixed', items: \[\s*'Backups now include your recurring tasks\./);
+    assert.equal((mainScript.match(/'Backups now include your recurring tasks\./g) || []).length, 1);
+    const md = readFileSync(new URL('../CHANGELOG.md', import.meta.url), 'utf8');
+    assert.match(md, /## \[1\.31\.2\] — 2026-12-17\s*### Fixed\s*- Backups now include your recurring tasks\.[^\n]*\n\n## \[1\.31\.1\]/);
+    const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+    assert.match(readme, /\*\*Recurring tasks in backups\*\* — Merge adds recurring tasks you don't have/);
+    assert.match(readme, /`context` \+ `recurring` \(`templates` \+ `deletedIds`\)/);
+  });
+});
+
+describe('1.31.3 phone Add task dock stays at bottom with Frosted + background pattern', () => {
+  it('CSS: frosted blur lives on .desk-sticky::before, never .desk-sticky itself, so position:fixed #add-form stays anchored to the viewport', () => {
+    const stickyRule = html.match(/\[data-frosted="on"\] body\.has-desk-pattern \.desk-sticky \{[^}]*\}/);
+    assert.ok(stickyRule, 'frosted .desk-sticky rule exists');
+    assert.doesNotMatch(stickyRule[0], /backdrop-filter/, '.desk-sticky must not set backdrop-filter directly');
+    assert.match(html, /\[data-frosted="on"\] body\.has-desk-pattern \.desk-sticky::before \{[^}]*position:\s*absolute;[^}]*inset:\s*0;[^}]*z-index:\s*-1;[^}]*backdrop-filter:\s*blur\(var\(--frost-blur\)\)/);
+  });
+
+  it('version, changelog Fixed item, and CHANGELOG.md', () => {
+    assert.match(mainScript, /const APP_VERSION = '1\.31\.3';/);
+    assert.match(mainScript, /version: '1\.31\.3',\s*date: 'Dec 19, 2026',\s*tag: 'latest',\s*sections: \[\s*\{ label: 'Fixed', items: \[\s*'On phones with Frosted panels and a background pattern turned on/);
+    assert.equal((mainScript.match(/tag: 'latest'/g) || []).length, 1);
+    const md = readFileSync(new URL('../CHANGELOG.md', import.meta.url), 'utf8');
+    assert.match(md, /---\s*## \[1\.31\.3\] — 2026-12-19\s*### Fixed\s*- On phones with Frosted panels and a background pattern turned on[^\n]*\n\n## \[1\.31\.2\]/);
+  });
+});
+
 
